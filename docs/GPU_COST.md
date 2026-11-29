@@ -15,9 +15,9 @@ the seller's own page before buying, prices change often (sources at the end).
   routing, retrieval, the local model) with 32 students asking at once and the shipped limit of 8 requests at
   once, none refused, slowest answer 66 to 88 s (re-measured on 2026-11-29: 28 to 31; on 2026-11-23: 38). A
   typical answer takes 10 to 25 s. Allowing 16 requests at once (`limits.models.max_concurrent`, fp8 KV cache)
-  measured 49 a minute on 2026-11-23 and is the first thing to try when a class is larger.
-- That is enough for **one class of up to about 120 students** in normal use and in the busy evening before a
-  deadline (planning with 30 a minute). A class of 150 to 200 at a deadline, or a whole class asked to "try the
+  measured 33 to 36 a minute on 2026-11-29 (49 on 2026-11-23) and is the first thing to try when a class is larger.
+- That is enough for **one class of up to about 100 to 120 students** in normal use and in the busy evening before
+  a deadline (planning with 25 to 30 a minute; about 140 with the limit of 16). A class of 150 to 200 at a deadline, or a whole class asked to "try the
   tutor now" in a lecture, needs the limit of 16 or more GPU: one faster card (RTX 5070 Ti / 5080 class,
   estimated) or a second 5060 Ti.
 - **Several courses on one server add up**: plan the GPU for the sum of the classes that are active at the same
@@ -41,10 +41,19 @@ relevance model rejects) gave the same length and rate, so X2 is not the cause.
 
 The GPU itself is unchanged (`output_lengths.py slots`, forced lengths of 300 and 900 tokens): 44 tokens/s for one
 call, 279 to 311 tokens/s in total at 8 at once (2026-11-22: 270 to 300) and 456 to 536 at 16 at once. The rate is
-therefore set by the answer length: about 300 tokens/s / 550 tokens = at most about 33 answers a minute at the
-limit of 8, as measured; the 38 a minute of 11/23 corresponds to answers of about 470 tokens, within the 20 %
-run-to-run difference noted above. At a limit of 16 the same answers give about 50 a minute. Planning uses 30 a
-minute with the shipped limit of 8; raising `limits.models.max_concurrent` to 16 is the cheapest step up.
+therefore set by the answer length and by how full the GPU is kept. Measured at 32 students (four alternating runs,
+vLLM counters; answers per minute = completion tokens per second / completion tokens per answer, which matched
+the measured rate within 1 a minute in every run):
+
+| App limit | Tokens per answer | Tokens per second in the app | Answers a minute | Median / slowest answer | Refused |
+|---|---|---|---|---|---|
+| 8 (shipped) | 563 to 578 | 233 to 250 | 25 to 27 | 56 to 57 s / 89 to 101 s | 0 |
+| 16 | 557 to 576 | 303 to 335 | 33 to 36 | 31 to 38 s / 73 to 92 s | 0 |
+
+The app keeps the GPU below its raw rate (each call first reads about 1,000 prompt tokens, and calls start one
+after another). The 38 a minute of 11/23 at a limit of 8 corresponds to shorter answers in that run. Planning
+uses 25 to 30 a minute with the shipped limit of 8; raising `limits.models.max_concurrent` to 16 gives about a
+third more (33 to 36) and halves the median wait.
 
 ## 1. The lab server as measured
 
@@ -93,7 +102,7 @@ Reading it:
   nothing was refused.
 - fp8 KV only pays off when the app sends more than 8 at once: with a limit of 16 the 32-student level answered
   49 a minute with the slowest answer at 48 s (bf16, limit 8: 45 and 62 s).
-- Answer length decides the rate: about 45 to 49 a minute for ordinary questions with a limit of 16 (28 to 38
+- Answer length decides the rate: about 33 to 49 a minute for ordinary questions with a limit of 16 (25 to 38
   with the shipped limit of 8, section 1a), 15 to 20 when every question asks for a long answer.
 - No answer was cut at 2048 tokens in the ordinary mix; 3 of 48 long-answer requests were cut with limit 16
   (the note "this answer reached the length limit" appears). 3072 tokens gave no benefit: no cut-off at either limit, and no faster answers (#161; its run at 32
@@ -113,7 +122,7 @@ the tutor. Three situations:
 - **Lecture burst**: the instructor says "ask the tutor now" and the whole class asks within one minute.
 
 Capacity used below: 30 answers a minute for the lab 5060 Ti with the shipped limit of 8 (re-measured on
-2026-11-29, section 1a; 45 to 49 with a limit of 16 on 2026-11-23); a waiting request is
+2026-11-29, section 1a: 25 to 31; 33 to 36 with a limit of 16); a waiting request is
 refused after 60 s (`queue_timeout_seconds`), so in a burst about the first 50 to 55 are answered within a
 minute and a half (an estimate from the measured rate) and the rest are told the model is busy and must ask again.
 
@@ -122,7 +131,7 @@ minute and a half (an estimate from the measured rate) and the rest are told the
 | 30 | 2 | 8 | 30 | ample; a burst is answered within about 40 s |
 | 60 | 4 | 15 | 60 | ample; a burst takes about 80 s, a few may be told to ask again |
 | 100 | 7 | 25 | 100 | enough (about 85 % of capacity at the deadline); a burst: about half answered at once, the rest within 2 to 3 minutes after asking again |
-| 150 | 10 | 38 | 150 | normal use fine; at a deadline above capacity with the limit of 8 (about 125 %): raise the limit to 16 (measured 49 a minute) or add GPU; bursts should be avoided |
+| 150 | 10 | 38 | 150 | normal use fine; at a deadline above capacity with the limit of 8 (about 140 %) and close to it with 16 (33 to 36 a minute): add GPU for a class this size; bursts should be avoided |
 | 200 | 13 | 50 | 200 | normal use fine; at a deadline above capacity (waits over a minute, some refusals): one faster card or a second 5060 Ti |
 
 Several courses on one server: add their demand. Two classes of 100 with the same deadline evening are 50 a
@@ -139,7 +148,7 @@ below scales the measured 45 answers a minute by the bandwidth ratio; real gains
 | GPU | Memory | Bandwidth (GB/s) | Estimated vs the lab card | Price (new, Canada, Nov 2026, rough) | Note |
 |---|---|---|---|---|---|
 | RTX 4060 Ti 16 GB | 16 GB | 288 | about 0.6x | (previous generation) | slower than the lab card |
-| **RTX 5060 Ti 16 GB** (lab) | 16 GB | 448 | **1x, measured** | CA$950 to 1,330 (list US$429) | serves one class up to about 120 (limit 8) or 150 (limit 16) |
+| **RTX 5060 Ti 16 GB** (lab) | 16 GB | 448 | **1x, measured** | CA$950 to 1,330 (list US$429) | serves one class up to about 100 to 120 (limit 8) or 140 (limit 16) |
 | RTX 4080 Super | 16 GB | about 736 (spec, not checked) | about 1.6x | (previous generation) | |
 | RTX 5070 Ti | 16 GB | 896 | about 1.7 to 2x | CA$1,090 to 2,200 (list US$749) | best price per throughput among new cards |
 | RTX 5080 | 16 GB | 960 | about 1.8 to 2.1x | about CA$2,230 (list US$999) | little over a 5070 Ti for a higher price |
@@ -160,8 +169,8 @@ Rented GPUs (per hour, on demand):
 ## 5. Recommendation (to confirm with Prof. Abbas)
 
 1. **One course of up to about 120 students** (ELG 5902 and similar): the lab RTX 5060 Ti 16 GB with fp8
-   weights and fp8 KV is enough with the shipped limit of 8 requests at once; for up to about 150, raise the limit
-   to 16 (measured 49 a minute on 2026-11-23; re-measure before relying on it). Hardware already owned; for a
+   weights and fp8 KV is enough with the shipped limit of 8 requests at once; for up to about 140, raise the limit
+   to 16 (measured 33 to 36 a minute on 2026-11-29). Hardware already owned; for a
    new server of this class, one card is about CA$1,000 to 1,300.
 2. **A class of 200, or two or three courses sharing one server**: one RTX 5070 Ti 16 GB (about CA$1,100 to
    2,200, estimated about twice the lab card) or a second 5060 Ti as a second model connection. Measure before
