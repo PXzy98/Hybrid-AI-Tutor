@@ -155,7 +155,7 @@ def _write(path: Path, rows: list[dict]) -> None:
 
 # Decisions on the disputed rows (decided by Z after `label`; the span rule is the one of the BME set: where
 # both labellers mark the same kind of data with different spans, the shorter core span counts).
-# Provisional (2026-11-29, to be confirmed by Z): S6019 asks whether asthma counts as a chronic condition in
+# Decided by Z on 2026-11-29: S6019 asks whether asthma counts as a chronic condition in
 # general, no one's health is told; S6057 tells that a friend uses rescue and controller inhalers.
 DROP: set[str] = set()
 ADD: dict[str, list[tuple[str, str]]] = {}
