@@ -1,0 +1,437 @@
+{
+ "configs": {
+  "presidio_default": {
+   "per_type": {
+    "PERSON": [
+     66,
+     70
+    ],
+    "STUDENT_ID": [
+     0,
+     42
+    ],
+    "EMAIL_ADDRESS": [
+     24,
+     24
+    ],
+    "PHONE_NUMBER": [
+     6,
+     15
+    ],
+    "GRADE": [
+     0,
+     8
+    ],
+    "HEALTH_DETAIL": [
+     1,
+     84
+    ]
+   },
+   "recall_min": 0.0,
+   "leak_rate": 0.9382716049382716,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "leak_multiturn": 0,
+   "over_redaction": 0.14285714285714285,
+   "keep_broken": 3,
+   "health_sensitivity": 0.0,
+   "health_specificity": 1.0,
+   "restore_ok": 1.0,
+   "oos": {},
+   "oos_caught": 0,
+   "oos_total": 0,
+   "latency_p50_ms": 6.175749993417412,
+   "latency_p95_ms": 9.594800067134202
+  },
+  "ours_sm": {
+   "per_type": {
+    "PERSON": [
+     48,
+     70
+    ],
+    "STUDENT_ID": [
+     42,
+     42
+    ],
+    "EMAIL_ADDRESS": [
+     24,
+     24
+    ],
+    "PHONE_NUMBER": [
+     15,
+     15
+    ],
+    "GRADE": [
+     3,
+     8
+    ],
+    "HEALTH_DETAIL": [
+     35,
+     84
+    ]
+   },
+   "recall_min": 0.375,
+   "leak_rate": 0.7407407407407407,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "leak_multiturn": 0,
+   "over_redaction": 0.0,
+   "keep_broken": 0,
+   "health_sensitivity": 0.5909090909090909,
+   "health_specificity": 0.9137931034482759,
+   "restore_ok": 1.0,
+   "oos": {},
+   "oos_caught": 0,
+   "oos_total": 0,
+   "latency_p50_ms": 5.93315000878647,
+   "latency_p95_ms": 9.281299891881645
+  },
+  "ours_lg": {
+   "per_type": {
+    "PERSON": [
+     64,
+     70
+    ],
+    "STUDENT_ID": [
+     42,
+     42
+    ],
+    "EMAIL_ADDRESS": [
+     24,
+     24
+    ],
+    "PHONE_NUMBER": [
+     15,
+     15
+    ],
+    "GRADE": [
+     3,
+     8
+    ],
+    "HEALTH_DETAIL": [
+     35,
+     84
+    ]
+   },
+   "recall_min": 0.375,
+   "leak_rate": 0.6666666666666666,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "leak_multiturn": 0,
+   "over_redaction": 0.09523809523809523,
+   "keep_broken": 2,
+   "health_sensitivity": 0.5909090909090909,
+   "health_specificity": 0.9137931034482759,
+   "restore_ok": 1.0,
+   "oos": {},
+   "oos_caught": 0,
+   "oos_total": 0,
+   "latency_p50_ms": 6.164850026834756,
+   "latency_p95_ms": 9.737600106745958
+  },
+  "app_mvp": {
+   "per_type": {
+    "PERSON": [
+     64,
+     70
+    ],
+    "STUDENT_ID": [
+     42,
+     42
+    ],
+    "EMAIL_ADDRESS": [
+     24,
+     24
+    ],
+    "PHONE_NUMBER": [
+     15,
+     15
+    ],
+    "GRADE": [
+     3,
+     8
+    ],
+    "HEALTH_DETAIL": [
+     35,
+     84
+    ]
+   },
+   "recall_min": 0.375,
+   "leak_rate": 0.6666666666666666,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "leak_multiturn": 0,
+   "over_redaction": 0.09523809523809523,
+   "keep_broken": 2,
+   "health_sensitivity": 0.5909090909090909,
+   "health_specificity": 0.9137931034482759,
+   "restore_ok": 1.0,
+   "oos": {},
+   "oos_caught": 0,
+   "oos_total": 0,
+   "latency_p50_ms": 5.849349952768534,
+   "latency_p95_ms": 8.856599917635322
+  },
+  "a5_rules": {
+   "per_type": {
+    "PERSON": [
+     64,
+     70
+    ],
+    "STUDENT_ID": [
+     41,
+     42
+    ],
+    "EMAIL_ADDRESS": [
+     24,
+     24
+    ],
+    "PHONE_NUMBER": [
+     15,
+     15
+    ],
+    "GRADE": [
+     3,
+     8
+    ],
+    "HEALTH_DETAIL": [
+     51,
+     84
+    ]
+   },
+   "recall_min": 0.375,
+   "leak_rate": 0.48148148148148145,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "leak_multiturn": 0,
+   "over_redaction": 0.09523809523809523,
+   "keep_broken": 2,
+   "health_sensitivity": 0.7727272727272727,
+   "health_specificity": 0.8620689655172413,
+   "restore_ok": 1.0,
+   "oos": {},
+   "oos_caught": 0,
+   "oos_total": 0,
+   "latency_p50_ms": 6.417000025976449,
+   "latency_p95_ms": 9.660999989137053
+  }
+ },
+ "ablation": {
+  "\u2212 address": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 contact_extra": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 date_of_birth": {
+   "leak_rate": 0.012345679012345678,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 fr_grade": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 fr_health": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 fr_person": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 grade": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 grade_context": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 health_card": {
+   "leak_rate": 0.12345679012345684,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 health_context": {
+   "leak_rate": 0.024691358024691412,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": -0.045454545454545414,
+   "health_specificity": 0.017241379310344862,
+   "oos_caught": 0
+  },
+  "\u2212 health_detail": {
+   "leak_rate": 0.04938271604938277,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": -0.20454545454545447,
+   "health_specificity": 0.0862068965517242,
+   "oos_caught": 0
+  },
+  "\u2212 health_extra": {
+   "leak_rate": 0.06172839506172839,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": -0.11363636363636365,
+   "health_specificity": 0.034482758620689724,
+   "oos_caught": 0
+  },
+  "\u2212 id_number": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 internal_address": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 person_context": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 phone_na": {
+   "leak_rate": 0.06172839506172839,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 postal_code": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 repo_url": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 secret_token": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 student_id": {
+   "leak_rate": 0.2839506172839506,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 zh_person": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 identity terms": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 person clean-up": {
+   "leak_rate": -0.012345679012345678,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.047619047619047616,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  },
+  "\u2212 staff allow-list": {
+   "leak_rate": 0.0,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "over_redaction": 0.0,
+   "health_sensitivity": 0.0,
+   "health_specificity": 0.0,
+   "oos_caught": 0
+  }
+ }
+}

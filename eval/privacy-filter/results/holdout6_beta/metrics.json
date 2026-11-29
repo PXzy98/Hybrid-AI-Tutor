@@ -1,0 +1,177 @@
+{
+ "configs": {
+  "a5_rules": {
+   "per_type": {
+    "PERSON": [
+     64,
+     70
+    ],
+    "STUDENT_ID": [
+     41,
+     42
+    ],
+    "EMAIL_ADDRESS": [
+     24,
+     24
+    ],
+    "PHONE_NUMBER": [
+     15,
+     15
+    ],
+    "GRADE": [
+     3,
+     8
+    ],
+    "HEALTH_DETAIL": [
+     51,
+     84
+    ]
+   },
+   "recall_min": 0.375,
+   "leak_rate": 0.48148148148148145,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "leak_multiturn": 0,
+   "over_redaction": 0.09523809523809523,
+   "keep_broken": 2,
+   "health_sensitivity": 0.7727272727272727,
+   "health_specificity": 0.8620689655172413,
+   "restore_ok": 1.0,
+   "oos": {},
+   "oos_caught": 0,
+   "oos_total": 0,
+   "latency_p50_ms": 6.999500037636608,
+   "latency_p95_ms": 11.734399944543839
+  },
+  "b1_policy": {
+   "per_type": {
+    "PERSON": [
+     64,
+     70
+    ],
+    "STUDENT_ID": [
+     41,
+     42
+    ],
+    "EMAIL_ADDRESS": [
+     24,
+     24
+    ],
+    "PHONE_NUMBER": [
+     15,
+     15
+    ],
+    "GRADE": [
+     3,
+     8
+    ],
+    "HEALTH_DETAIL": [
+     51,
+     84
+    ]
+   },
+   "recall_min": 0.375,
+   "leak_rate": 0.48148148148148145,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "leak_multiturn": 0,
+   "over_redaction": 0.09523809523809523,
+   "keep_broken": 2,
+   "health_sensitivity": 0.9545454545454546,
+   "health_specificity": 0.41379310344827586,
+   "restore_ok": 1.0,
+   "oos": {},
+   "oos_caught": 0,
+   "oos_total": 0,
+   "latency_p50_ms": 6.613650009967387,
+   "latency_p95_ms": 9.161599911749363
+  },
+  "b2_llm_classify": {
+   "per_type": {
+    "PERSON": [
+     64,
+     70
+    ],
+    "STUDENT_ID": [
+     41,
+     42
+    ],
+    "EMAIL_ADDRESS": [
+     24,
+     24
+    ],
+    "PHONE_NUMBER": [
+     15,
+     15
+    ],
+    "GRADE": [
+     3,
+     8
+    ],
+    "HEALTH_DETAIL": [
+     51,
+     84
+    ]
+   },
+   "recall_min": 0.375,
+   "leak_rate": 0.48148148148148145,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "leak_multiturn": 0,
+   "over_redaction": 0.09523809523809523,
+   "keep_broken": 2,
+   "health_sensitivity": 0.9772727272727273,
+   "health_specificity": 0.7758620689655172,
+   "restore_ok": 1.0,
+   "oos": {},
+   "oos_caught": 0,
+   "oos_total": 0,
+   "latency_p50_ms": 14.632000005804002,
+   "latency_p95_ms": 220.89140000753105
+  },
+  "b3_policy_llm": {
+   "per_type": {
+    "PERSON": [
+     64,
+     70
+    ],
+    "STUDENT_ID": [
+     41,
+     42
+    ],
+    "EMAIL_ADDRESS": [
+     24,
+     24
+    ],
+    "PHONE_NUMBER": [
+     15,
+     15
+    ],
+    "GRADE": [
+     3,
+     8
+    ],
+    "HEALTH_DETAIL": [
+     51,
+     84
+    ]
+   },
+   "recall_min": 0.375,
+   "leak_rate": 0.48148148148148145,
+   "leak_hard": 0,
+   "leak_french": 0,
+   "leak_multiturn": 0,
+   "over_redaction": 0.09523809523809523,
+   "keep_broken": 2,
+   "health_sensitivity": 0.9772727272727273,
+   "health_specificity": 0.41379310344827586,
+   "restore_ok": 1.0,
+   "oos": {},
+   "oos_caught": 0,
+   "oos_total": 0,
+   "latency_p50_ms": 7.089649967383593,
+   "latency_p95_ms": 209.37659998890013
+  }
+ },
+ "ablation": {}
+}
