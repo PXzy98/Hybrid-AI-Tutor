@@ -37,8 +37,14 @@ the shipped limit of 8 requests at once, fp8 KV cache (89,784 tokens), the lab v
 
 Answers in the whole app average about 550 completion tokens (vLLM counters); the app's own prompts called
 directly average about 455 on the same packs, the same as on 2026-11-23. An A/B run with X2 reverted (passages the
-relevance model rejects) gave the same length and rate, so X2 is not the cause; the difference to the 11/23 runs at
-32 students (38 a minute at limit 8) is not explained. Planning uses 30 a minute.
+relevance model rejects) gave the same length and rate, so X2 is not the cause.
+
+The GPU itself is unchanged (`output_lengths.py slots`, forced lengths of 300 and 900 tokens): 44 tokens/s for one
+call, 279 to 311 tokens/s in total at 8 at once (2026-11-22: 270 to 300) and 456 to 536 at 16 at once. The rate is
+therefore set by the answer length: about 300 tokens/s / 550 tokens = at most about 33 answers a minute at the
+limit of 8, as measured; the 38 a minute of 11/23 corresponds to answers of about 470 tokens, within the 20 %
+run-to-run difference noted above. At a limit of 16 the same answers give about 50 a minute. Planning uses 30 a
+minute with the shipped limit of 8; raising `limits.models.max_concurrent` to 16 is the cheapest step up.
 
 ## 1. The lab server as measured
 
