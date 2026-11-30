@@ -80,6 +80,11 @@ export const fr: Messages = {
   "login.busy": "Connexion…",
   "login.noAccount": "Vous avez un code d’invitation ?",
   "login.joinLink": "Rejoindre un cours",
+  "auth.heroTitle": "Votre tuteur de cours. Vos questions restent à vous.",
+  "auth.heroLead": "Des réponses tirées de votre propre matériel de cours, avec un filtre de confidentialité devant chaque question.",
+  "auth.pointSources": "Les réponses citent le matériel de cours dont elles proviennent.",
+  "auth.pointPrivacy": "Les noms et les numéros d’étudiant sont retirés avant qu’une question puisse aller à un modèle infonuagique.",
+  "auth.pointHealth": "Les questions sur votre propre santé restent sur le modèle du cours.",
 
   "join.title": "Rejoindre un cours",
   "join.intro": "Saisissez le code d’invitation de votre enseignant et créez votre compte.",
