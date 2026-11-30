@@ -52,6 +52,25 @@ screenshots at 375 px in en and fr, light and dark, and runs the browser test's 
 Order: Y7 first, then Y1 to Y4 (one PR each or Y1+Y2 together), then Y5 and Y6. Each PR: `npm run build && npm
 test`, screenshots attached, no API change (if one is needed, the OpenAPI step of AGENTS.md).
 
+## 1d. Full support for OpenAI's newer models (added by Z on 2026-11-30)
+
+Today every cloud call goes through `OpenAICompatClient` (`app/llm/openai_compat.py`), which uses Chat
+Completions with `temperature` and `max_tokens`. That works for DeepSeek and other compatible servers, but
+OpenAI's newer reasoning models reject `max_tokens` (they take `max_completion_tokens`) and any temperature
+other than the default, and their full feature set (reasoning effort, structured output, reasoning token counts,
+incomplete answers) is in the Responses API. Model connections today know two kinds, `ollama` and
+`openai_compat` (`app/llm/endpoints.py`). Web search already calls the Responses API (`app/websearch/`), but only
+for searching.
+
+| ID | Task | Risks to handle | Done when |
+|---|---|---|---|
+| Y13 | **A third connection kind, `openai_responses`**: a client for the Responses API with the same interface as the other clients (`complete`, `stream`, JSON schema, `LLMResult` with `cut_off`), so the gateway, the cloud gate and every caller stay unchanged. Maps: `max_output_tokens`; `reasoning.effort` from the connection's settings; no `temperature` for reasoning models; structured output through `text.format` with the JSON schema; streaming from the `response.output_text.delta` events; `status: incomplete` with `max_output_tokens` as `cut_off`; usage with the reasoning tokens counted apart. **`store: false` on every request**, so OpenAI does not keep the conversation; no tools unless the caller asks (web search keeps its own path) | Rule 2: only through the cloud gate (`CloudRequest` allow-list and `CloudClient`), never trusted local; no prompt text in logs or errors (provider errors give the HTTP status only, as today); the model's hidden reasoning must not reach the student or the logs; the SSRF rules for the base URL stay (`app/llm/ssrf.py`); hosted APIs get fictional data only in tests and evaluations (rule 6) | unit tests with a fake Responses server (requests built, `store: false`, schema, stream, cut-off, errors without text); the existing cloud tests pass with the new kind; `kind` added to v2 additively, OpenAPI and `schema.d.ts` regenerated |
+| Y14 | **Chat Completions for newer OpenAI models too**: `OpenAICompatClient` sends `max_completion_tokens` instead of `max_tokens` and leaves out `temperature` when the connection says the model is a reasoning model (a setting on the connection, not a guess from the model name) | DeepSeek, vLLM and Ollama keep the request they get today | tests for both request shapes; the local vLLM request unchanged |
+| Y15 | **Admin page and settings**: the Model connections page offers the new kind and, for OpenAI connections, the reasoning effort and the "reasoning model" switch (en and fr); the connection test (`test_connection`) works for the new kind; `docs/MODEL_CONNECTIONS.md` and `.env.example` describe it | the connection test must not send course text; keys only in `.env` or the encrypted settings (rule 6) | admin test and browser check with a fictional prompt |
+| Y16 | **Measure before switching**: the V16 draft comparison and the long cloud questions of V13 (`eval/load-test/output_lengths.py cloud --hard`) on one newer OpenAI model against the current DeepSeek connection: quality, cut-offs, time, tokens and cost per answer. Fictional or open course material only | the cost of the run (Z sets a limit first) | a short report; Z decides which cloud model the deployment uses |
+
+Order: Y14 (small), then Y13, Y15, Y16. The cloud model in use does not change until Z decides after Y16.
+
 ## 2. Carried over from v6
 
 Still open in [v6-plan.md](v6-plan.md); listed here so v7 is the one list after Design Day:
