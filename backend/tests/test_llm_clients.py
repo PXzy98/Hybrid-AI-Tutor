@@ -246,3 +246,59 @@ async def test_real_local_model_smoke():
     client = build_local_client(s, s.llm.local.model, temperature=0.0, timeout_s=60, max_tokens=64)
     res = await client.complete([{"role": "user", "content": "Reply with exactly one word: hello"}])
     assert res.text and res.backend == "local" and res.completion_tokens
+
+
+async def test_a_json_object_only_cloud_gets_the_field_names_and_a_structure_draft_passes():
+    """A hosted API (DeepSeek) knows only "json_object": the structure drafts' field names were never in the
+    instructions, the model made up its own, and every cloud draft of KCs, check items or misconceptions
+    failed as an invalid structure. The schema now goes into the instructions, inside the cloud gate."""
+    from app.core.schemas import Chunk
+    from app.instructor_ai.structure_drafts import generate_structure_draft
+    from app.llm.cloud_guard import CloudClient
+
+    good = {"items": [{"name": "Quartzzyme modules", "prerequisite_names": [], "citations": [1],
+                       "definition": "The three imaginary modules of the course."}]}
+    made_up = {"knowledge_components": [{"title": "Quartzzyme modules", "source": 1}]}
+
+    class JsonObjectOnly(FakeOpenAI):
+        async def _create(self, **kwargs):
+            system = kwargs["messages"][0]["content"]
+            fields = all(f'"{name}"' in system for name in ("items", "name", "definition", "citations"))
+            self.reply = json.dumps(good if fields else made_up)
+            return await super()._create(**kwargs)
+
+    fake = JsonObjectOnly()
+    cloud = CloudClient(OpenAICompatClient("https://api.deepseek.test", "k", "deepseek-flash", client=fake))
+    gateway = SimpleNamespace(cloud_client=lambda settings: cloud)
+    chunk = Chunk(text="A fictional course about Quartzzyme has three imaginary modules.",
+                  source="course/101/_course/guide.md", topic="course:101", score=0.8,
+                  metadata={"course_id": 101})
+    draft = await generate_structure_draft(course_id=101, kind="kcs", passages=[chunk], gateway=gateway,
+                                           settings=None, model="cloud")
+    assert fake.kwargs["response_format"] == {"type": "json_object"}
+    assert [item.name for item in draft.items] == ["Quartzzyme modules"]
+    messages = fake.kwargs["messages"]
+    # the evidence stays in the user turn
+    assert len(messages) == 2 and "Quartzzyme" in messages[1]["content"]
+
+
+async def test_the_schema_goes_into_the_instructions_only_without_schema_output():
+    schema = {"type": "object", "properties": {"items": {"type": "array"}}}
+    hosted = FakeOpenAI(reply="{}")
+    await OpenAICompatClient("https://x", "k", "m", client=hosted).complete(MSGS, json_schema=schema)
+    system = hosted.kwargs["messages"][0]["content"]
+    assert system.startswith("s\n\n")
+    assert '{"type":"object","properties":{"items":{"type":"array"}}}' in system
+    # the caller's list is not changed
+    assert hosted.kwargs["messages"][1:] == MSGS[1:] and MSGS[0]["content"] == "s"
+    no_system = FakeOpenAI(reply="{}")
+    await OpenAICompatClient("https://x", "k", "m", client=no_system).complete(MSGS[1:],
+                                                                             json_schema=schema)
+    assert no_system.kwargs["messages"][0]["role"] == "system" and len(no_system.kwargs["messages"]) == 2
+    plain = FakeOpenAI()
+    await OpenAICompatClient("https://x", "k", "m", client=plain).complete(MSGS)
+    assert plain.kwargs["messages"] == MSGS  # no schema asked, nothing added
+    own = FakeOpenAI(reply="{}")
+    await OpenAICompatClient("http://10.0.0.5:8000/v1", "k", "m", client=own,
+                             schema_output=True).complete(MSGS, json_schema=schema)
+    assert own.kwargs["messages"] == MSGS  # the server constrains the answer itself

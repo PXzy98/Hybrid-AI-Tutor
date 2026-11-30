@@ -1,6 +1,7 @@
 """Any OpenAI-compatible chat API: hosted ones (OpenAI, Groq, Kimi, DeepSeek, ...) behind CloudClient, and a
 course's own server (vLLM) through a trusted local model connection."""
 import asyncio
+import json
 import logging
 from collections.abc import AsyncIterator
 from time import perf_counter
@@ -19,6 +20,16 @@ def _status(e) -> str:
     code = getattr(e, "status_code", None)
     return f" (HTTP {code})" if code else ""
 
+
+def _with_schema(messages: list[Message], json_schema: dict) -> list[Message]:
+    """The messages with the answer's JSON schema added to the instructions, for a server that only knows
+    "json_object": the schema is the server's own (built from the answer model), never caller text."""
+    note = ("Answer with one JSON object that follows this JSON schema exactly, with these field names "
+            "and no other fields:\n" + json.dumps(json_schema, ensure_ascii=False, separators=(",", ":")))
+    if messages and messages[0]["role"] == "system":
+        return [{**messages[0], "content": f"{messages[0]['content']}\n\n{note}"}, *messages[1:]]
+    return [{"role": "system", "content": note}, *messages]
+
 class OpenAICompatClient:
     def __init__(self, base_url: str, api_key: str, model: str, *, timeout_s: float = 30,
                  max_tokens: int = 800, temperature: float = 0.2,
@@ -27,7 +38,7 @@ class OpenAICompatClient:
         self.model = model
         self.backend = backend  # "local" for the deployment's or a course's trusted local server (vLLM)
         # a self-hosted server (vLLM) constrains the answer to the JSON schema; with only "json_object" the
-        # model makes up its own field names and every structured answer fails validation
+        # model makes up its own field names unless the instructions carry the schema (`_with_schema`)
         self.schema_output = schema_output
         # a self-hosted server (vLLM) runs Qwen3.5 with thinking on by default: hundreds of hidden tokens
         # before the answer (7x slower on the test host, and cut off at max_tokens). Hosted APIs reject it.
@@ -81,6 +92,8 @@ class OpenAICompatClient:
         kwargs: dict = dict(self._extra)
         if json_schema is not None:
             kwargs["response_format"] = self._response_format(json_schema)
+            if not self.schema_output:
+                messages = _with_schema(messages, json_schema)
         t0 = perf_counter()
         try:
             resp = await self._client().chat.completions.create(
@@ -119,6 +132,8 @@ class OpenAICompatClient:
         kwargs: dict = dict(self._extra)
         if json_schema is not None:
             kwargs["response_format"] = self._response_format(json_schema)
+            if not self.schema_output:
+                messages = _with_schema(messages, json_schema)
         try:
             chunks = await self._client().chat.completions.create(
                 model=self.model, messages=messages, temperature=self.temperature,
