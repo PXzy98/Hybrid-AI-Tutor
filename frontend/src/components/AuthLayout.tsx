@@ -15,13 +15,13 @@ export default function AuthLayout({ title, titleId, description, language = tru
       {language && <div className="absolute top-4 right-4"><LanguageSwitch /></div>}
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <BrandMark className="size-10" />
+          <BrandMark className="size-12 rounded-xl" />
           <div className="space-y-1">
-            <h1 id={titleId} className="text-xl font-semibold tracking-tight">{title}</h1>
+            <h1 id={titleId} className="text-2xl font-bold tracking-tight">{title}</h1>
             {description && <p className="text-sm text-muted-foreground">{description}</p>}
           </div>
         </div>
-        <div className="rounded-xl border bg-card p-6 text-card-foreground">{children}</div>
+        <div className="rounded-2xl border bg-card p-7 text-card-foreground shadow-float">{children}</div>
         {below}
       </div>
     </main>

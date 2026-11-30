@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Cpu, Lightbulb, MessageSquare, UserCheck, Users } from "lucide-react";
+import { BookOpen, Cpu, Lightbulb, Lock, MessageSquare, UserCheck, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -19,7 +19,16 @@ import type { MessageKey } from "@/i18n/en";
 const BANDS = ["basic", "intermediate", "advanced", "mastered"];
 
 /** A count of students: a dash for nobody (or a band the API does not list), "hidden" for a group too small to show. */
-const countCell = (n: number | null | undefined, listed: boolean, hidden: string) => (!listed || n === 0 ? "—" : n ?? hidden);
+const countCell = (n: number | null | undefined, listed: boolean, hidden: ReactNode) => (!listed || n === 0 ? "—" : n ?? hidden);
+
+/** Y3: a suppressed value as a small lock badge; the word stays the same ("hidden"), the API still decides. */
+function Hidden({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 align-middle text-xs font-medium text-muted-foreground">
+      <Lock aria-hidden className="size-3" />{label}
+    </span>
+  );
+}
 
 /** Class overview: aggregates per module. Small groups come back suppressed from the API and are shown as such. */
 export default function Overview({ course }: { course: Course }) {
@@ -72,7 +81,7 @@ export default function Overview({ course }: { course: Course }) {
                   {data.kcs?.map((k) => (
                     <TableRow key={k.kc_id}>
                       <TableCell className="font-medium">{k.name}</TableCell>
-                      {BANDS.map((b) => <TableCell key={b} className="tabular-nums">{countCell(k.counts[b], b in k.counts, t("overview.hidden"))}</TableCell>)}
+                      {BANDS.map((b) => <TableCell key={b} className="tabular-nums">{countCell(k.counts[b], b in k.counts, <Hidden label={t("overview.hidden")} />)}</TableCell>)}
                       <TableCell className="hidden md:table-cell"><BandBar counts={k.counts} bands={BANDS} /></TableCell>
                     </TableRow>
                   ))}
@@ -109,7 +118,7 @@ function UsageCard({ course }: { course: Course }) {
   const fmt = useFormat();
   const stats = useQuery({ queryKey: ["statistics", course.id], queryFn: () => api.courseStatistics(course.id) });
   const data = stats.data;
-  const hidden = t("overview.hidden");
+  const hidden = <Hidden label={t("overview.hidden")} />;
   const show = (n: number | null | undefined) => (n == null ? hidden : n);
   const modules = (data?.modules ?? []).filter((m) => m.module_id !== null || m.questions !== 0);
   // a week or module nobody asked about is not a row: the lists stay short and say so when they are empty
@@ -192,7 +201,7 @@ function WeakTopicsCard({ course }: { course: Course }) {
   const weak = useQuery({ queryKey: ["weak-topics", course.id], queryFn: () => api.weakTopics(course.id) });
   const data = weak.data;
   return (
-    <Card aria-label={t("loop.title")}>
+    <Card aria-label={t("loop.title")} className="border-warning-border bg-warning-soft/60">
       <CardHeader><CardTitle>{t("loop.title")}</CardTitle><CardDescription>{t("loop.hint", { n: data?.min_group ?? 5 })}</CardDescription></CardHeader>
       <CardContent>
         <ErrorNote error={weak.error} />

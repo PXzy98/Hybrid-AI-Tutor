@@ -117,12 +117,16 @@ export function EmptyState({ icon: Icon, title, children, action }:
 /** A single number with its label, for the class overview. */
 export function StatCard({ label, value, icon: Icon }: { label: string; value: ReactNode; icon?: LucideIcon }) {
   return (
-    <div className="rounded-xl border bg-card p-4">
+    <div className="rounded-2xl border bg-card p-4 shadow-card">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">{label}</p>
-        {Icon && <Icon aria-hidden className="size-4 text-muted-foreground" />}
+        {Icon && (
+          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-tint-teal text-tint-teal-foreground">
+            <Icon className="size-4" />
+          </span>
+        )}
       </div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{value}</p>
     </div>
   );
 }

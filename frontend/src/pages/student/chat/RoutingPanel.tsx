@@ -24,7 +24,7 @@ export default function RoutingPanel({ trace }: { trace: RoutingTrace }) {
   const Icon = trace.running ? Loader2 : trace.error ? X : Check;
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
-      <CollapsibleTrigger className="inline-flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs text-muted-foreground transition-colors outline-hidden hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+      <CollapsibleTrigger className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-card transition-colors outline-hidden hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
         <Icon aria-hidden className={`size-3.5 ${trace.running ? "animate-spin motion-reduce:animate-none" : trace.error ? "text-destructive" : "text-success"}`} />
         {t("chat.routingSteps")}
         <span aria-hidden className="tabular-nums">· {trace.running ? `${t("routing.running")} ${Math.floor(seconds)}` : seconds.toFixed(1)} s</span>
