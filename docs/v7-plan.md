@@ -4,7 +4,7 @@ Work for after Design Day (2026-12-03). Code is frozen from 2026-12-01 until Des
 before 12/4. The guide's rules ([v4-implementation-guide.md](v4-implementation-guide.md) section 2) apply
 unchanged. New task IDs are `Y1`...; earlier IDs are kept.
 
-## 1. Interface redesign (decided by Z on 2026-11-30)
+## 1. Interface redesign (decided by Z on 2026-11-30; phone pages added the same day)
 
 Source: the design canvas "PACT UI redesign concepts", row "Version 4: the PACT app itself, polished" (Z's
 private canvas on claude.ai; export the frames as PNG from it for reviews). Same pages, same features and the
@@ -29,6 +29,25 @@ Z chose to do all of it after Design Day, the low-risk part included, so the dem
 | Y5 | **Split login page**: brand panel on the left (logo, one line, three points with icons), the login card on the right | `AuthLayout` is shared with the **Join** page (students enter with an invitation code there): change both or give login its own layout without duplicating code; **5 frontend test files** check the login page (accessibility, French, tab title, quality walk) and the h1 moves; new left-panel text needs **French** (often 20–30% longer, half the width); on a **phone** the panel must not push the form below the first screen; the new privacy claims must match the privacy notice and the pamphlet, never claim more than the system does | Join and login both work; tests updated; en/fr screenshots at desktop and 390 px; claims checked against `PrivacyNotice` |
 | Y6 | **AI assistant form**: draft kinds as selectable cards instead of a drop-down; "Material to use" as chips; model choice as two cards with their explanation; draft list with coloured status badges | The design shows quiz and knowledge-item drafts among the kinds, which today live on the Quizzes and Course content pages: decide whether to move them or keep the cards to the four tier 1 kinds; keyboard and screen-reader use of radio cards | decision recorded; tests for the form updated |
 | Y7 | **Design tokens**: the amber accent and the tinted icon colours as CSS variables (light and dark), so Y1 to Y6 use tokens, not hex values | dark mode contrast (4.5:1 for text) | tokens in `index.css`; contrast checked |
+
+### 1c. Phone pages (added by Z on 2026-11-30)
+
+Today the phone layout is the desktop layout made narrow: below 48rem the sidebar becomes a sheet behind a menu
+button (`AppShell.tsx`), wide tables scroll or pin their action column, and every page scrolls inside `main`.
+Students will mostly use PACT on a phone, so the student pages get their own phone design; instructor and admin
+pages only have to work well on a phone. Design first: phone frames (375 px) in the same canvas as Y1 to Y6,
+approved by Z before any code.
+
+| ID | Task | Risks to handle | Done when |
+|---|---|---|---|
+| Y8 | **Phone design** for the student pages: course home, chat, conversation list, quizzes and a quiz attempt, My progress, announcements, the privacy notice, login and join; and for the instructor's most used pages on a phone: class overview, announcements, members | Same pages, features and words as on the desktop; the privacy notice and the statistics-only rule look the same on every size; French text 20–30 % longer | frames approved by Z; one frame per page en and fr |
+| Y9 | **Student navigation on a phone**: a bottom tab bar (Chat, Quizzes, My progress, Announcements) instead of the menu sheet; the course picker at the top; "New chat" reachable with one tap. Desktop keeps the sidebar | `AppShell` is shared by every role: the tab bar only for students in a course, the sheet stays for instructors and admins; the V24 scroll rule (a new page starts at the top, back returns to the old position) must keep working; the tab bar must not cover the composer or the last line of a page (safe-area insets on iPhone) | frontend tests for each role's navigation at 375 px and at desktop width; V24 tests still pass |
+| Y10 | **Chat on a phone**: the composer fixed at the bottom and kept above the on-screen keyboard; routing steps folded into one line that opens; source cards in one row that scrolls sideways; the "busy" notice (X7) and the privacy notes visible without scrolling; long formulas and tables scroll inside their own box, never the page | iOS Safari and Android Chrome resize the page differently when the keyboard opens (`visualViewport`, `dvh`); KaTeX and wide tables; the streaming answer must not jump while the student scrolls up | checked by hand on one iPhone and one Android phone, and in the browser test at 375 and 390 px; no horizontal page scroll |
+| Y11 | **Tables become cards on a phone** where a row is one thing (members, accounts, materials, quizzes, drafts): each row a card with its main fields and its actions in a menu | The same data and the same actions as the table; screen readers still get the field names; nothing the API hides becomes visible (rule 3) | tests render both forms; no action lost |
+| Y12 | **Touch and reading size**: tap targets at least 44 px, form fields at 16 px so iOS does not zoom, readable line length, dark mode contrast 4.5:1 | Changing sizes in shared `ui/` components touches every page on the desktop too | before/after screenshots of the desktop pages show no unwanted change |
+
+Order: Y8 (design) before any phone code; Y12 and Y7 together; then Y9, Y10, Y11. Each PR attaches
+screenshots at 375 px in en and fr, light and dark, and runs the browser test's phone section again.
 
 Order: Y7 first, then Y1 to Y4 (one PR each or Y1+Y2 together), then Y5 and Y6. Each PR: `npm run build && npm
 test`, screenshots attached, no API change (if one is needed, the OpenAPI step of AGENTS.md).
