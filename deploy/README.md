@@ -33,6 +33,33 @@ browser ──80/443──► proxy (Caddy: serves the frontend, forwards /api t
 - **Files**: `Caddyfile` (proxy and web server; security headers; no buffering for streamed answers),
   `proxy.Dockerfile` (builds the frontend and serves it with Caddy).
 
+## One container (task V10)
+
+For hosts that run plain `docker run` instead of Compose: `deploy/single/` builds one image with the api, the
+worker and Caddy with the frontend, started in that order by `entrypoint.sh` (the api first, it applies the
+migrations). The database is outside, for example Amazon RDS for PostgreSQL 16.
+
+```bash
+docker build -f backend/Dockerfile -t pact-api .
+docker build -f deploy/single/Dockerfile -t pact .
+docker run -d --name pact --restart unless-stopped -p 8080:8080 \
+  -e DATABASE_URL=postgresql+psycopg://<user>@<host>:5432/<db> -e PGPASSWORD=<password> \
+  --env-file .env -v /srv/pact:/app/var pact
+```
+
+- **Same behaviour as Compose**: the Caddyfile is made from `deploy/Caddyfile` at build time
+  (`make_caddyfile.py`): the same headers, upload limit and streaming. The production settings of
+  `docker-compose.prod.yml` are the image's defaults (`AUTH__COOKIE_SECURE=true`, `API__V1_ENABLED=false`).
+- **Address**: `SITE_ADDRESS=:8080` (default) serves plain HTTP for a load balancer that terminates HTTPS; its
+  idle timeout must be at least 180 s (streamed answers). A domain name makes Caddy obtain the certificate
+  itself; publish ports 80 and 443 then.
+- **Client address**: `X-Forwarded-For` is trusted only from private addresses (the load balancer), read right
+  to left; the api listens on 127.0.0.1 and gets that one address, so the login limits count real clients.
+- **One volume**, `/app/var` (course files, indexes, exports, certificates), owned by user 10001.
+- **Exactly one container per database** (docs/OPERATIONS.md section 1).
+- Health: the api answers and the worker's heartbeat is fresh (`healthcheck.sh`). If any of the three
+  processes stops, the container exits, so `--restart` or ECS starts it again.
+
 ## Monitoring and security scans (task Z13, part 1)
 
 **Metrics.** The api container serves Prometheus metrics at `GET /metrics` (port 8000 inside the stack). The
