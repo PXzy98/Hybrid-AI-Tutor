@@ -1,4 +1,12 @@
 {
+  "adopted_weights": {
+    "source": "eval/routing-ece/results/candidate (python eval/routing-ece/run.py --save-candidate)",
+    "training_rows": 643,
+    "training_data": "data/routing/seed.jsonl (500, medical) + the 143 scored rows of data/routing/ece_cs_questions.jsonl (ECE and computer science packs; uncertain rows left out)",
+    "reason": "the project now serves courses of every subject; the seed-only heads sent 46% of ECE/CS questions to the cloud through the out-of-distribution gate",
+    "evaluation": "eval/routing-ece/results/report.md, retraining experiment: held-out new-row accuracy 0.55 -> 0.86 (lr), 0.55 -> 0.84 (svm); seed hold-out unchanged (0.96, 0.97)",
+    "note": "the metrics below are those of the seed-only heads; eval/routing-ece now scores rows the shipped heads were trained on"
+  },
   "label_origin": "prototype_policy",
   "rows": 500,
   "heldout_rows": 97,

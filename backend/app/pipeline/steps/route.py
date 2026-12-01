@@ -12,6 +12,7 @@ from app.pipeline.settings_view import (
     routing_threshold,
 )
 from app.pipeline.steps.analyze_route import route_input
+from app.routing.course_info import with_course_info
 from app.routing.evidence import assess_evidence, select_passages
 
 UNVERIFIED_SOURCES_NOTE = "The course sources below were found by search but not checked for relevance."
@@ -83,8 +84,12 @@ class RouteStep(BaseStep):
         ctx.target = "cloud"  # failures must never silently admit a question to Local
         x = route_input(ctx)
         analysis = ctx.semantic_analysis or await asyncio.to_thread(router.analyze, x)
+        # course-agnostic routing: the course's own facts as evidence, and its material as training support
+        ctx.passages = with_course_info(ctx.passages, ctx.course, x.sanitized_question)
+        x = route_input(ctx)
+        analysis = await asyncio.to_thread(router.with_course_support, analysis, x)
         threshold = routing_threshold(ctx, self.services)
-        if router.capable(analysis, threshold):
+        if router.wants_evidence(analysis, threshold):
             t0 = perf_counter()
             await ctx.report("evidence", "running", "Checking relevance and question support.")
             evidence = await asyncio.to_thread(assess_evidence, x, analysis, router.cfg)
