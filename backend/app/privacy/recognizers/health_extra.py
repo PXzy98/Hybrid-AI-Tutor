@@ -23,7 +23,11 @@ POSSESSIVE_RE = re.compile(
     r"\b(?:my|his|her|their|my\s+" + FAMILY + r"(?:'s|’s))\s+"
     r"(?:(?:chronic|long-term|recent|severe|bad|new|latest|current|own)\s+)?"
     r"(" + "|".join(TERMS + CONTEXT_TERMS + VITALS) + r")\b"
-    r"(?!" + COURSE_AFTER_RE.pattern + r")", re.I)
+    r"(?!" + COURSE_AFTER_RE.pattern + r")"
+    # X10b: the lab signal or setup, not the student's health: "my ECG trace", "my EEG signal", "my EMG plot"
+    r"(?!\s+(?:traces?|signals?|captures?|plots?|recordings?|data|filters?|rig|amp|amplifiers?|front[- ]end"
+    r"|electrodes?|leads?|code|setup|sensors?|boards?|sampling|waveforms?|spectrum|noise|baseline|channels?"
+    r"|output|input|envelope|peaks?|readings? (?:on|from) the (?:bench|rig|scope)))", re.I)
 
 OWNED_RE = re.compile(
     r"\bmy\s+(?:[\w-]+\s+){1,3}?(meds|medications?|medicines?|pills|inhaler|insulin|prescription|dose|dosage|"

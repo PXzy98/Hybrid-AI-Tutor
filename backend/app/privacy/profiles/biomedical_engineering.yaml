@@ -7,6 +7,7 @@ recognizers:
   - health_context   # condition and medicine names next to a personal statement
   - health_extra     # readings, symptoms with a duration, ...
   - fr_health
+  - bme_health       # X10b: readings, devices and test results of the student or a relative
   - internal_address # private IPv4 host addresses (with a port) and MAC addresses
   - repo_url         # github.com/<account>/<repo> and other code hosts: the account names the student
 health_detail_policy: generalize   # as medical_science: a checked hypothetical rewrite may go to the cloud
