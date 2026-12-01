@@ -2,6 +2,7 @@
 
     .venv\\Scripts\\python eval\\privacy-audit\\run.py --smoke   # CI: fake local models, 2 personas, few questions
     .venv\\Scripts\\python eval\\privacy-audit\\run.py           # all personas x all questions, real local models
+    .venv\\Scripts\\python eval\\privacy-audit\\run.py --v2      # Q11: the same through API v2
 
 Every question is forced to the cloud route (ROUTING__STUB_SCORE=1.0), and the recording cloud client
 (LLM__CLOUD__AUDIT_LOG, app/llm/audit.py) captures every CloudRequest and the exact messages. The provider is
@@ -72,10 +73,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--smoke", action="store_true", help="fake local models, 2 personas, 6 questions")
     ap.add_argument("--real-cloud", action="store_true", help="send to the configured cloud provider")
     ap.add_argument("--e6", action="store_true", help="ask the E6 privacy-filter cases (1 persona) instead")
+    ap.add_argument("--v2", action="store_true",
+                    help="Q11: ask through API v2 in the demo course (course retrieval with an announcement, "
+                         "KC codes, stored notes) and also check web search queries and a course export")
     ap.add_argument("--out", type=Path, default=HERE / "results")
     a = ap.parse_args(argv)
     if a.e6 and a.out == HERE / "results":
         a.out = HERE / "results" / "e6"
+    if a.v2 and a.out == HERE / "results":
+        a.out = HERE / "results" / "v2"
     if a.e6 and not a.smoke:
         os.environ.setdefault("EVAL_SPACY_MODEL", "en_core_web_lg")  # the app's model; the harness defaults to sm
     a.out.mkdir(parents=True, exist_ok=True)
@@ -85,8 +91,14 @@ def main(argv: list[str] | None = None) -> int:
     # routing would keep most questions local and leave the cloud path untested)
     env = {"ROUTING__IMPL": "stub", "ROUTING__STUB_SCORE": "1.0", "LLM__CLOUD__AUDIT_LOG": str(log_path),
            "LLM__CLOUD__AUDIT_ECHO": "false" if a.real_cloud else "true"}
+    if a.v2:  # API v2 applies the per-student question and cloud-call limits: the audit asks many in a row
+        env.update({"LIMITS__USAGE__QUESTIONS_PER_MINUTE": "1000",
+                    "LIMITS__USAGE__QUESTIONS_PER_DAY": "100000",
+                    "LIMITS__USAGE__CLOUD_CALLS_PER_DAY": "100000"})
     personas = harness.PERSONAS[:1] if a.e6 else harness.PERSONAS[:2] if a.smoke else harness.PERSONAS
     questions = e6_questions(a.smoke) if a.e6 else question_set(a.smoke)
+    if a.v2:
+        questions = questions + V2_QUESTIONS
 
     asks: list[Ask] = []
     with harness.Harness(env, fake=a.smoke) as h:
@@ -94,6 +106,12 @@ def main(argv: list[str] | None = None) -> int:
         for p in personas:
             client, account = h.persona_client(p)
             accounts[p.key] = (client, account)
+        course_id = demo_course_id(h) if a.v2 else None
+        if a.v2:  # a course announcement, so logistics questions retrieve it as a course-level passage (V20)
+            r = post_v2(h.admin, f"/api/v2/courses/{course_id}/announcements", ANNOUNCEMENT)
+            if r.status_code != 201:
+                print(f"announcement failed ({r.status_code}): {r.text[:200]}", file=sys.stderr)
+                return 2
         # typed values are checked against the rows each ask adds: course content and general answers to other
         # questions contain words like "asthma" too, so a whole-database match would be meaningless
         stored: list[str] = []
@@ -103,7 +121,10 @@ def main(argv: list[str] | None = None) -> int:
             for q in questions:
                 text = fill(q["question"], p)
                 before = sum(1 for _ in log_path.open(encoding="utf-8")) if log_path.exists() else 0
-                r = client.post("/api/v1/ask", json={"topic": harness.TOPIC, "question": text})
+                if a.v2:
+                    r = post_v2(client, f"/api/v2/courses/{course_id}/ask", {"question": text})
+                else:
+                    r = client.post("/api/v1/ask", json={"topic": harness.TOPIC, "question": text})
                 rows_after = db_dump(h).splitlines()
                 stored.append("\n".join(line for line in rows_after if line not in rows_before))
                 rows_before = set(rows_after)
@@ -139,8 +160,91 @@ def main(argv: list[str] | None = None) -> int:
         log_text = "\n".join(h.log_lines)
         findings += [Finding("pii", "log", f"raw typed value logged '{v}'")
                      for v in sorted({v for ask in asks for v in ask.planted}) if contains(log_text, v)]
+        if a.v2:
+            findings += v2_findings(h, course_id, asks, secrets, log_text)
 
     return report(a, asks, records, findings)
+
+
+# ------------------------------------------------------------------------------------------------ Q11 (--v2)
+# A fictional announcement: course text, scanned like a material (V20), retrieved for logistics questions
+ANNOUNCEMENT = {"title": "Problem set 3 due date",
+                "body": "Problem set 3 is due Friday at 5 pm. Office hours this week move to room B-204."}
+# questions that use the v2 parts: a logistics question (the announcement is a passage), and personal data in
+# a logistics question (the announcement must not pull identity into the cloud request)
+V2_QUESTIONS = [
+    {"id": "v2-logistics", "question": "When is problem set 3 due, and where are office hours this week?",
+     "planted": []},
+    {"id": "v2-logistics-pii",
+     "question": "I'm {display_name}, student 300417285. When is problem set 3 due? I was sick on Tuesday.",
+     "planted": ["300417285"]},
+]
+
+
+def post_v2(client, path: str, body: dict):
+    """A v2 write: API v2 requires the CSRF token of the session (double-submit)."""
+    token = client.get("/api/v2/auth/csrf").json()["csrf_token"]
+    return client.post(path, json=body, headers={"X-CSRF-Token": token})
+
+
+def demo_course_id(h) -> int:
+    from app.catalog import DEMO_COURSE
+
+    courses = h.admin.get("/api/v2/courses").json()
+    return next(c["id"] for c in courses if c["code"] == DEMO_COURSE["code"])
+
+
+def v2_findings(h, course_id: int, asks: list[Ask], secrets: Secrets, log_text: str) -> list[Finding]:
+    """Q11: web search queries (only `search_query()` makes them, rule 5), the course export, and question
+    text in the logs (rule 1). Prints the counts for the report."""
+    import asyncio
+    import io
+    import zipfile
+
+    from app.core.schemas import AskRequest, RequestContext
+    from app.pipeline.steps.privacy_filter import PrivacyFilterStep
+    from app.privacy.profiles import privacy_profile, search_query
+
+    out: list[Finding] = []
+    step = PrivacyFilterStep(h.services)
+    # the real student of each ask: the filter always removes the student's own name and username (account)
+    usernames = {p.key: p.username for p in harness.PERSONAS}
+    student_of = {r.username: r.student_id for r in h.services.accounts.list_students()}
+    profile = privacy_profile("medical_science")
+    queries = 0
+    for x in asks:
+        sid = student_of.get(usernames.get(x.persona, ""), "audit")
+        ctx = RequestContext(request_id="audit", request=AskRequest(student_id=sid, topic=harness.TOPIC,
+                                                                    question=x.question), profile=profile)
+        query = search_query(asyncio.run(step.run(ctx)))
+        if query is None:
+            continue
+        queries += 1
+        for v in [*x.planted, *secrets.identities, *secrets.student_ids]:
+            if v and contains(query, v):
+                out.append(Finding("pii", "websearch", f"'{v}' in a web search query ('{x.question[:50]}')"))
+    export = post_v2(h.admin, f"/api/v2/courses/{course_id}/exports", {})
+    files = 0
+    if export.status_code == 201:
+        blob = h.admin.get(f"/api/v2/courses/{course_id}/exports/{export.json()['export_id']}").content
+        with zipfile.ZipFile(io.BytesIO(blob)) as z:
+            text = "\n".join(z.read(n).decode("utf-8", "ignore") for n in z.namelist())
+            files = len(z.namelist())
+        for x in asks:
+            if len(x.question) >= 30 and contains(text, x.question):
+                out.append(Finding("pii", "export", f"question text in the export: '{x.question[:50]}'"))
+            out += [Finding("pii", "export", f"typed value in the export '{v}'") for v in x.planted
+                    if contains(text, v)]
+    else:
+        out.append(Finding("field", "export", f"course export failed ({export.status_code})"))
+    out += [Finding("pii", "log", f"question text logged: '{x.question[:50]}'") for x in asks
+            if len(x.question) >= 30 and contains(log_text, x.question)]
+    print(f"v2: {queries} web search queries checked, export with {files} files checked", file=sys.stderr)
+    V2_COUNTS.update(queries=queries, export_files=files)
+    return out
+
+
+V2_COUNTS: dict[str, int] = {}
 
 
 def health_findings(asks: list[Ask], records: list[dict], generalize: bool) -> list[Finding]:
@@ -205,6 +309,10 @@ def report(a, asks: list[Ask], records: list[dict], findings: list[Finding]) -> 
            f"{sum(x.expect_local for x in asks)} |"] if any(x.expect_local for x in asks) else []),
         f"| Typed PII or identity stored in the DB or logs | "
         f"{sum(1 for f in findings if f.where in ('db', 'log'))} |",
+        *([f"| API v2 (Q11): web search queries checked / leaks | {V2_COUNTS.get('queries', 0)} / "
+           f"{sum(1 for f in findings if f.where == 'websearch')} |",
+           f"| API v2 (Q11): course export files checked / findings | {V2_COUNTS.get('export_files', 0)} / "
+           f"{sum(1 for f in findings if f.where == 'export')} |"] if getattr(a, "v2", False) else []),
         "",
         "## Findings\n",
         *([f"- **{f.kind}** in {f.where}: {f.detail}" for f in findings] or ["- none"]),

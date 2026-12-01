@@ -72,6 +72,11 @@ the allow-list, identity (usernames, display names), profile data (student IDs, 
 misconception texts) and typed PII, and checks the database (outside `account`) and the logs for identity and raw
 typed PII. **Any leak gives exit code 1**, so the run can gate CI or a release.
 
+`--v2` (task Q11, results in `results/v2/`) asks the same questions through API v2 in the demo course, plus two
+logistics questions answered from a course announcement. It also checks the web search query built for every ask
+(`search_query()`, rule 5) for planted values and identities, downloads a course export and checks its files for
+question text and planted values, and checks the logs for question text.
+
 The same switches work on a normal server, for an audit of a manual session:
 
 ```powershell
