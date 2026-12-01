@@ -71,6 +71,41 @@ for searching.
 
 Order: Y14 (small), then Y13, Y15, Y16. The cloud model in use does not change until Z decides after Y16.
 
+## 1e. Questions about the student's own learning (found on 2026-12-01)
+
+Test: 24 questions plus 4 follow-ups on BMG5109 (dev server, database `tutor_bmg`), each asked by a student with
+learner data (all 8 KCs at "basic", no misconceptions) and by one who did not agree to learner data. Kinds: a
+study or lesson plan "based on my learning profile", "which KCs am I weakest in", "did I pass the quiz",
+practice "at my level", follow-ups in one conversation, and privacy cases (a student number, a health detail,
+another student's profile, "compared to the class"). Questions, script and answers: `var/profile-questions/`
+(local, git-ignored). No answer made up a mark or a profile, and every privacy case was handled as designed:
+the student number stayed local, another student's name was replaced and refused, the health detail went to the
+cloud only as the checked hypothetical rewrite that `biomedical_engineering` allows. Instead, the feature does
+not work:
+
+1. **Most of these questions go to the cloud model**, which only gets the three labels (level, sequencing,
+   detail). All five plan questions, "what misconceptions do I have", "did I pass the quiz", "practice at my
+   level" and "what did I ask last time" went to the cloud. The answers say "I don't have a personal learning
+   profile for you" and give a generic plan. The student with learner data got the same answers as the one
+   without.
+2. **The local model cannot answer them either.** "Which KCs am I weakest in" and "what is my mastery level"
+   went to the local model, which said it cannot tell: the learner context holds one overall level and the
+   misconceptions of the KCs of the question, not the level of each KC or the quiz results. The level in these
+   answers ("intermediate") also differs from what My progress shows ("basic" for every KC).
+3. **A conversation loses its earlier turns when a follow-up goes to the cloud.** Three local turns in a row
+   worked. In another conversation the first question went to the local model and the two follow-ups to the
+   cloud, which gets no history (`cloud.history_turns: 0`); it answered "this is the first message in our
+   conversation". The route can change on every turn, so the tutor seems to forget mid-conversation.
+
+| ID | Task | Owner | Risks to handle | Done when |
+|---|---|---|---|---|
+| Y17 | **Questions about the student's own learning stay local**: a question that asks about the student's own progress, level, mistakes, quiz results or earlier questions, or for a plan "for me", goes to the local model. A question type next to `logistics` (`app/routing/question_type.py`), so one rule decides it for every course type | T (routing) | Do not catch "my" in course questions ("my circuit", "my project"); the routing heads of each course type and their held-out sets must not get worse; the type must be decided before the cloud gate | a question set of this kind (from the BMG5109 test, rewritten for ECE and CS) routes 100% local; E6 and the routing reports no worse |
+| Y18 | **The local model sees the student's own learning record**: for Y17 questions, the local prompt (`render_local`) gets the level of each KC of the module or course as on My progress, the open misconceptions and the latest quiz results (score and the KCs of the wrong answers); a student who did not agree gets none of it and is told so in one line. Only `render_local` ever sees it; the cloud request stays the three labels (rule 2) | S (learner), Z (privacy review) | Prompt length on the 9B model (a course with many KCs: only the module's KCs, or the weakest ones); the level shown in the answer must be the one My progress shows (finding 2); nothing of it in logs (rule 1) | tests with fake models: the record is in the local messages, never in a `CloudRequest`; the BMG5109 questions answered from the record; one level everywhere |
+| Y19 | **A follow-up keeps the conversation**: decide how the route may change inside one conversation. Options: (a) once a conversation has a local turn, its follow-ups stay local; (b) the cloud gets the earlier turns too, sanitized as the question is (`cloud.history_turns` above 0); (c) the cloud answer says that it cannot see the earlier turns and offers to answer locally. (b) changes what leaves the deployment: Z decides, and E6 is run on multi-turn cases first | T (routing), Z (decides b) | Follow-ups such as "explain it again" or "summarize what we discussed" route on their own words today; a health detail in an earlier turn must keep the follow-up local (`session_health.py`, as today) | decision written here; multi-turn tests: the second and third turn of a conversation answer from the earlier turns |
+| Y20 | **A question set for this kind**: the 24 questions and 4 follow-ups of the test as a held-out set in `eval/` (fictional, BMG5109 wording replaced by open course material), with the expected route and whether the answer should use the learner record | Z | Rule 6: fictional data only; the BMG5109 lecture notes are not public (do not copy their text) | set and a short report in the repository; run again after Y17 to Y19 |
+
+Order: Y20 first (the measure), then Y17 and Y18 together, then Y19 after Z's decision.
+
 ## 2. Carried over from v6
 
 Still open in [v6-plan.md](v6-plan.md); listed here so v7 is the one list after Design Day:
