@@ -106,6 +106,46 @@ not work:
 
 Order: Y20 first (the measure), then Y17 and Y18 together, then Y19 after Z's decision.
 
+## 1f. Course questions go to the cloud when the evidence check finds nothing (found on 2026-12-01)
+
+In a test conversation on BMG5109 (Unraid build, `tutor_dev`) most answers came from the cloud model. Replayed on
+the dev server (`var/profile-questions/route_probe2.py`, results in `results/route_probe2.json`, local only):
+
+| Question | Cloud head | Why it went to the cloud |
+|---|---|---|
+| "summarize the syllabus", "what is lecture 1 about?", "what is this course about?", "what is the name of the course", "when will lecture 3 be held?" | 0.00 | the evidence head says course material is needed, and the evidence check rejected all 4 retrieved passages |
+| "what are the steps taken to diagnose a disease in a patient?" | 0.62 | the `biomedical_engineering` heads want the cloud for a patient diagnosis question |
+| "simplify the process for me" | 0.54 | short and without content: above threshold minus margin (0.52), so the capability gate fails |
+
+The rule (`app/routing/semantic.py`, `decide`): local only when the cloud head is below `threshold -
+uncertainty_margin` (0.52) **and**, if the question needs course material, at least one passage passes the
+evidence check: relevance (`cross-encoder/ms-marco-MiniLM-L6-v2`, 0.6), then answerability
+(`cross-encoder/qnli-electra-base`, 0.8). Scored offline against the passages of BMG5109: for the questions in
+the first row the relevance model gives every syllabus and lecture 1 window about 0.0 (none of 23 or 48 windows
+reaches 0.6); for "What are the basic requirements of a biopotential amplifier?" 19 of 96 windows score 1.0 and
+the question stays local. The relevance model is trained on web search queries: it ranks passages for a
+question about specific content, not for a question about the course itself (summary, overview, name, dates).
+Plain content questions are not affected: 9 of 10 stayed local in the same run.
+
+Two more findings from the replay:
+
+- **The conversation pushes later questions to the cloud.** The router and the evidence check both add the last
+  four questions of the conversation (`analyze_route.py`, `conversation_context`; `evidence.py` prefixes them as
+  "Context:"). "what follows measurements and tests" went local on its own (evidence head 0.18, not required) and
+  to the cloud as the fourth question of the conversation (0.77, required, then rejected). The longer a
+  conversation, the more of it goes to the cloud.
+- **Privacy false positive**: "when will lecture 3 take place" finds an `ADDRESS` ("3 take place", a house number
+  and the street type "Place"); the lecture number is replaced, as `<ADDRESS_1>` in the test conversation.
+
+| ID | Task | Owner | Risks to handle | Done when |
+|---|---|---|---|---|
+| Y21 | **Questions about the course itself** (summary of a lecture or the syllabus, the course's name, dates, grading): `question_kind` is already `logistics` for most of them. Answer them from the course-level documents and the module's own material without the passage-by-passage evidence check, or with a check that fits them; they stay local unless another rule sends them to the cloud | T (routing) | The cloud head and the privacy rules still apply; a logistics question whose answer is not in the syllabus must not get a made-up date (the answer says the material does not say) | a set of course questions on BMG5109 and on the open packs (syllabus, calendar, "what is lecture N about") routes local at 90% or more with correct answers; the routing reports no worse |
+| Y22 | **The evidence check for this course material**: measure the relevance and answerability models on BMG5109 and the open packs (slides turned into text are not web passages); try a relevance threshold per course type, another relevance model (one trained on question-to-passage pairs such as the course's own check items), or the retriever's own score as a second signal | T (routing) | A lower bar lets passages through that do not answer the question (the answer then claims course support it does not have); keep the X2 notes ("could not confirm") true | a short report with precision and recall of the check per course type; the chosen setting written in `config.yaml` with its numbers |
+| Y23 | **Conversation context only for follow-ups**: the earlier questions help to read "this", "it", "simplify that", but must not decide whether the current question needs material, nor enter the evidence check of a self-contained question. Use the context only when the question refers back (the test `refers_back` in `app/privacy/session_health.py` is a start) | T (routing) | Real follow-ups ("explain it again") still need the context to find their passages; Y19 decides where follow-ups go | multi-turn tests: a self-contained question routes the same alone and as the fourth question of a conversation |
+| Y24 | **Lecture numbers are not addresses**: "lecture 3 take place", "week 5 Place", "room 2 Street" in a course sentence; the address recognizer needs more than a number and a street type word | Z (privacy) | Real street addresses must still be found (E6 positives) | E6 run again and not worse; tests with the course sentences |
+
+Order: Y22 (the measure) with Y21, then Y23 together with Y19; Y24 on its own.
+
 ## 2. Carried over from v6
 
 Still open in [v6-plan.md](v6-plan.md); listed here so v7 is the one list after Design Day:
