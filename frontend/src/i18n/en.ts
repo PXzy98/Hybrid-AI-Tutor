@@ -84,7 +84,7 @@ export const en = {
   "auth.heroLead": "Answers from your own course material, with a privacy filter in front of every question.",
   "auth.pointSources": "Answers cite the course material they come from.",
   "auth.pointPrivacy": "Names and student numbers are removed before a question can go to a cloud model.",
-  "auth.pointHealth": "Questions about your own health stay on the course's own model.",
+  "auth.pointHealth": "Questions about your own health stay on the course's own model, or at most a general version without any personal detail goes out.",
 
   "join.title": "Join a course",
   "join.intro": "Enter the invitation code from your instructor and create your account.",
