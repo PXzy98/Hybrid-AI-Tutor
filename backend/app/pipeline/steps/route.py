@@ -84,7 +84,8 @@ class RouteStep(BaseStep):
         ctx.target = "cloud"  # failures must never silently admit a question to Local
         x = route_input(ctx)
         analysis = ctx.semantic_analysis or await asyncio.to_thread(router.analyze, x)
-        # course-agnostic routing: the course's own facts as evidence, and its material as training support
+        # course-agnostic routing: the course's own facts as evidence, and (when semantic.COURSE_SUPPORT is
+        # on) its material as training support
         ctx.passages = with_course_info(ctx.passages, ctx.course, x.sanitized_question)
         x = route_input(ctx)
         analysis = await asyncio.to_thread(router.with_course_support, analysis, x)

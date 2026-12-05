@@ -11,11 +11,15 @@ from app.routing.models import encode, encode_passages, load_weights, predict_he
 
 # Course-agnostic routing. A course logistics question (deadlines, grading, the course's name; question type
 # head) is a lookup in the course's own files: when the relevance check finds a course-level passage for it,
-# the local model answers, whatever the capability heads say about unfamiliar wording.
+# the local model answers, whatever the capability heads say about unfamiliar wording. The question must
+# still be inside the training support: course material does not relax the out-of-distribution gate
+# (decision of 2026-11-13, guide task T17).
 LOGISTICS_LOCAL = True
-# A question outside the training support (nearest training question below ood_similarity_threshold) still
-# counts as inside it when one of this course's retrieved passages is this close (cosine, same encoder). Such
-# a question then needs QA-supported evidence to go local. Not calibrated on graded local answers yet.
+# Off for the same decision. When on, a question outside the training support (nearest training question
+# below ood_similarity_threshold) counts as inside it when one of this course's retrieved passages is this
+# close (cosine, same encoder); it then needs QA-supported evidence to go local. Turn on only when the
+# decision is revised. Not calibrated on graded local answers yet.
+COURSE_SUPPORT = False
 COURSE_SUPPORT_SIMILARITY = 0.5
 
 
@@ -69,7 +73,7 @@ class SemanticRouter:
         """The analysis, counted as inside the support when the question is outside the training questions but
         close to the course's own retrieved material (the heads were trained on a few subjects; the course
         index is what this course teaches). Evidence then becomes required: the passages have to answer it."""
-        if analysis.reliable or not x.passages or not x.sanitized_question.strip():
+        if not COURSE_SUPPORT or analysis.reliable or not x.passages or not x.sanitized_question.strip():
             return analysis
         try:
             question = self.embed(x.sanitized_question)
@@ -101,9 +105,9 @@ class SemanticRouter:
 
     def logistics_local(self, x: RouteInput, analysis: SemanticAnalysis,
                         evidence: EvidenceAssessment) -> bool:
-        """A logistics question whose evidence was checked: QA-supported, or (when it does not ask for current
-        information) a course-level passage was judged relevant."""
-        if not self.logistics(analysis) or not evidence.checked:
+        """A logistics question inside the training support whose evidence was checked: QA-supported, or (when
+        it does not ask for current information) a course-level passage was judged relevant."""
+        if not self.logistics(analysis) or not analysis.reliable or not evidence.checked:
             return False
         if evidence.status == "sufficient":
             return True
