@@ -82,3 +82,17 @@ async def test_the_rule_reads_the_sanitized_question(use_config):
     ctx = route_ctx("I'm Maya Chen, how is my progress?")
     ctx.pii = PIIResult(sanitized_text="I'm <PERSON_1>, how is my progress?")
     assert (await RouteStep(services).run(ctx)).target == "local"
+
+
+async def test_a_redacted_grade_still_counts_as_own_learning(use_config):
+    """The grade filter removes the words the rule needs ("my quiz score was 60%" -> "<GRADE_1>"): the rule
+    also reads the original question, in this process only."""
+    services = build_services(use_config({"routing": {"stub_score": 0.9}}))
+    ctx = route_ctx("My quiz score was 60%, how should I improve?")
+    ctx.pii = PIIResult(sanitized_text="<GRADE_1>, how should I improve?")
+    ctx = await RouteStep(services).run(ctx)
+    assert ctx.target == "local" and OWN_LEARNING_REASON in ctx.route.reasons
+    ctx = route_ctx("My quiz score was 60%, how should I improve?")
+    ctx.pii = PIIResult(sanitized_text="<GRADE_1>, how should I improve?")
+    ctx = await run_route_step(use_config, KindRouter("concept"), ctx)
+    assert ctx.question_type == "own_learning"
