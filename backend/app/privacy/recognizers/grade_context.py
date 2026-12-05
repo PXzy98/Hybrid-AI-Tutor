@@ -17,13 +17,14 @@ from app.core.registry import pii_recognizers
 
 GRADE_WORD_RE = re.compile(
     r"\b(?:c?gpa|grades?|marks?|scores?|average|midterms?|finals?|exams?|quiz(?:zes)?|tests?|assignments?|"
-    r"essays?|labs?|papers?|transcript|courses?|class|semester|term)\b", re.I)
+    r"essays?|labs?|papers?|transcript|courses?|class|semester|term|reports?)\b", re.I)
 # a value: a letter grade (capital), a GPA (0.0-4.3), a percentage, or x/y
 VALUE = (r"(?:(?-i:[ABCDF][+-]?)(?![\w+-])|"
          r"[0-4]\.\d{1,2}(?!\s?(?:mg|mcg|ml|mmol|units?|kg|lbs?|hours?|years?|"
          r"mmhg|%))\b|\d{1,3}(?:\.\d)?\s?(?:%|percent)|\d{1,3}\s?/\s?\d{1,3}(?!\s?(?:mmhg|bpm)))")
 LEAD = (r"(?:\b(?:is|was|'s|’s|of|at|around|about|like|to|be|got|get|gets|hit|hits|scored|received|earned|"
-        r"pulled|made|ended up with|sitting at|hovering around|down to|up to)\s+|:\s*|=\s*)"
+        r"pulled|made|ended up with|sitting at|hovering around|down to|up to|came back as|came back at)\s+"
+        r"|:\s*|=\s*)"
         r"(?:(?:only|just|a|an|solid|weak|low|high|measly|decent|nearly|almost|barely|roughly)\s+){0,3}")
 VALUE_RE = re.compile(LEAD + r"(" + VALUE + r")", re.I)
 SUBJECT_VALUE_RE = re.compile(
@@ -34,13 +35,19 @@ POSSESSIVE_GRADE_RE = re.compile(
     r"[^.?!\n]{0,25}?(" + VALUE + r")", re.U)
 # "It was 48 percent on the quiz", "got 70% in the final", "41 on the midterm", "bombed the midterm with a 41"
 # a bare number needs a lead word: "question 12 on the quiz" is not a grade, "a 41 on the midterm" is
-_WORK = (r"\s+(?:on|in|for)\s+(?:the|my|this|that|our|his|her)\s+(?:\w+\s+)?"
+_WORK = (r"\s+(?:on|in|for)\s+(?:the|my|this|that|our|his|her)\s+(?:[\w/-]+\s+){0,3}"
          r"(?i:midterm|final|exam|quiz|test|assignment|essay|lab|paper|project)\b")
 ON_WORK_RE = re.compile(r"(?<![\w.])(" + VALUE + r")" + _WORK, re.U)
 ON_WORK_BARE_RE = re.compile(r"\b(?i:a|an|was|is|got|scored|only|just)\s+(\d{1,3})" + _WORK, re.U)
 WITH_RE = re.compile(r"(?i:bombed|aced|failed|passed|finished|did)\s+(?:the|my|this|that)\s+(?:\w+\s+)?"
                      r"(?i:midterm|final|exam|quiz|test|assignment|essay|lab|paper|project)\s+(?i:with)\s+"
                      r"(?:(?i:a|an|only|just)\s+)?(" + VALUE + r"|\d{1,3})\b", re.U)
+# X10b: an assessment that got a result, without a possessive: "Lab 4 (ADC/DAC) report got 88/100", "the
+# quiz came back as a B-"; a letter grade "overall": "putting me at an A- overall"
+WORK_GOT_RE = re.compile(r"\b(?i:report|lab|quiz|midterm|exam|test|assignment|project|final|essay|paper)\b"
+                         r"[^.?!\n]{0,25}?\b(?i:got|received|came\s+back\s+(?:as|at)|was\s+marked)\s+"
+                         r"(?:(?i:a|an|only|just)\s+)?(" + VALUE + r")", re.U)
+OVERALL_RE = re.compile(r"\b(?i:at|to|an?)\s+(?:(?i:an?)\s+)?((?-i:[ABCDF][+-]?))\s+(?i:overall)\b", re.U)
 # a value right after a possessive: "my 88/100 on the quiz", "improve my C-", "her 72%"
 MY_VALUE_RE = re.compile(r"\b(?i:my|his|her|their)\s+(" + VALUE + r")", re.U)
 # a grade label with its value: "Score of 88%", "grade: B+", "grade 78". A bare number counts only from 40 to
@@ -76,7 +83,8 @@ class GradeContextRecognizer(EntityRecognizer):
 
     def analyze(self, text: str, entities: list[str], nlp_artifacts=None) -> list[RecognizerResult]:
         found: set[tuple[int, int]] = set()
-        for rx in (SUBJECT_VALUE_RE, POSSESSIVE_GRADE_RE, ON_WORK_RE, ON_WORK_BARE_RE, WITH_RE):
+        for rx in (SUBJECT_VALUE_RE, POSSESSIVE_GRADE_RE, ON_WORK_RE, ON_WORK_BARE_RE, WITH_RE, WORK_GOT_RE,
+                   OVERALL_RE):
             for m in rx.finditer(text):
                 found.add((m.start(1), m.end(1)))
         for m in MY_VALUE_RE.finditer(text):

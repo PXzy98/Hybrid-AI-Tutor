@@ -24,7 +24,8 @@ def test_the_medical_profile_is_the_v3_behaviour_and_others_build_on_the_base_la
     medical = profiles.privacy_profile("medical_science")
     ece_only = {"internal_address", "repo_url"}  # task Z11: lab addresses and repositories
     # E6 / demo course unchanged: every recognizer but the ECE-only ones
-    assert sorted(medical.recognizers) == sorted(set(custom_recognizer_names()) - ece_only)
+    bme_only = {"bme_health"}  # task X10b: readings, devices and test results in biomedical engineering
+    assert sorted(medical.recognizers) == sorted(set(custom_recognizer_names()) - ece_only - bme_only)
     assert ece_only <= set(profiles.privacy_profile("ece").recognizers)
     assert (medical.health_detail_policy, medical.checkers, medical.medical_disclaimer) == (
         "generalize", ("medical_safety",), True)

@@ -33,6 +33,8 @@ SECRET_PATTERNS = [
     Pattern("google api key", r"\bAIza[0-9A-Za-z_-]{35}\b", 0.9),
     Pattern("json web token", JWT, 0.9),
     Pattern("private key", PRIVATE_KEY, 0.95),
+    # X10b: Stripe-style secret and publishable keys, sk_live_..., sk_test_..., sk_<anything with a digit>
+    Pattern("underscore key", r"\b(?:sk|pk|rk)_(?=[A-Za-z0-9_]*\d)[A-Za-z0-9_]{8,}\b", 0.85),
 ]
 # "password: hunter22", "api_key = 'abc...'", "my token is X1y2z3...": the value only. A closing quote may
 # follow the name, as in {"password": "..."} (JSON) and {'api_key': '...'} (Python).
@@ -84,6 +86,15 @@ ENV_REFERENCE_RE = re.compile(r"\$[A-Z_][A-Z0-9_]*|\$\{[A-Za-z_][A-Za-z0-9_]*\}?
 # "my Wi-Fi password for the library is X", "the passcode to the lab is X"
 PROSE_PASSWORD_RE = re.compile(
     r"\bpass(?:word|phrase|code)\s+(?:for|of|to)\s+(?:[\w'-]+\s+){1,4}?is\s+[\"']?([^\s\"',;]{6,})", re.I)
+# X10b: a value named by the word right before it, without "=" or ":": "the key FAKE-sk-notreal-4471",
+# "using key lab_FAKE_7Q2X", "my login key is FAKE-ECG-7Q", "saved the test key as notreal-ADC-62". The value
+# must mix letters and digits and contain "-" or "_" (so "the key K2" and "a 12-bit key" stay).
+NAMED_KEY_RE = re.compile(
+    r"\b(?:key|login|token|password|passcode|pin)\b(?:\s+(?:is|was|as|marked|named|called))?(?:\s+as)?\s+"
+    r"[\"'`]?([A-Za-z0-9](?=[\w-]*\d)(?=[\w-]*[A-Za-z])(?=[\w-]*[_-])[\w-]{4,}[A-Za-z0-9])(?![\w-])", re.I)
+_UNIT_VALUE_RE = re.compile(r"\d+[-_](?:bits?|bytes?|[kmg]?hz|[mk]?v|[mk]?a|ms|us|ns|pin|core|channel)", re.I)
+# "the admin login admin / Tr33-notreal-pw-4427": the part after the slash
+LOGIN_PAIR_RE = re.compile(r"\blogin\s+[\w.@-]+\s*/\s*([^\s,;]{6,})", re.I)
 _PLACEHOLDER_WORD = r"(?:your|example|placeholder|changeme|change[_-]me|replace[_-]?me|dummy|redacted)"
 PLACEHOLDER_VALUE_RE = re.compile(
     rf"(?i:(?:[a-z]+[_-])*{_PLACEHOLDER_WORD}(?:[_-][a-z]+)*)"  # YOUR_PASSWORD, example-token
@@ -99,6 +110,12 @@ PRIVATE_IPV4 = (rf"(?<![\d.])(?:10\.{_O}\.{_O}\.{_O}|172\.(?:1[6-9]|2\d|3[01])\.
 MAC = r"(?<![\w:-])(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}(?![\w:-])"
 REPO_URL = (r"(?:https?://)?(?:www\.)?(?:github\.com|gitlab\.com|bitbucket\.org|github\.uottawa\.ca"
             r"|gitlab\.uottawa\.ca)/[A-Za-z0-9](?:[A-Za-z0-9._-]{0,38})(?:/[A-Za-z0-9._-]+)*/?")
+# X10b: a self-hosted code host named git., gitlab., gitea., code. ... with an account and a repository, or
+# any https URL of a repository ending in .git: https://git.example.org/<account>/<repo>
+OTHER_HOST_REPO_URL = (r"https?://(?:git|gitlab|gitea|forgejo|code|src|scm|repos?)\.[A-Za-z0-9-]+"
+                       r"(?:\.[A-Za-z0-9-]+)*"
+                       r"\.[A-Za-z]{2,}/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*"
+                       r"|https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}/(?:[A-Za-z0-9._-]+/)+[A-Za-z0-9_-]+\.git\b")
 # SCP-style remote, any host: git@github.com:account/repo.git (Z22b)
 SCP_REPO_URL = r"\bgit@[A-Za-z0-9.-]+\.[A-Za-z]{2,}:[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9._-]+)+"
 
@@ -147,6 +164,12 @@ class SecretTokenRecognizer(PatternRecognizer):
             for m in regex.finditer(text):
                 if _credential_like(m.group(1), reference=False, short_ok=regex is URL_PASSWORD_RE):
                     yield _trimmed(m, text, 1)
+        for m in NAMED_KEY_RE.finditer(text):
+            if not _UNIT_VALUE_RE.fullmatch(m.group(1)) and not PLACEHOLDER_VALUE_RE.fullmatch(m.group(1)):
+                yield m.start(1), m.end(1)
+        for m in LOGIN_PAIR_RE.finditer(text):
+            if _credential_like(m.group(1), reference=False):
+                yield _trimmed(m, text, 1)
         for m in PROSE_PASSWORD_RE.finditer(text):
             value = m.group(1).rstrip(".,:?)]`")
             if PROSE_WORD_RE.fullmatch(value):
@@ -208,5 +231,6 @@ class RepoUrlRecognizer(PatternRecognizer):
     """Repository URLs that name an account on a code host (entity REPO_URL)."""
 
     def __init__(self) -> None:
-        patterns = [Pattern("repository url", REPO_URL, 0.8), Pattern("scp-style remote", SCP_REPO_URL, 0.8)]
+        patterns = [Pattern("repository url", REPO_URL, 0.8), Pattern("scp-style remote", SCP_REPO_URL, 0.8),
+                    Pattern("other code host", OTHER_HOST_REPO_URL, 0.8)]
         super().__init__(supported_entity="REPO_URL", patterns=patterns)

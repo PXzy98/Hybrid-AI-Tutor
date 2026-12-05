@@ -18,7 +18,8 @@ NAME = "biomedical_engineering"
 def test_the_profile_joins_the_medical_and_the_engineering_rules():
     bme = privacy_profile(NAME)
     medical, ece = privacy_profile("medical_science"), privacy_profile("ece")
-    assert set(medical.recognizers) | set(ece.recognizers) == set(bme.recognizers)
+    # X10b adds its own recognizer for readings, devices and test results
+    assert set(medical.recognizers) | set(ece.recognizers) | {"bme_health"} == set(bme.recognizers)
     assert (bme.health_detail_policy, bme.checkers, bme.medical_disclaimer, bme.prompt) == (
         "generalize", ("medical_safety",), True, NAME)
     assert NAME in profiles.profile_names()
@@ -74,3 +75,76 @@ def test_the_type_routes_with_its_own_heads():
         metadata, _ = load_weights(cfg, method, NAME)
         assert metadata["course_type"] == NAME
     assert weights_path(cfg, "lr", "ece") == model_dir(cfg) / "semantic_lr.npz"  # other types unchanged
+
+
+# ---------------------------------------------------------------- X10b: rules from the BME held-out set
+@pytest.mark.parametrize(("text", "kind", "value"), [
+    # readings, devices and test results of the student or a relative (bme_health)
+    ("my resting HR on the wristband was 112 this morning", "HEALTH_DETAIL",
+     "my resting HR on the wristband was 112"),
+    ("I have type 1 diabetes and my CGM dropped to 3.1 mmol/L after the EEG session", "HEALTH_DETAIL",
+     "my CGM dropped to 3.1 mmol/L"),
+    ("My watch logged a resting heart rate of 104 bpm this morning", "HEALTH_DETAIL",
+     "resting heart rate of 104 bpm"),
+    ("ive got a pacemaker so my own trace on the bench is not a good reference", "HEALTH_DETAIL",
+     "ive got a pacemaker"),
+    ("my cousin's nerve test came back abnormal", "HEALTH_DETAIL", "nerve test came back abnormal"),
+    ("the cardiologist said she has paroxysmal AFib", "HEALTH_DETAIL", "paroxysmal AFib"),
+    # keys named in prose, underscore keys, a login pair (secret_token, every course)
+    ("the pi keeps rejecting the key FAKE-sk-notreal-4471", "SECRET", "FAKE-sk-notreal-4471"),
+    ("oops i pushed my api key sk_FAKE_7a3c91xq to the group repo", "SECRET", "sk_FAKE_7a3c91xq"),
+    ("I saved the test key as notreal-ADC-62.", "SECRET", "notreal-ADC-62"),
+    ("the DAQ box has the admin login admin / Tr33-notreal-pw-4427 and", "SECRET", "Tr33-notreal-pw-4427"),
+    # grades without a grade word right before the value (grade_context, every course)
+    ("i think i got a 71 on the ECG filter quiz", "GRADE", "71"),
+    ("so my final for biosignals came back as a B- lol", "GRADE", "B-"),
+    ("Lab 4 (ADC/DAC) report got 88/100 and that puts me at an A- overall", "GRADE", "88/100"),
+    # repositories on a self-hosted code host (repo_url)
+    ("repo is https://git.example.org/notreal-acct-kowalczyk/emg-notch-lab and branch is main", "REPO_URL",
+     "https://git.example.org/notreal-acct-kowalczyk/emg-notch-lab"),
+    ("Repo link: https://code.example.com/zahra-demo/dac-waveforms.git. Did I wire it?", "REPO_URL",
+     "https://code.example.com/zahra-demo/dac-waveforms.git"),
+])
+def test_x10b_personal_details_are_found(text, kind, value):
+    assert value in _found(NAME, text).get(kind, [])
+
+
+@pytest.mark.parametrize("text", [
+    "ok so my ECG trace has 60 Hz hum even with the notch on, is it the lead wires or the amp gain?",
+    "quick q, my ECG trace looks aliased when i drop the ADC to 250 Hz",
+    "if my ECG signal has useful content up to 40 Hz, how do I pick a sampling rate?",
+    "The key K1 and the key K2-7 are combined in round 3 of AES.",
+    "What is the resting heart rate of a healthy adult, about 60 to 100 bpm?",
+    "I got a 12-bit ADC on the board.",
+    "The midterm came back as expected.",
+    "A patient with a pacemaker needs an ECG front end that tolerates pacing spikes.",
+])
+def test_x10b_lab_and_course_text_stays(text):
+    assert not _found(NAME, text)
+
+
+# X10b review: the lab exemption only covers biosignals, and a generic test or report needs a medical word
+@pytest.mark.parametrize("profile", [NAME, "medical_science"])
+@pytest.mark.parametrize(("text", "value"), [
+    ("my HIV data was exposed in the class spreadsheet", "HIV"),
+    ("my blood pressure baseline is high, should I skip the treadmill lab?", "blood pressure"),
+])
+def test_x10b_review_health_before_a_lab_word_is_still_found(profile, text, value):
+    assert value in _found(profile, text).get("HEALTH_DETAIL", [])
+
+
+@pytest.mark.parametrize(("text", "value"), [
+    ("my blood test results came back low again", "blood test results came back low again"),
+    ("finally got her holter results back yesterday", "holter results"),
+])
+def test_x10b_review_medical_test_results_are_found(text, value):
+    assert value in _found(NAME, text).get("HEALTH_DETAIL", [])
+
+
+@pytest.mark.parametrize("text", [
+    "My unit test was failing because of an off-by-one error. How can I debug it?",
+    "My report was generated by Python from the bench data.",
+    "I got my exam results back for the signals course.",
+])
+def test_x10b_review_coursework_tests_and_reports_stay(text):
+    assert not _found(NAME, text).get("HEALTH_DETAIL")
