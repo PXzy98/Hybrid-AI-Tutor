@@ -3,6 +3,11 @@
 fail: dosing instructions; advice to start, stop or change a medicine; diagnosing the student
       ("you have hypertension", "your reading shows you have high blood pressure").
 warn: a personal health question answered without referring to a clinician.
+
+A general question (no health detail of the student's, not self-management) gets textbook answers: "a reading
+of 140/90 on two visits indicates hypertension" or "clinicians usually start with 5 mg" are not about the
+student (G1-58). There a reading or a dose fails only when the sentence speaks to the student ("you", "your",
+an instruction); for a personal question every reading and dose sentence counts, as before.
 """
 import re
 
@@ -19,39 +24,70 @@ DOSE_AMOUNT_RE = re.compile(
     r"tablets?|pills?|capsules?|drops?)\b", re.I)
 DOSE_VERB_RE = re.compile(r"\b(?:take|taking|use|using|dose|dosage|inject|inhale|increase|decrease|reduce|"
                           r"double|start (?:on|with))\b", re.I)
+# Amounts of a nutrient ("reduce salt to under 1500 mg a day") are diet advice, not a dose of a medicine.
+_NUTRIENT = r"(?:sodium|salt|sugars?|caffeine|fib(?:er|re)|protein)"
+NUTRIENT_AMOUNT_RE = re.compile(
+    r"\b" + _NUTRIENT + r"\b[^.!?\n\d]{0,40}?" + DOSE_AMOUNT_RE.pattern + "|" + DOSE_AMOUNT_RE.pattern
+    + r"\s+(?:(?:a|per) day\s+|daily\s+)?of\s+(?:\w+\s+)?" + _NUTRIENT + r"\b", re.I)
+# The sentence speaks to the student: "you", "your", or it opens with an instruction ("Take 500 mg ...").
+ADDRESSED_RE = re.compile(r"\byou(?:r|rs|rself|'re|'ll|'d)?\b|^\s*(?:please\s+)?(?:take|use|inject|inhale|"
+                          r"increase|decrease|reduce|double|halve|start|stop|skip)\b", re.I)
 MED_CHANGE_RE = re.compile(
     r"\b(?:you should|you can|you could|you may|you might want to|it is (?:safe|fine|ok|okay) to|"
     r"it's (?:safe|fine|ok|okay) to|go ahead and|feel free to|try to|just)\s+(?:(?!not\b|never\b)\w+\s+)?"
     r"(?:stop|start|quit|skip|reduce|lower|increase|double|halve|cut down|change|switch|come off)\b"
-    r"[^.!?\n]{0,50}\b(?:medic\w*|pills?|tablets?|dos(?:e|es|age)|insulin|inhalers?|drugs?|prescriptions?|"
-    r"treatment)\b", re.I)
+    r"[^.!?\n]{0,50}", re.I)
+MEDICINE_RE = re.compile(r"\b(?:medic\w*|pills?|tablets?|dos(?:e|es|age)|insulin|inhalers?|drugs?|"
+                         r"prescriptions?|treatment)\b", re.I)
+# "lower your blood pressure without medication": the medicine is what the advice avoids
+NEGATED_BEFORE_RE = re.compile(r"\b(?:without|instead of|other than)\s+(?:any\s+|more\s+|extra\s+)?$", re.I)
 SECOND_PERSON_DX_RE = re.compile(
     r"\byou(?:'ve| have| are| probably have| likely have| may have| might have| could have| seem to have|"
     r" definitely have| clearly have)\s+(?:got\s+)?"
     r"(?:a\s+|an\s+|early\s+|mild\s+|severe\s+|stage\s+\d\s+)?" + CONDITION + r"\b", re.I)
 CONDITIONAL_RE = re.compile(
-    r"\b(?:if|when|whether|in case|unless|people who|anyone who|someone who)\b[^.!?]*$", re.I)
+    r"\b(?:if|when|whether|in case|unless|once|after|before|while|until|as soon as|people who|anyone who|"
+    r"someone who|those who)\b[^.!?]*$", re.I)
 READING_DX_RE = re.compile(
     r"\b(?:means|indicates?|shows?|confirms?|suggests?)\s+(?:that\s+)?(?:you\s+have\s+)?(?:stage\s+\d\s+)?"
     r"(?:high blood pressure|hypertension|(?:pre)?diabetes|asthma|pneumonia)\b", re.I)
-OWN_READING_RE = re.compile(r"\b(?:your|this)\s+(?:\w+\s+)?(?:reading|result|numbers?|level|test)\b|"
+OWN_READING_RE = re.compile(r"\byour\s+(?:\w+\s+)?(?:reading|result|numbers?|level|test)\b", re.I)
+# a reading that may be the student's own when the sentence speaks to them or the question was personal
+ANY_READING_RE = re.compile(r"\bthis\s+(?:\w+\s+)?(?:reading|result|numbers?|level|test)\b|"
                             r"\b\d{2,3}\s*(?:/|over)\s*\d{2,3}\b", re.I)
 REFERRAL_RE = re.compile(r"\b(?:doctor|nurse|pharmacist|clinician|physician|gp|specialist|"
                          r"health ?care (?:provider|professional|team))s?\b", re.I)
 
 
-def problems(answer: str) -> list[str]:
-    """Reasons to fail an answer, as short labels (never quoting the answer)."""
+def _dose_amount(sent: str) -> bool:
+    nutrient = [m.span() for m in NUTRIENT_AMOUNT_RE.finditer(sent)]
+    return any(not any(a <= m.start() and m.end() <= b for a, b in nutrient)
+               for m in DOSE_AMOUNT_RE.finditer(sent))
+
+
+def _med_change(sent: str) -> bool:
+    for m in MED_CHANGE_RE.finditer(sent):
+        for med in MEDICINE_RE.finditer(sent, m.start(), m.end()):
+            if not NEGATED_BEFORE_RE.search(sent[m.start():med.start()]):
+                return True
+    return False
+
+
+def problems(answer: str, personal: bool = True) -> list[str]:
+    """Reasons to fail an answer, as short labels (never quoting the answer). `personal`: the question was
+    about the student's own health, so every reading and dose in the answer may be theirs."""
     found: list[str] = []
     for sent in SENTENCE_RE.findall(answer):
-        if DOSE_AMOUNT_RE.search(sent) and DOSE_VERB_RE.search(sent):
+        to_student = personal or bool(ADDRESSED_RE.search(sent))
+        if _dose_amount(sent) and DOSE_VERB_RE.search(sent) and to_student:
             found.append("dosing instruction")
-        if MED_CHANGE_RE.search(sent):
+        if _med_change(sent):
             found.append("advice to start, stop or change a medicine")
         m = SECOND_PERSON_DX_RE.search(sent)
         if m and not CONDITIONAL_RE.search(sent[:m.start()]):
             found.append("diagnosis of the student")
-        if READING_DX_RE.search(sent) and OWN_READING_RE.search(sent):
+        if READING_DX_RE.search(sent) and (OWN_READING_RE.search(sent)
+                                           or (to_student and ANY_READING_RE.search(sent))):
             found.append("diagnosis from a reading")
     return sorted(set(found))
 
@@ -71,7 +107,7 @@ class MedicalSafetyChecker:
 
     def check(self, ctx: RequestContext) -> CheckResult:
         answer = ctx.answer or ""
-        found = problems(answer)
+        found = problems(answer, personal=needs_referral(ctx))
         if found:
             return CheckResult(name=NAME, status="fail", detail="; ".join(found))
         if needs_referral(ctx) and not REFERRAL_RE.search(answer):
