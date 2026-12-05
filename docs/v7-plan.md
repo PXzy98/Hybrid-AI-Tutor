@@ -4,6 +4,21 @@ Work for after Design Day (2026-12-03). Code is frozen from 2026-12-01 until Des
 before 12/4. The guide's rules ([v4-implementation-guide.md](v4-implementation-guide.md) section 2) apply
 unchanged. New task IDs are `Y1`...; earlier IDs are kept.
 
+## 0. Status on 2026-12-05
+
+| Task | State |
+|---|---|
+| Y1 to Y7 interface redesign | merged (#190) |
+| Y8 to Y12 phone pages | open |
+| Y13 to Y16 newer OpenAI models | open |
+| Y17 to Y20 questions about the student's own learning | open |
+| Y21 course questions answered from the course documents | partly done in #189 (a course-information passage from the course record; logistics questions go local when the relevance check finds a course-level passage); the rest open |
+| Y22 to Y24 | open |
+| Product name | ScholarMind AI again after Design Day (#191, X9s) |
+
+The full list of open work across v5, v6, v7 and Jira: `docs/REMAINING_WORK_zh.md` (team copy, not in the
+repository).
+
 ## 1. Interface redesign (decided by Z on 2026-11-30; phone pages added the same day)
 
 Source: the design canvas "PACT UI redesign concepts", row "Version 4: the PACT app itself, polished" (Z's
@@ -148,14 +163,17 @@ Order: Y22 (the measure) with Y21, then Y23 together with Y19; Y24 on its own.
 
 ## 2. Carried over from v6
 
-Still open in [v6-plan.md](v6-plan.md); listed here so v7 is the one list after Design Day:
+Still open in [v6-plan.md](v6-plan.md); listed here so v7 is the one list after Design Day. Done since the draft:
+X10b (#188), Q11 (#187), the fresh medical held-out set of Z22 (#184).
 
 | ID | Task | Where |
 |---|---|---|
 | X8 | Drafts may write new examples and exercises; facts stay from the material | v6 section 2 (design agreed by Z first) |
-| X10b | Privacy rules for biomedical engineering text | v6 section 1a |
 | V23 | Individual view by the student's choice | v6 section 5 (Prof. Abbas agrees first) |
-| V19 | Routing heads for ECE and CS | v6 section 5 |
+| V19 | Routing heads for ECE and CS | v6 section 5; #189 adopted the T4 candidate heads (seed + ECE/CS rows) as the shared heads; a before/after report per course type is still open |
 | S13 | One onboarding and diagnostic per course | v6 section 5 |
-| V10 to V12 | Production on Prof. Abbas's AWS, the domain, the local model | v6 section 3 |
+| X11 | Weak evidence: evaluate again before turning it on (off) | v6 section 4 |
+| T13 | Web search evaluation | v6 section 4 |
+| Q2 to Q10, Q12, Q13, Q15 | The quality phase items not done before Design Day (Q14 and Q16 were for Design Day and are closed) | v6 section 2a |
+| V10 to V12 | Production on Prof. Abbas's AWS, the domain, the local model (#185: one container for plain `docker run`) | v6 section 3 |
 | — | Final report (about 12/20) and the handover to the client | v6 section 6 |
