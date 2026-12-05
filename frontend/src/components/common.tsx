@@ -35,6 +35,7 @@ export function ErrorNote({ error, id }: { error: unknown; id?: string }) {
     if (error.code === "model_busy") text = t("error.modelBusy");
     if (error.code === "usage_limit") text = t("error.usageLimit", { s: error.retryAfterSeconds ?? 0 });
     if (error.code === "settings_applying") text = t("error.settingsApplying");
+    if (error.code === "unavailable") text = t("error.unavailable");
     text = serverSentence(error.message, t) ?? text;
   }
   // a server sentence may start in lower case ("an account with this e-mail exists"); a 409 is not always a

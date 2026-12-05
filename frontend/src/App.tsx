@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Loader2, RotateCw, WifiOff } from "lucide-react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
+import { ApiError } from "./api/client";
 import { useMe } from "./auth";
 import AppShell from "./components/AppShell";
 import { BrandMark } from "./components/shell/Sidebar";
@@ -19,7 +20,7 @@ const CourseDashboard = lazy(() => import("./pages/CourseDashboard"));
 
 /** Route guard driven by GET /auth/me: login first, then a pending password change. Wraps the pages in the shell. */
 function Guard() {
-  const { data: me, isLoading, isError, refetch, isFetching } = useMe();
+  const { data: me, isLoading, isError, error, refetch, isFetching } = useMe();
   const location = useLocation();
   const { t } = useI18n();
   if (isLoading) {
@@ -35,7 +36,8 @@ function Guard() {
     return (
       <div className="flex h-dvh flex-col items-center justify-center gap-3 px-4 text-center">
         <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground"><WifiOff className="size-5" /></span>
-        <p role="alert" className="max-w-sm text-sm">{t("app.unreachable")}</p>
+        {/* the server answered but its database did not (Q6): say so rather than "not reachable" */}
+        <p role="alert" className="max-w-sm text-sm">{t(error instanceof ApiError && error.code === "unavailable" ? "error.unavailable" : "app.unreachable")}</p>
         <Button type="button" variant="outline" size="sm" loading={isFetching} onClick={() => void refetch()}>
           <RotateCw aria-hidden />{t("app.retry")}
         </Button>

@@ -13,6 +13,21 @@ import RoutingPanel from "./RoutingPanel";
 import Sources from "./Sources";
 import TutorMessage, { answerBody, CopyAnswer, RouteLabel, TutorFrame } from "./TutorMessage";
 
+/** After this long without a word of the answer, the chat says so (Q6: a stalled model showed only the dots). */
+export const SLOW_AFTER_MS = 30_000;
+
+/** Whether `waiting` has been true for `afterMs` without a break. */
+export function useSlow(waiting: boolean, afterMs = SLOW_AFTER_MS): boolean {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    setSlow(false);
+    if (!waiting) return;
+    const timer = window.setTimeout(() => setSlow(true), afterMs);
+    return () => window.clearTimeout(timer);
+  }, [waiting, afterMs]);
+  return slow;
+}
+
 export type Message =
   | { role: "student"; text: string }
   | { role: "tutor"; reply: AskResponse }
@@ -39,6 +54,7 @@ type Props = {
 /** The conversation and, pinned under it, the composer. Follows new text only while the reader is at the end. */
 export default function MessageList({ courseId, messages, partial, queued, pending, loadingHistory, historyError, onSuggest, onRetry, children }: Props) {
   const { t } = useI18n();
+  const slow = useSlow(!!pending && !partial);
   const endRef = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
   const [away, setAway] = useState(false);
@@ -134,7 +150,7 @@ export default function MessageList({ courseId, messages, partial, queued, pendi
         {pending && !partial && (
           <TutorFrame>
             <div role="status" className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1">
-              <span className={queued ? "text-sm text-muted-foreground" : "sr-only"}>{t(queued ? "chat.queued" : "chat.thinking")}</span>
+              <span className={queued || slow ? "text-sm text-muted-foreground" : "sr-only"}>{t(queued ? "chat.queued" : slow ? "chat.slow" : "chat.thinking")}</span>
               {[0, 1, 2].map((d) => (
                 <span key={d} aria-hidden className="animate-shimmer size-1.5 rounded-full bg-muted-foreground"
                       style={{ animationDelay: `${d * 160}ms` }} />

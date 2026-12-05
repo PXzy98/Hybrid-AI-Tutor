@@ -330,3 +330,39 @@ def test_a_question_waiting_for_a_model_slot_gets_a_queued_event_then_the_busy_e
         assert question not in r.text  # no question text in the stream
         first_names = [n for n, _ in _events(first["r"].text)]
         assert "queued" not in first_names and "result" in first_names  # the first one found a free slot
+
+
+@pytest.mark.parametrize("language", ["en", "fr"])
+def test_a_model_that_is_down_never_shows_the_student_operator_text(world, language):
+    """Q6: the v1 sentence ("Check the local server or Cloud configuration") was written for the operator."""
+    from app.llm.base import LLMUnavailable
+
+    class Down:
+        model = "down"
+
+        async def complete(self, messages, *, json_schema=None, max_tokens=None):
+            raise LLMUnavailable("the local model cannot be reached; check the model connection")
+
+    world.services.local_llm = Down()
+    alice = _login(world.app, "alice")
+    body = {"question": "What is a volt?", "language": language}
+    r = alice.post(f"{world.url}/ask", json=body)
+    events = dict(_events(alice.post(f"{world.url}/ask/stream", json=body).text))
+    assert r.status_code == 503 and events["error"]["detail"] == r.json()["detail"]
+    for word in ("configuration", "server", "serveur", "LLMUnavailable"):
+        assert word not in r.json()["detail"]
+
+
+@pytest.mark.parametrize("language, text", [
+    ("en", "The tutor's model is not available right now. Please try again in a few minutes."),
+    ("fr", "Le modèle du tuteur n’est pas disponible pour le moment. Veuillez réessayer dans "
+           "quelques minutes.")])
+def test_the_model_unavailable_sentence_is_replaced_for_the_student(language, text):
+    from types import SimpleNamespace
+
+    from app.api.v2.ask import _error_out
+
+    ctx = SimpleNamespace(semantic_analysis=object(), request_id="r1",
+                          request=SimpleNamespace(language=language))
+    assert _error_out(ctx, "generate")["detail"] == text
+    assert _error_out(ctx, "privacy_filter")["detail"] != text

@@ -12,6 +12,7 @@ from app.core.schemas import LLMResult
 from app.llm.base import LLMError, LLMUnavailable, Message, strip_think
 
 log = logging.getLogger("app.llm")
+RETRY_DELAY_S = 0.5  # before the one retry of a failed connection or a 429/5xx answer
 
 
 
@@ -47,7 +48,8 @@ class OpenAICompatClient:
         self.max_tokens = max_tokens
         self.temperature = temperature
         self._injected = client
-        self._args = {"base_url": base_url, "api_key": api_key, "timeout": timeout_s, "max_retries": 1}
+        # retries are ours (`_create`): the SDK would also retry a timeout and double the wait
+        self._args = {"base_url": base_url, "api_key": api_key, "timeout": timeout_s, "max_retries": 0}
         self._transport = transport  # e.g. ssrf.PinnedTransport for instructor-added connections
         self._clients: dict[int, openai.AsyncOpenAI] = {}
 
@@ -87,6 +89,21 @@ class OpenAICompatClient:
             return f"the {self._who} model did not answer in time; try again or check the model connection"
         return f"the {self._who} model cannot be reached; check the model connection"
 
+    async def _create(self, **kwargs):
+        """One retry on a connection error or a busy or failing server (429, 5xx), as the SDK did; never after
+        a timeout: the model may still be working, and a second wait doubles it (Q6: a stalled local server
+        kept a student waiting 240 s instead of 120 s)."""
+        for attempt in (1, 2):
+            try:
+                return await self._client().chat.completions.create(**kwargs)
+            except openai.APITimeoutError:
+                raise
+            except (openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError):
+                if attempt == 2:
+                    raise
+                await asyncio.sleep(RETRY_DELAY_S)
+        raise AssertionError("unreachable")
+
     async def complete(self, messages: list[Message], *, json_schema: dict | None = None,
                        max_tokens: int | None = None) -> LLMResult:
         kwargs: dict = dict(self._extra)
@@ -96,7 +113,7 @@ class OpenAICompatClient:
                 messages = _with_schema(messages, json_schema)
         t0 = perf_counter()
         try:
-            resp = await self._client().chat.completions.create(
+            resp = await self._create(
                 model=self.model, messages=messages, temperature=self.temperature,
                 max_tokens=max_tokens or self.max_tokens, **kwargs,
             )
@@ -135,7 +152,7 @@ class OpenAICompatClient:
             if not self.schema_output:
                 messages = _with_schema(messages, json_schema)
         try:
-            chunks = await self._client().chat.completions.create(
+            chunks = await self._create(
                 model=self.model, messages=messages, temperature=self.temperature,
                 max_tokens=max_tokens or self.max_tokens, stream=True, **kwargs,
             )

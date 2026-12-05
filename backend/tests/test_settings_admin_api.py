@@ -80,6 +80,21 @@ def test_system_settings_say_what_an_unset_value_means(world):
     assert stored["values"]["level_hysteresis"] == 0.1 and stored["defaults"] == defaults
 
 
+def test_an_emptied_local_model_field_goes_back_to_the_deployment_value(world):
+    """Q6: the admin page sends "" for an emptied field; it was refused (422), so the URL could not be
+    reset."""
+    root = world["root"]
+    version = root.get(f"{V2}/admin/settings").json()["version"]
+    bad = root.put(f"{V2}/admin/settings", json={"values": {"local_llm_url": "not a url"},
+                                                 "version": version})
+    assert bad.status_code == 422
+    emptied = root.put(f"{V2}/admin/settings", json={"values": {"local_llm_url": " ", "local_llm_model": ""},
+                                                     "version": version})
+    assert emptied.status_code == 200
+    values = emptied.json()["values"]
+    assert values["local_llm_url"] is None and values["local_llm_model"] is None
+
+
 def test_a_system_change_being_applied_locks_the_settings(world):
     root = world["root"]
     version = root.get(f"{V2}/admin/settings").json()["version"]

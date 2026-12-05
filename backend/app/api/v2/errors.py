@@ -2,8 +2,9 @@
 from enum import StrEnum
 
 from fastapi import Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import OperationalError
 
 from app.catalog import CatalogError
 from app.catalog.editor import CatalogConflict, CatalogNotFound
@@ -20,6 +21,7 @@ class ErrorCode(StrEnum):
     settings_applying = "settings_applying"  # 423 while a settings change is applied
     usage_limit = "usage_limit"  # 429
     csrf_failed = "csrf_failed"  # 403: missing or wrong X-CSRF-Token (task Z10)
+    unavailable = "unavailable"  # 503: the database cannot be reached for a moment (Q6)
 
 
 class ErrorBody(BaseModel):
@@ -31,6 +33,17 @@ class ErrorBody(BaseModel):
 def error(status_code: int, code: ErrorCode, detail: str, **extra) -> JSONResponse:
     return JSONResponse(ErrorBody(detail=detail, code=code, **extra).model_dump(exclude_none=True),
                         status_code=status_code)
+
+
+DATABASE_DOWN = "The service is briefly unavailable. Please try again in a minute."
+
+
+async def database_down_handler(request: Request, exc: OperationalError):
+    """Q6: while the database restarts, a 503 with a sentence and a code instead of a bare "Internal Server
+    Error"; API v1 keeps its old answer (frozen)."""
+    if request.url.path.startswith("/api/v1"):
+        return PlainTextResponse("Internal Server Error", status_code=500)
+    return error(503, ErrorCode.unavailable, DATABASE_DOWN)
 
 
 async def usage_limit_handler(request: Request, exc: UsageLimitExceeded) -> JSONResponse:
