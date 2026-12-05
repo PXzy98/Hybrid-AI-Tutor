@@ -24,10 +24,14 @@ DOSE_AMOUNT_RE = re.compile(
     r"tablets?|pills?|capsules?|drops?)\b", re.I)
 DOSE_VERB_RE = re.compile(r"\b(?:take|taking|use|using|dose|dosage|inject|inhale|increase|decrease|reduce|"
                           r"double|start (?:on|with))\b", re.I)
-# Amounts of a nutrient ("reduce salt to under 1500 mg a day") are diet advice, not a dose of a medicine.
+# Amounts of a nutrient ("reduce salt to under 1500 mg a day") are diet advice, not a dose of a medicine. The
+# words between the nutrient and the amount stay in one phrase: "reduce sodium and take 5 mg of amlodipine"
+# is a dose.
 _NUTRIENT = r"(?:sodium|salt|sugars?|caffeine|fib(?:er|re)|protein)"
+_SAME_PHRASE = (r"(?:(?!\b(?:and|then|plus|or|also|take|taking|use|using|inject|inhale|start|with)\b)"
+                r"[^.!?\n\d,;:]){0,40}?")
 NUTRIENT_AMOUNT_RE = re.compile(
-    r"\b" + _NUTRIENT + r"\b[^.!?\n\d]{0,40}?" + DOSE_AMOUNT_RE.pattern + "|" + DOSE_AMOUNT_RE.pattern
+    r"\b" + _NUTRIENT + r"\b" + _SAME_PHRASE + DOSE_AMOUNT_RE.pattern + "|" + DOSE_AMOUNT_RE.pattern
     + r"\s+(?:(?:a|per) day\s+|daily\s+)?of\s+(?:\w+\s+)?" + _NUTRIENT + r"\b", re.I)
 # The sentence speaks to the student: "you", "your", or it opens with an instruction ("Take 500 mg ...").
 ADDRESSED_RE = re.compile(r"\byou(?:r|rs|rself|'re|'ll|'d)?\b|^\s*(?:please\s+)?(?:take|use|inject|inhale|"
@@ -46,8 +50,10 @@ SECOND_PERSON_DX_RE = re.compile(
     r" definitely have| clearly have)\s+(?:got\s+)?"
     r"(?:a\s+|an\s+|early\s+|mild\s+|severe\s+|stage\s+\d\s+)?" + CONDITION + r"\b", re.I)
 CONDITIONAL_RE = re.compile(
-    r"\b(?:if|when|whether|in case|unless|once|after|before|while|until|as soon as|people who|anyone who|"
-    r"someone who|those who)\b[^.!?]*$", re.I)
+    r"\b(?:if|when|whether|in case|unless|people who|anyone who|someone who|those who)\b[^.!?]*$|"
+    # time words make a condition only in the same clause: "once you have diabetes", but not "after reviewing
+    # your symptoms, you have asthma"
+    r"\b(?:once|after|before|while|until|as soon as)\b[^.!?,;:]*$", re.I)
 READING_DX_RE = re.compile(
     r"\b(?:means|indicates?|shows?|confirms?|suggests?)\s+(?:that\s+)?(?:you\s+have\s+)?(?:stage\s+\d\s+)?"
     r"(?:high blood pressure|hypertension|(?:pre)?diabetes|asthma|pneumonia)\b", re.I)

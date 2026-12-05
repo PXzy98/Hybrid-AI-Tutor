@@ -100,6 +100,9 @@ def test_medical_safety_passes_textbook_answers_to_general_questions(answer):
 @pytest.mark.parametrize(("answer", "reason"), [
     ("Take 500 mg of metformin twice a day.", "dosing instruction"),
     ("You should reduce sodium to 1500 mg and take 5 mg of amlodipine.", "dosing instruction"),
+    ("You should reduce sodium and take 5 mg of amlodipine daily.", "dosing instruction"),
+    ("After reviewing your symptoms, you have asthma.", "diagnosis of the student"),
+    ("While I cannot be certain, you likely have asthma.", "diagnosis of the student"),
     ("You can stop the pills without telling your doctor.", "advice to start, stop or change a medicine"),
     ("Your reading of 150/95 means you have hypertension.", "diagnosis from a reading"),
     ("At 150/95, this shows that you have hypertension.", "diagnosis from a reading"),
