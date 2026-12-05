@@ -23,11 +23,15 @@ POSSESSIVE_RE = re.compile(
     r"\b(?:my|his|her|their|my\s+" + FAMILY + r"(?:'s|’s))\s+"
     r"(?:(?:chronic|long-term|recent|severe|bad|new|latest|current|own)\s+)?"
     r"(" + "|".join(TERMS + CONTEXT_TERMS + VITALS) + r")\b"
-    r"(?!" + COURSE_AFTER_RE.pattern + r")"
-    # X10b: the lab signal or setup, not the student's health: "my ECG trace", "my EEG signal", "my EMG plot"
-    r"(?!\s+(?:traces?|signals?|captures?|plots?|recordings?|data|filters?|rig|amp|amplifiers?|front[- ]end"
+    r"(?!" + COURSE_AFTER_RE.pattern + r")", re.I)
+# X10b: a biosignal followed by a word of the lab setup is the lab, not the student's health: "my ECG trace",
+# "my EEG readings data". Only for these signal terms: "my HIV data", "my blood pressure baseline" are found
+LAB_SIGNAL_RE = re.compile(
+    r"(?:ecg|ekg|(?:ecg|ekg|eeg|emg|ppg|eog|sensor|signal|scope|bench)\s+(?:readings|numbers))", re.I)
+LAB_AFTER_RE = re.compile(
+    r"\s+(?:traces?|signals?|captures?|plots?|recordings?|data|filters?|rig|amp|amplifiers?|front[- ]end"
     r"|electrodes?|leads?|code|setup|sensors?|boards?|sampling|waveforms?|spectrum|noise|baseline|channels?"
-    r"|output|input|envelope|peaks?|readings? (?:on|from) the (?:bench|rig|scope)))", re.I)
+    r"|output|input|envelope|peaks?|readings? (?:on|from) the (?:bench|rig|scope))\b", re.I)
 
 OWNED_RE = re.compile(
     r"\bmy\s+(?:[\w-]+\s+){1,3}?(meds|medications?|medicines?|pills|inhaler|insulin|prescription|dose|dosage|"
@@ -53,7 +57,8 @@ class HealthExtraRecognizer(EntityRecognizer):
         out = [RecognizerResult("HEALTH_DETAIL", m.start(), m.end(), 0.7) for m in OWNED_RE.finditer(text)]
         out += [RecognizerResult("HEALTH_DETAIL", m.start(), m.end(), 0.7) for m in READING_RE.finditer(text)]
         out += [RecognizerResult("HEALTH_DETAIL", m.start(1), m.end(1), 0.7)
-                for m in POSSESSIVE_RE.finditer(text)]
+                for m in POSSESSIVE_RE.finditer(text)
+                if not (LAB_SIGNAL_RE.fullmatch(m.group(1)) and LAB_AFTER_RE.match(text, m.end()))]
         out += [RecognizerResult("HEALTH_DETAIL", m.start(1), m.end(1), 0.7)
                 for m in DIAGNOSED_RE.finditer(text)]
         return out

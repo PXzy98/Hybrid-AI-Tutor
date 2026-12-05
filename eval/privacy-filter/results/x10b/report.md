@@ -36,3 +36,25 @@ sensitivity 77.3 → 79.5 %).
 
 Still missed on the BME set: 13 health details (wording without a value or a device: "my migraines have been
 flaring up", "pins and needles in my left hand", "my hands get a bit shaky"), 7 names, 3 street addresses, 2 keys.
+
+## Review changes
+
+- The lab exemption of `health_extra` ("my ECG trace") now applies only to ECG/EKG and biosignal readings
+  followed by a lab word; "my HIV data", "my blood pressure baseline is high" are found again.
+- `bme_health` takes a generic test, study, report or result only after a medical word or a health term ("nerve
+  test", "pneumonia test", "HbA1c test", "holter results"); "my unit test was failing", "my report was generated
+  by Python", "got my exam results back" are no longer health details.
+
+E6 rules only (`run.py --fast`, `a5_rules`), before (this branch merged with main 6cea451) and after the review
+changes; holdout6 from the holdout6 branch:
+
+| Set | Leak | Over-redaction | Health sensitivity | Health specificity |
+|---|---|---|---|---|
+| main set (cases) | 0.0 → 0.0 | 0.0 → 0.0 | 95.1 → 95.1 | 99.4 → 99.7 |
+| holdout v1 to v5 | unchanged | unchanged | unchanged | unchanged |
+| holdout6 | 45.7 → 45.7 | 9.5 → 9.5 | 79.5 → 79.5 | 86.2 → 86.2 |
+| course sets (`course_sets.py`, BME set with all four profiles), ECE cases (`ece.py`) | identical | identical | | |
+
+Two findings change: "My result was 52% on the practice test" is a grade and no longer a health detail (main
+set), and "Just got my results back. My GPA is 3.9" no longer marks "results" (holdout v5; the migraine
+medicine in the same message is still found). No set is worse.

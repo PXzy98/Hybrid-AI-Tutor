@@ -21,7 +21,7 @@ import re
 from presidio_analyzer import EntityRecognizer, RecognizerResult
 
 from app.core.registry import pii_recognizers
-from app.privacy.recognizers.health_detail import FAMILY
+from app.privacy.recognizers.health_detail import CONTEXT_TERMS, FAMILY, TERMS
 
 _WHO = (r"(?:my|his|her|their|our|my\s+" + FAMILY
         + r"(?:'s|’s)|(?:my\s+)?(?:friend|roommate|partner)(?:'s|’s))")
@@ -43,12 +43,19 @@ DEVICE_RE = re.compile(
     r"\b(?:got|have|has|had|wears?|uses?|on|with)\s+(?:an?\s+|my\s+|her\s+|his\s+)?(?:new\s+)?"
     r"(?:pacemaker|insulin\s+pump|cgm|hearing\s+aids?|defibrillator|icd|cpap|bipap|stent|cochlear\s+implant))\b",
     re.I)
+# a test that is medical by its name, or a generic test, study, report or result after a medical word or a
+# health term ("nerve test", "pneumonia test", "holter results"); "my unit test was failing" stays
+_MED_TEST = (r"(?:scan|biopsy|ecg|ekg|eeg|emg|holter|blood\s?work|mammogram|x-ray|mri)"
+             r"(?:\s+(?:results?|reports?))?")
+_MED_WORD = (r"(?:blood|nerve(?:\s+conduction)?|sleep|medical|clinical|allergy|thyroid|liver|kidney|urine"
+             r"|genetic|pregnancy|pathology|cardiac|heart|hearing|eye|lung|pulmonary|glucose|cholesterol|hormone"
+             r"|pcr|doctor'?s|clinic|" + "|".join(TERMS + CONTEXT_TERMS) + r"|" + _MED_TEST + r")")
+_MED_NOUN = (r"(?:(?:[\w-]+\s+){0,2}?" + _MED_TEST + r"|(?:[\w-]+\s+)?" + _MED_WORD
+             + r"\s+(?:(?:tests?|study|panel)(?:\s+results?)?|results?|reports?))")
 TEST_RESULT_RE = re.compile(
-    r"\b" + _WHO + r"\s+((?:[\w-]+\s+){0,2}?(?:test|study|scan|results?|report|biopsy|ecg|eeg|emg|holter"
-    r"|bloodwork|mammogram|x-ray|mri)\s+(?:came\s+back|showed|shows|found|was|were)"
+    r"\b" + _WHO + r"\s+(" + _MED_NOUN + r"\s+(?:came\s+back|showed|shows|found|was|were)"
     r"(?:\s+[\w-]+){1,4})", re.I)
-GOT_RESULTS_RE = re.compile(
-    r"\bgot\s+(?:her|his|their|my)\s+((?:[\w-]+\s+){0,2}?(?:results?|bloodwork|report))\s+back\b", re.I)
+GOT_RESULTS_RE = re.compile(r"\bgot\s+(?:her|his|their|my)\s+(" + _MED_NOUN + r")\s+back\b", re.I)
 ABBREVIATIONS = r"(?:paroxysmal\s+|persistent\s+|moderate(?:-severe)?\s+|severe\s+|mild\s+)?" \
                 r"(?:a-?fib|pvcs?|pacs?|osa|copd|gerd|ibs|adhd|ptsd|ocd|ms|als|tia|dvt|svt)"
 ATTRIBUTED_ABBREV_RE = re.compile(
