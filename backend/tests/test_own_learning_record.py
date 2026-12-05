@@ -142,4 +142,5 @@ def test_the_quizzes_are_the_students_own_in_this_course(world):
                            correct=[True], score=1, total=1))
         db.commit()
     quizzes = latest_quizzes(engine, world.course, student, world.services.content)
-    assert [q.title for q in quizzes] == ["Week 1 check"]  # one attempt: not the other student's, not the other course's
+    # one attempt: not the other student's, not the other course's
+    assert [q.title for q in quizzes] == ["Week 1 check"]
