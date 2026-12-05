@@ -13,6 +13,7 @@ import yaml
 from app.api.v1.ask import DEFAULT_FAILURE, FAILURE_MESSAGES, MODEL_UNAVAILABLE
 from app.api.v1.onboarding import PREFERENCE_QUESTIONS, Choice, PreferenceQuestion
 from app.learner.misconceptions import NOTE_HEADER
+from app.learner.own_record import NO_CONSENT_NOTE
 from app.llm.base import MODEL_BUSY_MESSAGE
 from app.pipeline.steps import generate, route, verify
 from app.privacy.profiles import CONSENT_BASE, STATISTICS_ONLY_NOTE
@@ -41,6 +42,7 @@ ENGLISH = {
     "MODEL_UNAVAILABLE": MODEL_UNAVAILABLE,
     "MODEL_BUSY_MESSAGE": MODEL_BUSY_MESSAGE,
     "STATISTICS_ONLY_NOTE": STATISTICS_ONLY_NOTE,
+    "NO_CONSENT_NOTE": NO_CONSENT_NOTE,
 }
 
 # the v2 consent text in English: the reviewed v1 text names the old "What I know" page, now "My progress"
