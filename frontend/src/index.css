@@ -260,3 +260,21 @@
     .streaming .markdown > :last-child::after { animation: caret 1s steps(1) infinite; }
   }
 }
+
+/* Y12 (v7 plan): touch and reading size on a phone. Below the md breakpoint (48rem), where the sidebar becomes a
+   sheet, every button is a tap target of at least 44 px and every form field uses 16 px text, so iOS Safari does
+   not zoom in when a field gets the focus. Outside any @layer on purpose: these rules win over the size utilities
+   of the components (Tailwind's layers), and only on a phone; at 48rem and wider nothing changes. */
+@media (width < 48rem) {
+  [data-slot="button"]:not([data-variant="link"]) {
+    min-height: 2.75rem;
+  }
+  [data-slot="button"][data-size^="icon"] {
+    min-width: 2.75rem;
+  }
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
