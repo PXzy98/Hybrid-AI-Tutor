@@ -226,6 +226,54 @@ async def test_a_failed_model_call_names_the_model_without_class_names():
     assert "local model" in str(caught.value) and "Error" not in str(caught.value)
 
 
+class FlakyOpenAI(FakeOpenAI):
+    """Raises the given errors in order, then answers; counts the calls."""
+
+    def __init__(self, *errors):
+        super().__init__()
+        self.errors, self.calls = list(errors), 0
+
+    async def _create(self, **kwargs):
+        self.calls += 1
+        if self.errors:
+            raise self.errors.pop(0)
+        return await super()._create(**kwargs)
+
+
+async def test_openai_compat_timeout_is_not_retried(monkeypatch):
+    """Q6: the SDK retried a timeout, so a stalled local model kept a student waiting twice the timeout."""
+    monkeypatch.setattr("app.llm.openai_compat.RETRY_DELAY_S", 0)
+    req = httpx.Request("POST", "https://x")
+    slow = FlakyOpenAI(openai.APITimeoutError(request=req), openai.APITimeoutError(request=req))
+    client = OpenAICompatClient("https://x", "k", "m", client=slow, backend="local")
+    with pytest.raises(LLMUnavailable, match="did not answer in time"):
+        await client.complete(MSGS)
+    assert slow.calls == 1
+    with pytest.raises(LLMUnavailable):
+        async for _ in OpenAICompatClient("https://x", "k", "m", client=slow, backend="local").stream(MSGS):
+            pass
+    assert slow.calls == 2  # one more call for the stream, not retried either
+
+
+async def test_openai_compat_retries_once_on_connection_error_or_server_error(monkeypatch):
+    monkeypatch.setattr("app.llm.openai_compat.RETRY_DELAY_S", 0)
+    req = httpx.Request("POST", "https://x")
+    busy = httpx.Response(503, request=req)
+    once = FlakyOpenAI(openai.APIConnectionError(request=req))
+    answer = await OpenAICompatClient("https://x", "k", "m", client=once).complete(MSGS)
+    assert answer.text == "Cloud answer."
+    assert once.calls == 2
+    twice = FlakyOpenAI(openai.InternalServerError("busy", response=busy, body=None),
+                        openai.InternalServerError("busy", response=busy, body=None))
+    with pytest.raises(LLMError):
+        await OpenAICompatClient("https://x", "k", "m", client=twice).complete(MSGS)
+    assert twice.calls == 2
+
+
+def test_the_sdk_does_not_retry_by_itself():
+    assert OpenAICompatClient("https://x", "k", "m")._args["max_retries"] == 0
+
+
 async def test_openai_compat_reasoning_used_the_whole_budget(caplog):
     """deepseek-flash: hidden reasoning counts against max_tokens and can leave no answer text."""
     client = OpenAICompatClient("https://x", "k", "m", client=FakeOpenAI(reply="", finish_reason="length"))

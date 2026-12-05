@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import OperationalError
 
 from app.api.v1 import api_router
 from app.api.v2 import api_router_v2
@@ -13,6 +14,7 @@ from app.api.v2.errors import (
     api_error_handler,
     catalog_error_handler,
     course_error_handler,
+    database_down_handler,
     error,
     usage_limit_handler,
 )
@@ -103,6 +105,7 @@ def create_app() -> FastAPI:
     app.add_exception_handler(CourseError, course_error_handler)
     app.add_exception_handler(CatalogError, catalog_error_handler)
     app.add_exception_handler(ApiError, api_error_handler)
+    app.add_exception_handler(OperationalError, database_down_handler)
     return app
 
 

@@ -127,6 +127,9 @@ def validate_system(values: dict) -> dict:
     _between("level_hysteresis", out.get("level_hysteresis"), 0, 0.2)
     if out.get("weak_evidence") is not None and not isinstance(out["weak_evidence"], bool):
         raise SettingsError("weak_evidence must be true or false")
+    for name in ("local_llm_url", "local_llm_model"):  # an emptied field means the deployment's value (Q6)
+        if isinstance(out.get(name), str) and not out[name].strip():
+            out[name] = None
     if out.get("local_llm_url") is not None:
         from urllib.parse import urlparse
 

@@ -17,7 +17,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlmodel import Session, col, func, select
 
-from app.api.v1.ask import _error, _response
+from app.api.v1.ask import MODEL_UNAVAILABLE, _error, _response
 from app.api.v2 import localize
 from app.api.v2.errors import ApiError, ErrorCode
 from app.catalog import CatalogError
@@ -185,6 +185,8 @@ def _was_busy(error: BaseException | None) -> bool:
 
 def _error_out(ctx: RequestContext, step: str, cause: BaseException | None = None) -> dict:
     body = _error(ctx, step).model_dump()
+    if body["detail"] == MODEL_UNAVAILABLE:  # written for the operator in v1
+        body["detail"] = localize.MODEL_UNAVAILABLE_STUDENT
     body["detail"] = localize.text(body["detail"], ctx.request.language)
     if _was_busy(cause):
         body["detail"] = localize.text(MODEL_BUSY_MESSAGE, ctx.request.language)
