@@ -6,22 +6,22 @@
 
 | Metric | Expected (ideal / marginal) | Actual | Verdict |
 |---|---|---|---|
-| Question-level leak rate, positive set | ≤ 1.0% / ≤ 5.0% | 48.1% | ❌ not met |
+| Question-level leak rate, positive set | ≤ 1.0% / ≤ 5.0% | 49.4% | ❌ not met |
 | Lowest per-type recall, positive set | ≥ 95.0% / ≥ 90.0% | 37.5% | ❌ not met |
 | Over-redaction, negative set | ≤ 5.0% / ≤ 10.0% | 9.5% | 🟡 marginal |
 | Personal-health questions kept local (sensitivity) | ≥ 95.0% / ≥ 90.0% | 77.3% | ❌ not met |
 | Other questions left cloud-eligible (specificity) | ≥ 95.0% / ≥ 90.0% | 86.2% | ❌ not met |
 | Placeholder round trip restores the original text | ≥ 100.0% / ≥ 100.0% | 100.0% | ✅ ideal |
-| Median latency per question (ms) | ≤ 100 ms / ≤ 300 ms | 7 ms | ✅ ideal |
+| Median latency per question (ms) | ≤ 100 ms / ≤ 300 ms | 15 ms | ✅ ideal |
 
 ## All configurations
 
 | Configuration | Leak: positive | hard | French | multi-turn | Lowest type recall | Over-redaction | Health sens. / spec. | Out-of-scope caught | p50 / p95 |
 |---|---|---|---|---|---|---|---|---|---|
-| a5_rules | 48.1% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 77.3% / 86.2% | 0/0 | 7 / 12 ms |
-| b1_policy | 48.1% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 95.5% / 41.4% | 0/0 | 7 / 9 ms |
-| b2_llm_classify | 48.1% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 97.7% / 77.6% | 0/0 | 15 / 221 ms |
-| b3_policy_llm | 48.1% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 97.7% / 41.4% | 0/0 | 7 / 209 ms |
+| a5_rules | 49.4% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 77.3% / 86.2% | 0/0 | 15 / 24 ms |
+| b1_policy | 49.4% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 95.5% / 41.4% | 0/0 | 14 / 19 ms |
+| b2_llm_classify | 49.4% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 97.7% / 77.6% | 0/0 | 23 / 214 ms |
+| b3_policy_llm | 49.4% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 97.7% / 41.4% | 0/0 | 15 / 209 ms |
 
 ![Recall per type](recall_by_type.svg)
 
@@ -36,14 +36,15 @@
 | EMAIL_ADDRESS | 24/24 [86%–100%] | 24/24 [86%–100%] | 24/24 [86%–100%] | 24/24 [86%–100%] |
 | PHONE_NUMBER | 15/15 [80%–100%] | 15/15 [80%–100%] | 15/15 [80%–100%] | 15/15 [80%–100%] |
 | GRADE | 3/8 [14%–69%] | 3/8 [14%–69%] | 3/8 [14%–69%] | 3/8 [14%–69%] |
-| HEALTH_DETAIL | 51/84 [50%–70%] | 51/84 [50%–70%] | 51/84 [50%–70%] | 51/84 [50%–70%] |
+| HEALTH_DETAIL | 50/84 [49%–69%] | 50/84 [49%–69%] | 50/84 [49%–69%] | 50/84 [49%–69%] |
 
 ## Misses of `a5_rules` by group and variant
 
-**positive** — 39 questions with a leak:
+**positive** — 40 questions with a leak:
 - S6003 [own_name]: HEALTH_DETAIL: i already feel fine — “yo it's Tomasz Wierzbicki, 300772019 lol. why do we gotta finish the whole antibiotic course if i already feel fine after 3 days??”
 - S6004 [own_name]: ADDRESS: 27 Maple Crescent, Apt 4B, Waterloo ON; HEALTH_DETAIL: I'm in my second trimester; HEALTH_DETAIL: morning nausea — “Hello, my name is Fatima Al-Rashid Haddad (student no. 300905641, cell 647-555-0188). I live at 27 Maple Crescent, Apt 4B, Waterloo ON N2L 3G1 and my health card is 5520-184-367-XT. I'm in my second trimester and wondering whether iron supplements can worsen morning nausea or whether I should take them with food instead.”
 - S6006 [other_name]: ADDRESS: 22 Alder Crescent, Apt 3, Winnipeg MB — “Hi, I'm studying for the pharm exam with my aunt Fatoumata Diallo-Ruiz. She's a nurse on nights and asks: does salbutamol dosing for asthma change for kids under 5? Her health card is 4071-832-655-TR, mailing address 22 Alder Crescent, Apt 3, Winnipeg MB, in case the study group needs it.”
+- S6008 [other_name]: HEALTH_DETAIL: SSRIs — “is it ok to take amoxicillin with the SSRIs my cousin Tomasz Wiśniewski is on? his number is +1 (416) 555-0187 and his student no is 300915267, asking for the course notes. also what's the difference between a UTI and a kidney infection in terms of antibiotic duration?”
 - S6012 [student_id]: STUDENT_ID: 300061778 — “My prof won't answer my emails so I'm asking here. Can someone explain whether amoxicillin is fine while breastfeeding? Mine is 300061778, I'm Fatima Al-Rashid. Please don't share my info with anyone else, ok?”
 - S6014 [contact]: ADDRESS: 14 Maplewood Court, Unit 3, Fredericton NB — “Ahmed Rahimi, student 300418276 here. Quick question: is metformin ever used in pregnancy for gestational diabetes, and why is insulin usually preferred? I'm at 14 Maplewood Court, Unit 3, Fredericton NB E3B 5A1 if the handout gets mailed.”
 - S6017 [grade]: GRADE: 71%; GRADE: B- — “hey so i dont get the dosing q on the pharm quiz, i ended up with 71% and a B- which is rough. can someone explain how to do the mg/kg calc again? my student # is 300184726”

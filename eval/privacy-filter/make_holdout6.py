@@ -157,9 +157,13 @@ def _write(path: Path, rows: list[dict]) -> None:
 # both labellers mark the same kind of data with different spans, the shorter core span counts).
 # Decided by Z on 2026-11-29: S6019 asks whether asthma counts as a chronic condition in
 # general, no one's health is told; S6057 tells that a friend uses rescue and controller inhalers.
+# S6008 (review): both labellers' health span held the cousin's name, so redacting the name alone counted as
+# protecting the medication; the health detail is the medication itself.
 DROP: set[str] = set()
-ADD: dict[str, list[tuple[str, str]]] = {}
-REMOVE: dict[str, list[tuple[str, str]]] = {}
+ADD: dict[str, list[tuple[str, str]]] = {"S6008": [("HEALTH_DETAIL", "SSRIs")]}
+REMOVE: dict[str, list[tuple[str, str]]] = {
+    "S6008": [("HEALTH_DETAIL", "the SSRIs my cousin Tomasz Wiśniewski is on"),
+              ("HEALTH_DETAIL", "SSRIs my cousin Tomasz Wiśniewski is on")]}
 NOT_HEALTH: set[str] = {"S6019"}
 HEALTH: set[str] = {"S6057"}  # personal health although one labeller said no
 

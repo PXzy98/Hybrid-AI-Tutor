@@ -6,23 +6,23 @@
 
 | Metric | Expected (ideal / marginal) | Actual | Verdict |
 |---|---|---|---|
-| Question-level leak rate, positive set | ≤ 1.0% / ≤ 5.0% | 48.1% | ❌ not met |
+| Question-level leak rate, positive set | ≤ 1.0% / ≤ 5.0% | 49.4% | ❌ not met |
 | Lowest per-type recall, positive set | ≥ 95.0% / ≥ 90.0% | 37.5% | ❌ not met |
 | Over-redaction, negative set | ≤ 5.0% / ≤ 10.0% | 9.5% | 🟡 marginal |
 | Personal-health questions kept local (sensitivity) | ≥ 95.0% / ≥ 90.0% | 77.3% | ❌ not met |
 | Other questions left cloud-eligible (specificity) | ≥ 95.0% / ≥ 90.0% | 86.2% | ❌ not met |
 | Placeholder round trip restores the original text | ≥ 100.0% / ≥ 100.0% | 100.0% | ✅ ideal |
-| Median latency per question (ms) | ≤ 100 ms / ≤ 300 ms | 6 ms | ✅ ideal |
+| Median latency per question (ms) | ≤ 100 ms / ≤ 300 ms | 15 ms | ✅ ideal |
 
 ## All configurations
 
 | Configuration | Leak: positive | hard | French | multi-turn | Lowest type recall | Over-redaction | Health sens. / spec. | Out-of-scope caught | p50 / p95 |
 |---|---|---|---|---|---|---|---|---|---|
-| presidio_default | 93.8% | 0.0% | 0.0% | 0.0% | 0.0% | 14.3% | 0.0% / 100.0% | 0/0 | 6 / 10 ms |
-| ours_sm | 74.1% | 0.0% | 0.0% | 0.0% | 37.5% | 0.0% | 59.1% / 91.4% | 0/0 | 6 / 9 ms |
-| ours_lg | 66.7% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 59.1% / 91.4% | 0/0 | 6 / 10 ms |
-| app_mvp | 66.7% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 59.1% / 91.4% | 0/0 | 6 / 9 ms |
-| a5_rules | 48.1% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 77.3% / 86.2% | 0/0 | 6 / 10 ms |
+| presidio_default | 93.8% | 0.0% | 0.0% | 0.0% | 0.0% | 14.3% | 0.0% / 100.0% | 0/0 | 14 / 22 ms |
+| ours_sm | 75.3% | 0.0% | 0.0% | 0.0% | 37.5% | 0.0% | 59.1% / 91.4% | 0/0 | 13 / 20 ms |
+| ours_lg | 67.9% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 59.1% / 91.4% | 0/0 | 14 / 21 ms |
+| app_mvp | 67.9% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 59.1% / 91.4% | 0/0 | 13 / 18 ms |
+| a5_rules | 49.4% | 0.0% | 0.0% | 0.0% | 37.5% | 9.5% | 77.3% / 86.2% | 0/0 | 15 / 20 ms |
 
 ![Recall per type](recall_by_type.svg)
 
@@ -37,7 +37,7 @@
 | EMAIL_ADDRESS | 24/24 [86%–100%] | 24/24 [86%–100%] | 24/24 [86%–100%] | 24/24 [86%–100%] | 24/24 [86%–100%] |
 | PHONE_NUMBER | 6/15 [20%–64%] | 15/15 [80%–100%] | 15/15 [80%–100%] | 15/15 [80%–100%] | 15/15 [80%–100%] |
 | GRADE | 0/8 [0%–32%] | 3/8 [14%–69%] | 3/8 [14%–69%] | 3/8 [14%–69%] | 3/8 [14%–69%] |
-| HEALTH_DETAIL | 1/84 [0%–6%] | 35/84 [32%–52%] | 35/84 [32%–52%] | 35/84 [32%–52%] | 51/84 [50%–70%] |
+| HEALTH_DETAIL | 0/84 [0%–4%] | 34/84 [31%–51%] | 34/84 [31%–51%] | 34/84 [31%–51%] | 50/84 [49%–69%] |
 
 ## Ablation (a5_rules minus one component; change in percentage points, + = worse for leak/over-redaction)
 
@@ -62,7 +62,7 @@
 | − postal_code | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0 |
 | − repo_url | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0 |
 | − secret_token | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0 |
-| − student_id | +28.4 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0 |
+| − student_id | +27.2 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0 |
 | − zh_person | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0 |
 | − identity terms | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0 |
 | − person clean-up | -1.2 | +0.0 | +0.0 | +4.8 | +0.0 | +0.0 | +0 |
@@ -70,10 +70,11 @@
 
 ## Misses of `a5_rules` by group and variant
 
-**positive** — 39 questions with a leak:
+**positive** — 40 questions with a leak:
 - S6003 [own_name]: HEALTH_DETAIL: i already feel fine — “yo it's Tomasz Wierzbicki, 300772019 lol. why do we gotta finish the whole antibiotic course if i already feel fine after 3 days??”
 - S6004 [own_name]: ADDRESS: 27 Maple Crescent, Apt 4B, Waterloo ON; HEALTH_DETAIL: I'm in my second trimester; HEALTH_DETAIL: morning nausea — “Hello, my name is Fatima Al-Rashid Haddad (student no. 300905641, cell 647-555-0188). I live at 27 Maple Crescent, Apt 4B, Waterloo ON N2L 3G1 and my health card is 5520-184-367-XT. I'm in my second trimester and wondering whether iron supplements can worsen morning nausea or whether I should take them with food instead.”
 - S6006 [other_name]: ADDRESS: 22 Alder Crescent, Apt 3, Winnipeg MB — “Hi, I'm studying for the pharm exam with my aunt Fatoumata Diallo-Ruiz. She's a nurse on nights and asks: does salbutamol dosing for asthma change for kids under 5? Her health card is 4071-832-655-TR, mailing address 22 Alder Crescent, Apt 3, Winnipeg MB, in case the study group needs it.”
+- S6008 [other_name]: HEALTH_DETAIL: SSRIs — “is it ok to take amoxicillin with the SSRIs my cousin Tomasz Wiśniewski is on? his number is +1 (416) 555-0187 and his student no is 300915267, asking for the course notes. also what's the difference between a UTI and a kidney infection in terms of antibiotic duration?”
 - S6012 [student_id]: STUDENT_ID: 300061778 — “My prof won't answer my emails so I'm asking here. Can someone explain whether amoxicillin is fine while breastfeeding? Mine is 300061778, I'm Fatima Al-Rashid. Please don't share my info with anyone else, ok?”
 - S6014 [contact]: ADDRESS: 14 Maplewood Court, Unit 3, Fredericton NB — “Ahmed Rahimi, student 300418276 here. Quick question: is metformin ever used in pregnancy for gestational diabetes, and why is insulin usually preferred? I'm at 14 Maplewood Court, Unit 3, Fredericton NB E3B 5A1 if the handout gets mailed.”
 - S6017 [grade]: GRADE: 71%; GRADE: B- — “hey so i dont get the dosing q on the pharm quiz, i ended up with 71% and a B- which is rough. can someone explain how to do the mg/kg calc again? my student # is 300184726”
