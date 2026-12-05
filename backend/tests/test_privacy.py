@@ -112,6 +112,9 @@ def test_health_cases_personal_vs_general(analyzer):
     ("Why did 2 head CT scans disagree?", []),
     ("Send it to 18 Maple Drive, please.", [("ADDRESS", "18 Maple Drive")]),
     ("My place is 42 elm st.", [("ADDRESS", "42 elm st.")]),
+    ("I live at 18 maple drive.", [("ADDRESS", "18 maple drive.")]),  # an address cue: any case
+    ("I live at 18 MAPLE DRIVE.", [("ADDRESS", "18 MAPLE DRIVE.")]),
+    ("I live in Ottawa. When will lecture 3 take place?", []),
     # gaps found by the E6 held-out set (eval/privacy-filter/holdout_review.md)
     ("I need advice on managing my diabetes diet.", [("HEALTH_DETAIL", "diabetes")]),
     ("My uncle's pneumonia made me worry.", [("HEALTH_DETAIL", "pneumonia")]),
