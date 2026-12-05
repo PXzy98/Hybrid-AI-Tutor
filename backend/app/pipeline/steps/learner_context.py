@@ -2,7 +2,7 @@ from app.core.registry import steps
 from app.core.schemas import LearnerContext, RequestContext
 from app.learner.own_record import NO_CONSENT_NOTE, build_record
 from app.pipeline.base import BaseStep
-from app.routing.question_type import own_learning
+from app.pipeline.steps.analyze_route import asks_own_learning
 
 
 @steps.register("learner_context")
@@ -26,7 +26,7 @@ class LearnerContextStep(BaseStep):
         learner = self.services.learner
         sid = ctx.request.student_id
         ctx.learner = learner.context(sid, ctx.request.topic, kc_ids)
-        if own_learning(ctx.pii.sanitized_text if ctx.pii else ctx.request.question):
+        if asks_own_learning(ctx):
             record = build_record(learner, self.services.content, sid, ctx.request.topic,
                                   engine=getattr(self.services, "engine", None),
                                   course_id=ctx.course.id if ctx.course else None)

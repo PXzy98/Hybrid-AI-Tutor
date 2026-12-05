@@ -17,7 +17,7 @@ from app.core.topics import topic_name
 from app.learner import own_record
 from app.learner.misconceptions import prompt_block
 from app.llm.base import Message
-from app.routing.question_type import own_learning
+from app.pipeline.steps.analyze_route import asks_own_learning
 
 PROMPT_DIR = Path(__file__).parent
 DEFAULT_SUBJECT = "general"  # a request without a privacy profile (tests, evaluation harnesses)
@@ -178,7 +178,7 @@ def render_local(ctx: RequestContext, *, safety_retry: bool = False) -> list[Mes
         system = system_prompt(subject=subject, guidelines=ctx.guidelines)
     if learner and learner.record:  # Y18, local only like the rest of the learner context
         system += "\n\n" + own_record.prompt_block(learner.record)
-    elif own_learning(ctx.pii.sanitized_text if ctx.pii else ctx.request.question):
+    elif asks_own_learning(ctx):
         system += "\n\n" + NO_RECORD_INSTRUCTION
     if safety_retry:
         system += "\n\n" + SAFETY_RETRY_INSTRUCTION

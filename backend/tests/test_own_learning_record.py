@@ -144,3 +144,10 @@ def test_the_quizzes_are_the_students_own_in_this_course(world):
     quizzes = latest_quizzes(engine, world.course, student, world.services.content)
     # one attempt: not the other student's, not the other course's
     assert [q.title for q in quizzes] == ["Week 1 check"]
+
+
+def test_a_question_with_a_grade_in_it_still_gets_the_record(world):
+    """The grade filter redacts "my quiz score was 60%"; the record is built all the same (Y17 review)."""
+    body = _ask(world, "alice", "My quiz score was 60%, how should I improve?")
+    assert body["route_target"] == "local"
+    assert "- Week 1 check: 1/2" in world.services.local_llm.sent_text()
