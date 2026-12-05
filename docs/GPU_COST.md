@@ -22,8 +22,9 @@ the seller's own page before buying, prices change often (sources at the end).
   estimated) or a second 5060 Ti.
 - **Several courses on one server add up**: plan the GPU for the sum of the classes that are active at the same
   time, not per course.
-- Do not rent an L4 (AWS `g6`) for a class above about 80: its memory bandwidth (300 GB/s) is below the lab
-  card's (448 GB/s), so it is estimated at about two thirds of the lab's throughput.
+- Do not rent an L4 (AWS `g6`) for a class above about 70 to 80: its memory bandwidth (300 GB/s) is below the
+  lab card's (448 GB/s), so it is estimated at about two thirds of the lab's throughput (0.65 × 25 to 30 = 16 to
+  20 answers a minute; a deadline evening needs a quarter of the class a minute, section 3).
 
 ## 1a. Re-measured on 2026-11-29 (main 524bc40, shipped settings)
 
@@ -123,15 +124,17 @@ the tutor. Three situations:
 
 Capacity used below: 30 answers a minute for the lab 5060 Ti with the shipped limit of 8 (re-measured on
 2026-11-29, section 1a: 25 to 31; 33 to 36 with a limit of 16); a waiting request is
-refused after 60 s (`queue_timeout_seconds`), so in a burst about the first 50 to 55 are answered within a
-minute and a half (an estimate from the measured rate) and the rest are told the model is busy and must ask again.
+refused after 60 s (`queue_timeout_seconds`), so in a burst about the first 33 to 38 are answered (8 start at
+once, and 25 to 30 more start as slots free up within the 60 s), the last of them about 80 s after asking (60 s
+of waiting plus about 16 s for an answer: 8 slots at 30 a minute); the rest are told the model is busy and must
+ask again (an estimate from the measured rate).
 
 | Class | Normal week (answers a minute needed) | Deadline evening | Lecture burst (questions at once) | One RTX 5060 Ti 16 GB |
 |---|---|---|---|---|
-| 30 | 2 | 8 | 30 | ample; a burst is answered within about 40 s |
-| 60 | 4 | 15 | 60 | ample; a burst takes about 80 s, a few may be told to ask again |
-| 100 | 7 | 25 | 100 | enough (about 85 % of capacity at the deadline); a burst: about half answered at once, the rest within 2 to 3 minutes after asking again |
-| 150 | 10 | 38 | 150 | normal use fine; at a deadline above capacity with the limit of 8 (about 140 %) and close to it with 16 (33 to 36 a minute): add GPU for a class this size; bursts should be avoided |
+| 30 | 2 | 8 | 30 | ample; a burst is answered within about 1 to 1.2 minutes, none refused (the last one starts after 22 answers: 44 to 53 s) |
+| 60 | 4 | 15 | 60 | ample; a burst: 33 to 38 answered within about 80 s, the other 22 to 27 told to ask again and answered within the next minute |
+| 100 | 7 | 25 | 100 | enough (85 to 100 % of capacity at the deadline); a burst: about a third answered at once, the rest within 2 to 3 minutes after asking again (100 questions at 25 to 30 a minute take 3.3 to 4 minutes) |
+| 150 | 10 | 38 | 150 | normal use fine; at a deadline above capacity with the limit of 8 (38 of 25 to 30: about 125 to 150 %) and close to it with 16 (33 to 36 a minute): add GPU for a class this size; bursts should be avoided |
 | 200 | 13 | 50 | 200 | normal use fine; at a deadline above capacity (waits over a minute, some refusals): one faster card or a second 5060 Ti |
 
 Several courses on one server: add their demand. Two classes of 100 with the same deadline evening are 50 a
@@ -142,7 +145,7 @@ minute, the same as one class of 200.
 The local model writes one token at a time and reads all its weights (about 9 GB in fp8) for every token, so its
 speed is set mostly by memory bandwidth. The memory size sets how many answers fit at once (the KV cache): with
 fp8 weights and fp8 KV, a 16 GB card already holds about 29 answers, more than vLLM is set to run. The estimate
-below scales the measured 45 answers a minute by the bandwidth ratio; real gains are usually somewhat lower
+below scales the planning rate of 25 to 30 answers a minute (shipped limit of 8, section 1a) by the bandwidth ratio; real gains are usually somewhat lower
 (compute and scheduling). Measure with `eval/load-test/capacity.py` and `app_load.py` before buying more than one.
 
 | GPU | Memory | Bandwidth (GB/s) | Estimated vs the lab card | Price (new, Canada, Nov 2026, rough) | Note |
@@ -159,7 +162,7 @@ Rented GPUs (per hour, on demand):
 
 | Provider and GPU | Bandwidth (GB/s) | Estimated vs the lab card | Price per hour | Class hours (172 h) / month | Note |
 |---|---|---|---|---|---|
-| AWS `g6.xlarge`, L4 24 GB, ca-central-1 | 300 | about 0.65x | about $0.89 | about $154 | same Canadian AWS account as the rest of PACT; enough for a class up to about 100 |
+| AWS `g6.xlarge`, L4 24 GB, ca-central-1 | 300 | about 0.65x | about $0.89 | about $154 | same Canadian AWS account as the rest of PACT; enough for a class up to about 70 to 80 (16 to 20 a minute) |
 | RunPod, L4 24 GB | 300 | about 0.65x | $0.39 to 0.49 | $67 to 84 | provider outside the university |
 | RunPod, A40 48 GB | about 696 (spec, not checked) | about 1.4x | $0.49 to 0.59 | $84 to 101 | |
 | RunPod, L40S 48 GB | 864 | about 1.7x | about $1.09 | about $187 | |
@@ -176,7 +179,8 @@ Rented GPUs (per hour, on demand):
    2,200, estimated about twice the lab card) or a second 5060 Ti as a second model connection. Measure before
    buying a second card.
 3. **Renting instead of a lab server** (for example if the server must run in the university's AWS account):
-   an L4 (`g6.xlarge`, about $154 a month for class hours) is enough only up to about 100 students; above that, a
+   an L4 (`g6.xlarge`, about $154 a month for class hours) is enough only up to about 70 to 80 students (about
+   0.65 × 25 to 30 = 16 to 20 answers a minute, a class of 4 times that at a deadline); above that, a
    GPU with more bandwidth (L40S, RTX 4090 or 5090 class) is needed, which AWS offers only in larger, more
    expensive instances (not priced here).
 4. **Design Day and the video**: the lab server through a tunnel (DEMO_VLLM.md) or a RunPod pod for the slot
