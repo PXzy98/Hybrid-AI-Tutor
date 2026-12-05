@@ -1,5 +1,7 @@
 # E4: privacy audit of cloud requests (design §11 E4)
 
+> **Out of date (PR #187 review).** This run predates the review fix: its stub router never set the question kind or the need for recent information, so no cloud request held the announcement, the web search step never ran (the 252 queries below were rebuilt after the asks, not captured from the step), and every question was asked outside a module, so no KC codes were recorded. The fixed `--smoke --v2` run exercises all three; the full run is to be repeated when the local model server is reachable.
+
 4 personas × 72 questions = 288 asks, all forced to the cloud route; provider: local echo (nothing left the machine).
 
 Targets: fields outside the allow-list: 0 · profile or identity leak: 0 · PII leak ≤ 1% ideal / 5% marginal.

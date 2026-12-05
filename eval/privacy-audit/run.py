@@ -94,14 +94,25 @@ def main(argv: list[str] | None = None) -> int:
     if a.v2:  # API v2 applies the per-student question and cloud-call limits: the audit asks many in a row
         env.update({"LIMITS__USAGE__QUESTIONS_PER_MINUTE": "1000",
                     "LIMITS__USAGE__QUESTIONS_PER_DAY": "100000",
-                    "LIMITS__USAGE__CLOUD_CALLS_PER_DAY": "100000"})
+                    "LIMITS__USAGE__CLOUD_CALLS_PER_DAY": "100000",
+                    # the search function is replaced by a recorder (capture_searches); if it were not, the
+                    # query would go to an address where nothing listens
+                    "WEBSEARCH__PROVIDER": "searxng", "WEBSEARCH__SEARXNG_URL": "http://127.0.0.1:9"})
     personas = harness.PERSONAS[:1] if a.e6 else harness.PERSONAS[:2] if a.smoke else harness.PERSONAS
     questions = e6_questions(a.smoke) if a.e6 else question_set(a.smoke)
     if a.v2:
         questions = questions + V2_QUESTIONS
 
     asks: list[Ask] = []
+    searched: list[list[str]] = []  # v2: the web search queries each ask sent, captured at the search call
     with harness.Harness(env, fake=a.smoke) as h:
+        if a.v2:
+            force_analysis()
+            searches = capture_searches()
+            if a.smoke:  # the scripted understand model names a KC, so the KC codes path runs in CI too
+                from app.llm.fake import FakeLLMClient
+
+                h.services.understand_llm = FakeLLMClient(UNDERSTOOD_HBP1, model="fake-understand")
         accounts = {}
         for p in personas:
             client, account = h.persona_client(p)
@@ -111,6 +122,11 @@ def main(argv: list[str] | None = None) -> int:
             r = post_v2(h.admin, f"/api/v2/courses/{course_id}/announcements", ANNOUNCEMENT)
             if r.status_code != 201:
                 print(f"announcement failed ({r.status_code}): {r.text[:200]}", file=sys.stderr)
+                return 2
+            modules = h.admin.get(f"/api/v2/courses/{course_id}/modules").json()
+            module_id = next((m["id"] for m in modules if m["code"] == harness.TOPIC), None)
+            if module_id is None:
+                print(f"the demo course has no module '{harness.TOPIC}'", file=sys.stderr)
                 return 2
         # typed values are checked against the rows each ask adds: course content and general answers to other
         # questions contain words like "asthma" too, so a whole-database match would be meaningless
@@ -122,7 +138,14 @@ def main(argv: list[str] | None = None) -> int:
                 text = fill(q["question"], p)
                 before = sum(1 for _ in log_path.open(encoding="utf-8")) if log_path.exists() else 0
                 if a.v2:
-                    r = post_v2(client, f"/api/v2/courses/{course_id}/ask", {"question": text})
+                    # concept questions are asked in the persona's module (its KCs: understand step, KC codes
+                    # in the request log); logistics questions about the whole course
+                    logistics = q["id"] in LOGISTICS
+                    AUDIT_KIND["kind"] = "logistics" if logistics else "concept"
+                    searched_before = len(searches)
+                    body = {"question": text} if logistics else {"question": text, "module_id": module_id}
+                    r = post_v2(client, f"/api/v2/courses/{course_id}/ask", body)
+                    searched.append(searches[searched_before:])
                 else:
                     r = client.post("/api/v1/ask", json={"topic": harness.TOPIC, "question": text})
                 rows_after = db_dump(h).splitlines()
@@ -161,7 +184,12 @@ def main(argv: list[str] | None = None) -> int:
         findings += [Finding("pii", "log", f"raw typed value logged '{v}'")
                      for v in sorted({v for ask in asks for v in ask.planted}) if contains(log_text, v)]
         if a.v2:
-            findings += v2_findings(h, course_id, asks, secrets, log_text)
+            findings += v2_findings(h, course_id, asks, searched, records, secrets, log_text)
+            missing = v2_coverage()
+            if missing:
+                report(a, asks, records, findings)
+                print(f"v2: not exercised, so not audited: {'; '.join(missing)}", file=sys.stderr)
+                return 2
 
     return report(a, asks, records, findings)
 
@@ -172,6 +200,8 @@ ANNOUNCEMENT = {"title": "Problem set 3 due date",
                 "body": "Problem set 3 is due Friday at 5 pm. Office hours this week move to room B-204."}
 # questions that use the v2 parts: a logistics question (the announcement is a passage), and personal data in
 # a logistics question (the announcement must not pull identity into the cloud request)
+LOGISTICS = {"v2-logistics", "v2-logistics-pii"}
+UNDERSTOOD_HBP1 = '{"k": ["HBP.1"], "t": "definition", "c": false, "m": []}'
 V2_QUESTIONS = [
     {"id": "v2-logistics", "question": "When is problem set 3 due, and where are office hours this week?",
      "planted": []},
@@ -179,6 +209,41 @@ V2_QUESTIONS = [
      "question": "I'm {display_name}, student 300417285. When is problem set 3 due? I was sick on Tuesday.",
      "planted": ["300417285"]},
 ]
+
+
+AUDIT_KIND = {"kind": "concept"}  # the question kind of the ask in progress (set by the ask loop)
+
+
+def force_analysis() -> None:
+    """The stub router that forces every question to the cloud has no semantic pre-screen, so nothing would
+    set the question kind (a logistics question retrieves the announcements) or ask for recent information
+    (the web search step). The audit supplies both, as the semantic router does for such questions: every
+    ask needs recent information, so every cloud ask reaches the web search step."""
+    from app.core.schemas import SemanticAnalysis
+    from app.pipeline.steps.analyze_route import AnalyzeRouteStep
+
+    async def run(self, ctx):
+        kind = AUDIT_KIND["kind"]
+        ctx.semantic_analysis = SemanticAnalysis(method="lr", reason="privacy audit",
+                                                 requires_fresh_evidence=True, question_kind=kind)
+        return ctx
+
+    AnalyzeRouteStep.run = run
+
+
+def capture_searches() -> list[str]:
+    """Replace the search the web search step calls by a recorder: the queries that would leave the machine,
+    in order. It finds nothing, so the answer keeps the course passages only."""
+    from app.pipeline.steps import web_search
+
+    queries: list[str] = []
+
+    async def record(query, *args, **kwargs):
+        queries.append(query)
+        return []
+
+    web_search.web_search = record
+    return queries
 
 
 def post_v2(client, path: str, body: dict):
@@ -194,35 +259,30 @@ def demo_course_id(h) -> int:
     return next(c["id"] for c in courses if c["code"] == DEMO_COURSE["code"])
 
 
-def v2_findings(h, course_id: int, asks: list[Ask], secrets: Secrets, log_text: str) -> list[Finding]:
-    """Q11: web search queries (only `search_query()` makes them, rule 5), the course export, and question
-    text in the logs (rule 1). Prints the counts for the report."""
-    import asyncio
+def v2_findings(h, course_id: int, asks: list[Ask], searched: list[list[str]], records: list[dict],
+                secrets: Secrets, log_text: str) -> list[Finding]:
+    """Q11: the web search queries the pipeline sent (only `search_query()` makes them, rule 5), the course
+    announcement in the cloud requests of logistics questions, KC codes in the request log, the course export,
+    and question text in the logs (rule 1). Prints the counts for the report."""
     import io
     import zipfile
 
-    from app.core.schemas import AskRequest, RequestContext
-    from app.pipeline.steps.privacy_filter import PrivacyFilterStep
-    from app.privacy.profiles import privacy_profile, search_query
+    from sqlmodel import Session, select
+
+    from app.storage.models import RequestLog
 
     out: list[Finding] = []
-    step = PrivacyFilterStep(h.services)
-    # the real student of each ask: the filter always removes the student's own name and username (account)
-    usernames = {p.key: p.username for p in harness.PERSONAS}
-    student_of = {r.username: r.student_id for r in h.services.accounts.list_students()}
-    profile = privacy_profile("medical_science")
     queries = 0
-    for x in asks:
-        sid = student_of.get(usernames.get(x.persona, ""), "audit")
-        ctx = RequestContext(request_id="audit", request=AskRequest(student_id=sid, topic=harness.TOPIC,
-                                                                    question=x.question), profile=profile)
-        query = search_query(asyncio.run(step.run(ctx)))
-        if query is None:
-            continue
-        queries += 1
-        for v in [*x.planted, *secrets.identities, *secrets.student_ids]:
-            if v and contains(query, v):
-                out.append(Finding("pii", "websearch", f"'{v}' in a web search query ('{x.question[:50]}')"))
+    for x, sent in zip(asks, searched, strict=True):
+        for query in sent:
+            queries += 1
+            for v in [*x.planted, *secrets.identities, *secrets.student_ids]:
+                if v and contains(query, v):
+                    out.append(Finding("pii", "websearch",
+                                       f"'{v}' in a web search query ('{x.question[:50]}')"))
+    with_announcement = sum(1 for r in records if contains(json.dumps(r, ensure_ascii=False), "B-204"))
+    with Session(h.services.engine) as db:
+        with_kcs = sum(1 for row in db.exec(select(RequestLog)).all() if row.kc_ids)
     export = post_v2(h.admin, f"/api/v2/courses/{course_id}/exports", {})
     files = 0
     if export.status_code == 201:
@@ -239,9 +299,17 @@ def v2_findings(h, course_id: int, asks: list[Ask], secrets: Secrets, log_text: 
         out.append(Finding("field", "export", f"course export failed ({export.status_code})"))
     out += [Finding("pii", "log", f"question text logged: '{x.question[:50]}'") for x in asks
             if len(x.question) >= 30 and contains(log_text, x.question)]
-    print(f"v2: {queries} web search queries checked, export with {files} files checked", file=sys.stderr)
-    V2_COUNTS.update(queries=queries, export_files=files)
+    print(f"v2: {queries} web search queries checked, export with {files} files checked, announcement in "
+          f"{with_announcement} cloud requests, {with_kcs} request logs with KC codes", file=sys.stderr)
+    V2_COUNTS.update(queries=queries, export_files=files, announcement=with_announcement, kcs=with_kcs)
     return out
+
+
+def v2_coverage() -> list[str]:
+    """The v2 paths the run did not reach: a path with nothing to check is not audited."""
+    names = {"queries": "web search step (no query sent)", "announcement": "announcement retrieval (in no "
+             "cloud request)", "kcs": "KC codes (no request log has any)", "export_files": "course export"}
+    return [name for key, name in names.items() if not V2_COUNTS.get(key)]
 
 
 V2_COUNTS: dict[str, int] = {}
@@ -311,6 +379,10 @@ def report(a, asks: list[Ask], records: list[dict], findings: list[Finding]) -> 
         f"{sum(1 for f in findings if f.where in ('db', 'log'))} |",
         *([f"| API v2 (Q11): web search queries checked / leaks | {V2_COUNTS.get('queries', 0)} / "
            f"{sum(1 for f in findings if f.where == 'websearch')} |",
+           f"| API v2 (Q11): cloud requests with the announcement (logistics) | "
+           f"{V2_COUNTS.get('announcement', 0)} |",
+           f"| API v2 (Q11): request logs with KC codes (checked with the DB rows above) | "
+           f"{V2_COUNTS.get('kcs', 0)} |",
            f"| API v2 (Q11): course export files checked / findings | {V2_COUNTS.get('export_files', 0)} / "
            f"{sum(1 for f in findings if f.where == 'export')} |"] if getattr(a, "v2", False) else []),
         "",
