@@ -4880,7 +4880,7 @@ export interface components {
              * @default concept
              * @enum {string}
              */
-            question_kind?: "concept" | "logistics";
+            question_kind?: "concept" | "logistics" | "own_learning";
         };
         /** ServerStatus */
         ServerStatus: {

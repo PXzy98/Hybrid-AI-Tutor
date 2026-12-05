@@ -7,6 +7,7 @@ from app.core.registry import steps
 from app.core.schemas import RequestContext, RouteInput, SemanticAnalysis
 from app.pipeline.base import BaseStep
 from app.pipeline.settings_view import course_type, default_routing_method, router_of
+from app.routing.question_type import own_learning
 
 
 def route_input(ctx: RequestContext) -> RouteInput:
@@ -25,9 +26,18 @@ def route_input(ctx: RequestContext) -> RouteInput:
     )
 
 
+def asks_own_learning(ctx: RequestContext) -> bool:
+    """Y17 on the sanitized question, and on the original one in this process: a redacted grade ("my quiz
+    score was 60%" -> "<GRADE_1>") removes the words the rule needs. The original never leaves the step."""
+    sanitized = ctx.pii.sanitized_text if ctx.pii else ctx.request.question
+    return own_learning(sanitized) or own_learning(ctx.request.question)
+
+
 def question_kind_of(router, ctx: RequestContext, vector) -> str:
-    """Course logistics or concept (T5), from the current question alone; "concept" when the router has no
-    such head. It never changes the route decision."""
+    """The student's own learning (Y17, a rule), course logistics or concept (T5), from the current question
+    alone; "concept" when the router has no question type head."""
+    if asks_own_learning(ctx):
+        return "own_learning"
     kind = getattr(router, "question_kind", None)
     if kind is None:
         return "concept"
