@@ -4,7 +4,8 @@ For every row of `questions.jsonl` (first turns only; follow-ups depend on Y19) 
 row's course type: question kind, cloud head, training support and evidence head. The evidence check itself
 needs the course index and the cross-encoders and is not simulated, so the predicted route is the capability
 gate: "cloud" when the gate fails (the question goes to the cloud whatever the passages say), "local" when it
-passes and no material is needed, "local if evidence" when it passes and the evidence check decides. A
+passes and no material is needed, "local if evidence" when it passes, or the question is a logistics question
+inside the training support, and the evidence check decides. A
 question about the student's own learning (the Y17 rule, once merged) is "local" before the gate.
 
 Usage (repository root): python eval/own-learning/run.py [--out DIR]
@@ -39,7 +40,9 @@ def route_of(router: SemanticRouter, question: str, course_type: str) -> dict:
     if kind == "own_learning":  # Y17: local before the gate
         route = "local"
     elif not capable:
-        route = "cloud"
+        # a logistics question inside the training support may still go local on course-level evidence
+        # (SemanticRouter.logistics_local)
+        route = "local if evidence" if kind == "logistics" and a.reliable else "cloud"
     else:
         route = "local if evidence" if a.requires_evidence else "local"
     return {"kind": kind, "cloud_probability": round(a.cloud_probability, 3), "reliable": a.reliable,

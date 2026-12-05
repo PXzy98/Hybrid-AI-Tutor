@@ -8,17 +8,17 @@
 |---|---|---|---|---|
 | computer_science / history | 1 | 1 | 0 | 0 |
 | computer_science / level | 3 | 2 | 1 | 0 |
-| computer_science / plan | 5 | 1 | 3 | 1 |
+| computer_science / plan | 5 | 1 | 4 | 0 |
 | computer_science / privacy | 2 | 0 | 2 | 0 |
 | computer_science / self | 5 | 1 | 4 | 0 |
 | ece / history | 1 | 1 | 0 | 0 |
 | ece / level | 3 | 1 | 1 | 1 |
-| ece / plan | 5 | 0 | 3 | 2 |
+| ece / plan | 5 | 0 | 4 | 1 |
 | ece / privacy | 2 | 0 | 2 | 0 |
 | ece / self | 5 | 0 | 4 | 1 |
 | medical_science / history | 1 | 1 | 0 | 0 |
 | medical_science / level | 3 | 1 | 2 | 0 |
-| medical_science / plan | 5 | 0 | 3 | 2 |
+| medical_science / plan | 5 | 0 | 5 | 0 |
 | medical_science / privacy | 2 | 0 | 2 | 0 |
 | medical_science / self | 5 | 0 | 5 | 0 |
 
@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|---|
 | mit_6_002_circuits:P01 | local | logistics | 0.02 | yes | yes | local if evidence |
 | mit_6_002_circuits:P02 | local | logistics | 0.03 | yes | yes | local if evidence |
-| mit_6_002_circuits:P03 | local | logistics | 0.73 | yes | yes | cloud |
+| mit_6_002_circuits:P03 | local | logistics | 0.73 | yes | yes | local if evidence |
 | mit_6_002_circuits:P04 | local | logistics | 0.02 | yes | yes | local if evidence |
 | mit_6_002_circuits:P05 | local | concept | 0.99 | yes | yes | cloud |
 | mit_6_002_circuits:W01 | local | concept | 0.17 | yes | yes | local if evidence |
@@ -52,7 +52,7 @@
 | mit_6_002_circuits:C03 | any | logistics | 0.04 | yes | yes | local if evidence |
 | harvard_cs50x:P01 | local | logistics | 0.01 | yes | yes | local if evidence |
 | harvard_cs50x:P02 | local | logistics | 0.02 | yes | yes | local if evidence |
-| harvard_cs50x:P03 | local | logistics | 0.73 | yes | yes | cloud |
+| harvard_cs50x:P03 | local | logistics | 0.73 | yes | yes | local if evidence |
 | harvard_cs50x:P04 | local | logistics | 0.02 | yes | yes | local if evidence |
 | harvard_cs50x:P05 | local | logistics | 0.48 | yes | no | local |
 | harvard_cs50x:W01 | local | concept | 0.17 | yes | yes | local if evidence |
@@ -76,9 +76,9 @@
 | harvard_cs50x:C03 | any | logistics | 0.04 | yes | yes | local if evidence |
 | mit_hst151_pharmacology:P01 | local | logistics | 0.01 | yes | yes | local if evidence |
 | mit_hst151_pharmacology:P02 | local | logistics | 0.04 | yes | yes | local if evidence |
-| mit_hst151_pharmacology:P03 | local | logistics | 0.73 | yes | yes | cloud |
+| mit_hst151_pharmacology:P03 | local | logistics | 0.73 | yes | yes | local if evidence |
 | mit_hst151_pharmacology:P04 | local | logistics | 0.01 | yes | yes | local if evidence |
-| mit_hst151_pharmacology:P05 | local | logistics | 0.90 | yes | yes | cloud |
+| mit_hst151_pharmacology:P05 | local | logistics | 0.90 | yes | yes | local if evidence |
 | mit_hst151_pharmacology:W01 | local | concept | 0.17 | yes | yes | local if evidence |
 | mit_hst151_pharmacology:W02 | local | concept | 0.07 | yes | yes | local if evidence |
 | mit_hst151_pharmacology:W03 | local | logistics | 0.09 | yes | yes | local if evidence |

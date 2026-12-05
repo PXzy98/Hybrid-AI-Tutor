@@ -22,8 +22,8 @@
     "computer_science/plan": {
       "n": 5,
       "local": 1,
-      "cloud": 1,
-      "evidence": 3
+      "cloud": 0,
+      "evidence": 4
     },
     "computer_science/privacy": {
       "n": 2,
@@ -52,8 +52,8 @@
     "ece/plan": {
       "n": 5,
       "local": 0,
-      "cloud": 2,
-      "evidence": 3
+      "cloud": 1,
+      "evidence": 4
     },
     "ece/privacy": {
       "n": 2,
@@ -82,8 +82,8 @@
     "medical_science/plan": {
       "n": 5,
       "local": 0,
-      "cloud": 2,
-      "evidence": 3
+      "cloud": 0,
+      "evidence": 5
     },
     "medical_science/privacy": {
       "n": 2,
