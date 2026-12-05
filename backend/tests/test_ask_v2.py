@@ -199,14 +199,21 @@ def test_ending_a_course_removes_its_conversations_and_logs(world):
 
 def test_a_course_rule_question_routed_to_the_cloud_carries_the_syllabus(make_client, monkeypatch):
     """T17: the capability gate chooses the cloud, but inside a course the syllabus passage is still
-    retrieved; it reaches the cloud only as a CloudRequest passage and is listed among the sources."""
+    retrieved; it reaches the cloud only as a CloudRequest passage and is listed among the sources.
+    The evidence models are left out (as on a machine without them): with them, a logistics question whose
+    syllabus passage is judged relevant goes local (next test)."""
     import numpy as np
 
-    from app.core.schemas import Chunk, SemanticAnalysis
+    from app.core.schemas import Chunk, EvidenceAssessment, SemanticAnalysis
     from app.llm.cloud_guard import CloudClient
+    from app.pipeline.steps import route as route_step
     from app.rag.course import FakeCourseRetriever
+    from app.routing import semantic
     from app.routing.semantic import SemanticRouter
 
+    unchecked = EvidenceAssessment(status="unavailable", reason="Evidence models not loaded.")
+    monkeypatch.setattr(route_step, "assess_evidence", lambda x, analysis, cfg: unchecked)
+    monkeypatch.setattr(semantic, "assess_evidence", lambda x, analysis, cfg: unchecked)
     monkeypatch.setattr(SemanticRouter, "embed", lambda self, text: np.zeros(3))
     monkeypatch.setattr(SemanticRouter, "classify", lambda self, vector, method, course_type=None:
                         SemanticAnalysis(method=method, reliable=True, cloud_probability=0.99,
@@ -235,6 +242,48 @@ def test_a_course_rule_question_routed_to_the_cloud_carries_the_syllabus(make_cl
         sent = transport.sent_text().lower()
         assert "alice" not in sent and str(world.students["alice"].student_id).lower() not in sent
 
+
+
+def test_a_course_rule_question_with_a_relevant_syllabus_passage_goes_local(make_client, monkeypatch):
+    """Course-agnostic routing: a logistics question inside the training support whose course-level passage
+    the relevance model judged relevant is answered by the local model from the course's own files, even when
+    the capability head is unsure; nothing goes to the cloud."""
+    import numpy as np
+
+    from app.core.schemas import Chunk, EvidenceAssessment, SemanticAnalysis
+    from app.llm.cloud_guard import CloudClient
+    from app.pipeline.steps import route as route_step
+    from app.rag.course import FakeCourseRetriever
+    from app.routing import semantic
+    from app.routing.semantic import SemanticRouter
+
+    relevant = EvidenceAssessment(status="insufficient", retrieved_count=1, relevant_indices=[0],
+                                  checked=True, reason="Relevant, not QA-supported.")
+    monkeypatch.setattr(route_step, "assess_evidence", lambda x, analysis, cfg: relevant)
+    monkeypatch.setattr(semantic, "assess_evidence", lambda x, analysis, cfg: relevant)
+    monkeypatch.setattr(SemanticRouter, "embed", lambda self, text: np.zeros(3))
+    monkeypatch.setattr(SemanticRouter, "classify", lambda self, vector, method, course_type=None:
+                        SemanticAnalysis(method=method, reliable=True, cloud_probability=0.99,
+                                         requires_evidence=True, nearest_similarity=0.9))
+    monkeypatch.setattr(SemanticRouter, "question_kind", lambda self, vector, course_type=None: "logistics",
+                        raising=False)
+    pipeline = ["privacy_filter", "understand", "learner_context", "analyze_route", "retrieve", "route",
+                "generate", "restore", "verify", "attach_check", "record"]
+    rule = "Fictional syllabus: AI assistants may be used for the problem sets if the use is cited."
+    with make_client({"routing": {"impl": "semantic"}, "rag": {"impl": "fixture"},
+                      "pipeline": pipeline}) as client:
+        world = World(client)
+        world.services.course_retriever = FakeCourseRetriever([
+            Chunk(source="course/1/_course/syllabus.md", topic=f"course:{world.course}", text=rule, score=0.9,
+                  metadata={"module_id": None})])
+        transport = FakeLLMClient("Cloud answer.", model="fake-cloud", backend="cloud")
+        world.services.cloud_llm = CloudClient(transport)
+        alice = _login(world.app, "alice")
+        question = "Can I use an AI assistant for the problem sets?"
+        body = alice.post(f"{world.url}/ask", json={"question": question}).json()
+        assert body["route_target"] == "local"
+        assert [s["source"] for s in body["sources"]] == ["course/1/_course/syllabus.md"]
+        assert not transport.calls
 
 class _CutOffLLM(FakeLLMClient):
     async def complete(self, messages, *, json_schema=None, max_tokens=None):
