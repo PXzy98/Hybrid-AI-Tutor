@@ -121,3 +121,25 @@ def test_a_question_without_a_module_has_the_level_of_my_progress(world):
     r = alice.post(f"{world.url}/ask", json={"question": "What is my mastery level in this course?"})
     assert r.status_code == 200, r.text
     assert bands == {"basic"} and r.json()["kc_level"] == "basic"
+
+
+def test_the_quizzes_are_the_students_own_in_this_course(world):
+    from sqlmodel import Session, select
+
+    from app.learner.own_record import latest_quizzes
+    from app.storage.models import Quiz, QuizAttempt
+
+    engine = world.services.engine
+    with Session(engine) as db:
+        mine = db.exec(select(QuizAttempt).join(Quiz, Quiz.id == QuizAttempt.quiz_id)
+                       .where(Quiz.course_id == world.course)).all()
+        assert len(mine) == 2  # one attempt per student
+        student = mine[0].student_id
+        other = Quiz(course_id=world.demo, title="Other course quiz", status="published", questions=[TF])
+        db.add(other)
+        db.commit()
+        db.add(QuizAttempt(quiz_id=other.id, course_id=world.demo, student_id=student, answers=[1],
+                           correct=[True], score=1, total=1))
+        db.commit()
+    quizzes = latest_quizzes(engine, world.course, student, world.services.content)
+    assert [q.title for q in quizzes] == ["Week 1 check"]  # one attempt: not the other student's, not the other course's
