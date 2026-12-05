@@ -106,6 +106,14 @@ class InsightsOut(BaseModel):
     misconception_counts: list[LabelCountOut]
 
 
+def source_names(sources: list[str]) -> list[str]:
+    """The cited passages by file name (`syllabus.md`, not the index path `course/7/_course/syllabus.md`), as
+    the chat shows its sources; a web address stays whole."""
+    names = (s if re.match(r"https?://", s, re.IGNORECASE) else re.split(r"[\\/]", s)[-1] or s
+             for s in sources)
+    return list(dict.fromkeys(names))
+
+
 def _engine(request: Request):
     return request.app.state.services.engine
 
@@ -113,7 +121,7 @@ def _engine(request: Request):
 def _out(row: AiDraft, job_id: int | None = None) -> AiDraftOut:
     return AiDraftOut(id=row.id, kind=row.kind, module_id=row.module_id, status=row.status,
                       content=row.content,
-                    cited_sources=row.cited_sources, error=row.error, created_by=row.created_by,
+                    cited_sources=source_names(row.cited_sources), error=row.error, created_by=row.created_by,
                     created_at=row.created_at, updated_at=row.updated_at, job_id=job_id,
                     request=row.request or "", sources=row.sources or {})
 
@@ -463,7 +471,7 @@ def _slug(text: str) -> str:
 def _store_material(services, access: CourseAccess, row: AiDraft, module_id: int | None):
     """The tier 1 draft as `<kind>-<title>-<id>.md`, scanned like an upload before it is stored."""
     title, body = row.content["title"], row.content["body"]
-    sources = "".join(f"\n- {s}" for s in row.cited_sources)
+    sources = "".join(f"\n- {s}" for s in source_names(row.cited_sources))
     text = f"# {title}\n\n{body}\n" + (f"\n## Sources\n{sources}\n" if sources else "")
     data = text.encode("utf-8")
     place = row.module_id if row.module_id is not None else module_id
