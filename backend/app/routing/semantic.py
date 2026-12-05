@@ -1,11 +1,26 @@
 """Semantic routing: independent capability, evidence-need and evidence-support gates."""
 
+import numpy as np
+
 from app.core.config import get_settings
 from app.core.registry import routers
 from app.core.schemas import EvidenceAssessment, RouteInput, RouteScore, SemanticAnalysis
 from app.routing import question_type
 from app.routing.evidence import assess_evidence
-from app.routing.models import encode, load_weights, predict_heads
+from app.routing.models import encode, encode_passages, load_weights, predict_heads
+
+# Course-agnostic routing. A course logistics question (deadlines, grading, the course's name; question type
+# head) is a lookup in the course's own files: when the relevance check finds a course-level passage for it,
+# the local model answers, whatever the capability heads say about unfamiliar wording. The question must
+# still be inside the training support: course material does not relax the out-of-distribution gate
+# (decision of 2026-11-13, guide task T17).
+LOGISTICS_LOCAL = True
+# Off for the same decision. When on, a question outside the training support (nearest training question
+# below ood_similarity_threshold) counts as inside it when one of this course's retrieved passages is this
+# close (cosine, same encoder); it then needs QA-supported evidence to go local. Turn on only when the
+# decision is revised. Not calibrated on graded local answers yet.
+COURSE_SUPPORT = False
+COURSE_SUPPORT_SIMILARITY = 0.5
 
 
 @routers.register("semantic")
@@ -54,10 +69,52 @@ class SemanticRouter:
                 method=method, reason="Semantic assets unavailable, invalid, or input too long."
             )
 
+    def with_course_support(self, analysis: SemanticAnalysis, x: RouteInput) -> SemanticAnalysis:
+        """The analysis, counted as inside the support when the question is outside the training questions but
+        close to the course's own retrieved material (the heads were trained on a few subjects; the course
+        index is what this course teaches). Evidence then becomes required: the passages have to answer it."""
+        if not COURSE_SUPPORT or analysis.reliable or not x.passages or not x.sanitized_question.strip():
+            return analysis
+        try:
+            question = self.embed(x.sanitized_question)
+            passages = encode_passages([c.text for c in x.passages], self.cfg)
+            closest = float(np.max(passages @ question))
+        except Exception:  # noqa: BLE001 - no encoder or bad input: the analysis stays as it was
+            return analysis
+        if closest < COURSE_SUPPORT_SIMILARITY:
+            return analysis
+        return analysis.model_copy(update={
+            "reliable": True,
+            "requires_evidence": True,
+            "reason": "Outside the training questions, but close to this course's material.",
+        })
+
     def capable(self, analysis: SemanticAnalysis, threshold: float) -> bool:
         return analysis.reliable and analysis.cloud_probability < max(
             0, threshold - self.cfg.uncertainty_margin
         )
+
+    @staticmethod
+    def logistics(analysis: SemanticAnalysis) -> bool:
+        return LOGISTICS_LOCAL and analysis.question_kind == "logistics"
+
+    def wants_evidence(self, analysis: SemanticAnalysis, threshold: float) -> bool:
+        """Run the evidence models: for a capable question, and for a logistics question (it may go local on
+        course-level evidence alone)."""
+        return self.capable(analysis, threshold) or self.logistics(analysis)
+
+    def logistics_local(self, x: RouteInput, analysis: SemanticAnalysis,
+                        evidence: EvidenceAssessment) -> bool:
+        """A logistics question inside the training support whose evidence was checked: QA-supported, or (when
+        it does not ask for current information) a course-level passage was judged relevant."""
+        if not self.logistics(analysis) or not analysis.reliable or not evidence.checked:
+            return False
+        if evidence.status == "sufficient":
+            return True
+        if analysis.requires_fresh_evidence:
+            return False
+        return any(0 <= i < len(x.passages) and x.passages[i].metadata.get("module_id", 0) is None
+                   for i in evidence.relevant_indices)
 
     def decide(
         self,
@@ -70,16 +127,20 @@ class SemanticRouter:
         if evidence is None:
             evidence = (
                 assess_evidence(x, analysis, self.cfg)
-                if capable
+                if self.wants_evidence(analysis, threshold)
                 else EvidenceAssessment(status="unavailable", reason="Skipped: capability gate did not pass.")
             )
         allowed = capable and (not analysis.requires_evidence or evidence.status == "sufficient")
+        by_logistics = not allowed and self.logistics_local(x, analysis, evidence)
+        allowed = allowed or by_logistics
         # Final score is a POLICY SCORE. cloud_probability remains a separate classifier output.
         score = analysis.cloud_probability if allowed else max(threshold, analysis.cloud_probability)
         reasons = [
             analysis.reason,
             evidence.reason,
-            "Local capability and evidence conditions passed."
+            "Local: a course logistics question answered from the course's own files."
+            if by_logistics
+            else "Local capability and evidence conditions passed."
             if allowed
             else "Cloud selected: capability, uncertainty, or evidence condition did not pass.",
         ]

@@ -111,6 +111,17 @@ def encode(texts: list[str], cfg: RoutingConfig, *, allow_download: bool = False
         )
 
 
+def encode_passages(texts: list[str], cfg: RoutingConfig) -> np.ndarray:
+    """Normalized embeddings of course passages for a similarity check only: a long passage is cut at the
+    encoder's input length (its start is enough to tell what it is about), unlike `encode` for questions."""
+    encoder = sentence_encoder(cfg.embedding_model, cfg.model_cache_dir, cfg.local_files_only)
+    with MODEL_LOCK:
+        return np.asarray(
+            encoder.encode(texts, normalize_embeddings=True, show_progress_bar=False, batch_size=32),
+            dtype=np.float32,
+        )
+
+
 def pair_scores(name: str, pairs: list[tuple[str, str]], cfg: RoutingConfig) -> np.ndarray:
     if not pairs:
         return np.zeros(0, dtype=np.float32)
