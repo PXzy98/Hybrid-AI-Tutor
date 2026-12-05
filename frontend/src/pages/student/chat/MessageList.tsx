@@ -100,7 +100,7 @@ export default function MessageList({ courseId, messages, partial, queued, pendi
         {empty && <EmptyChat onSuggest={onSuggest} />}
         {messages.map((m, i) =>
           m.role === "student" ? (
-            <div key={i} className="animate-in-up max-w-[85%] self-end rounded-2xl bg-secondary px-4 py-2.5 text-[0.9375rem] leading-7 whitespace-pre-wrap">{m.text}</div>
+            <div key={i} className="animate-in-up max-w-[85%] self-end rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-[0.9375rem] leading-7 whitespace-pre-wrap text-primary-foreground shadow-card">{m.text}</div>
           ) : m.role === "routing" ? (
             m.trace.visible ? <RoutingPanel key={m.trace.id} trace={m.trace} /> : null
           ) : m.role === "error" ? (

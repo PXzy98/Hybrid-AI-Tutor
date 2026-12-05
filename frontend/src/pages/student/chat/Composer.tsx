@@ -53,7 +53,7 @@ export default function Composer({ ref, value, onChange, onSubmit, onStop, pendi
                   style={{ maxHeight: MAX_HEIGHT }}
                   className="block w-full resize-none overflow-y-auto [field-sizing:content] bg-transparent px-4 pt-3.5 pb-1 text-[0.9375rem] leading-7 outline-hidden placeholder:text-muted-foreground" />
         <div className="flex items-center gap-2 px-3 pt-1 pb-2.5">
-          <Badge variant="secondary" className="max-w-[60%] truncate font-normal">{scopeLabel}</Badge>
+          <Badge variant="secondary" className="max-w-[60%] truncate bg-tint-teal font-medium text-tint-teal-foreground">{scopeLabel}</Badge>
           <div className="ml-auto">
             {pending ? (
               <Tooltip content={t("chat.stop")} side="top">
