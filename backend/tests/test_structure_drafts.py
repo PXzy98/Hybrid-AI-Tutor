@@ -211,3 +211,15 @@ def test_output_schema_limits_kc_references_to_the_accepted_kcs():
     assert wrong["enum"] == known
     assert "enum" not in json.dumps(response_schema("kcs", known))
     assert "enum" not in json.dumps(response_schema("misconceptions"))  # nothing accepted yet: free
+
+
+@pytest.mark.asyncio
+async def test_a_cut_off_structure_draft_says_so():
+    """A draft cut at the length limit failed as "invalid structure"; it now names the limit."""
+    class CutGateway(FakeGateway):
+        async def complete(self, *args, **kwargs):
+            return type("Response", (), {"text": '{"items": [{"name": "Quartz', "cut_off": True})()
+
+    with pytest.raises(DraftError, match="length limit"):
+        await generate_structure_draft(course_id=101, kind="kcs", passages=[_chunk()],
+                                       gateway=CutGateway([]), settings=None)
