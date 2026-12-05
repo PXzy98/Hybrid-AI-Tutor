@@ -11,12 +11,14 @@ browser ──80/443──► proxy (Caddy: serves the frontend, forwards /api t
                      └─ db       PostgreSQL (internal network only)
 ```
 
-- **Names**: the Compose project is `pact` (containers `pact-api-1`, ..., volumes `pact_db-data`, ...), whatever
-  the folder is called; the images are `pact-api` (api and worker) and `pact-proxy`. The database user and name
-  inside the stack stay `tutor`. **An existing stack keeps its data only under its old project name**: set
-  `COMPOSE_PROJECT_NAME=scholarmind` in `.env` for a stack started with the ScholarMind version (X9, until X9r),
-  or the folder name (for example `hybrid-ai-tutor`) for one started before X9; check with `docker volume ls`
-  before the first start. Without it Compose creates new, empty `pact_*` volumes.
+- **Names**: the Compose project is `scholarmind` (containers `scholarmind-api-1`, ..., volumes
+  `scholarmind_db-data`, ...), whatever the folder is called; the images are `scholarmind-api` (api and
+  worker) and `scholarmind-proxy`. The database user and name inside the stack stay `tutor`. **An existing
+  stack keeps its data only under its old project name**: set `COMPOSE_PROJECT_NAME=pact` in `.env` for a
+  stack started with the PACT version (X9r, until X9s), or the folder name (for example `hybrid-ai-tutor`) for
+  one started before X9; a stack started with the earlier ScholarMind version (X9, until X9r) already uses
+  `scholarmind`. Check with `docker volume ls` before the first start. Without it Compose creates new, empty
+  `scholarmind_*` volumes.
 - **Networks**: `public` (proxy, api, worker) and `internal` (`internal: true`: db, api, worker). Only the proxy
   publishes ports; the database is not reachable from outside the stack.
 - **Local**: `docker compose up --build` → <http://localhost:8080> (plain HTTP). `docker-compose.override.yml` is
@@ -32,6 +34,37 @@ browser ──80/443──► proxy (Caddy: serves the frontend, forwards /api t
   in the `caddy-data` volume.
 - **Files**: `Caddyfile` (proxy and web server; security headers; no buffering for streamed answers),
   `proxy.Dockerfile` (builds the frontend and serves it with Caddy).
+
+## One container (task V10)
+
+For hosts that run plain `docker run` instead of Compose: `deploy/single/` builds one image with the api, the
+worker and Caddy with the frontend, started in that order by `entrypoint.sh` (the api first, it applies the
+migrations). The database is outside, for example Amazon RDS for PostgreSQL 16.
+
+```bash
+docker build -f backend/Dockerfile -t scholarmind-api .
+docker build -f deploy/single/Dockerfile -t scholarmind .
+docker run -d --name scholarmind --restart unless-stopped -p 8080:8080 \
+  -e DATABASE_URL=postgresql+psycopg://<user>@<host>:5432/<db> -e PGPASSWORD=<password> \
+  --env-file .env -v /srv/scholarmind:/app/var scholarmind
+```
+
+- **Names** (X9s): the image and the container are `scholarmind`, built on `scholarmind-api`. A host that ran
+  the PACT version (V10 until X9s) keeps its files only with the same host folder: keep
+  `-v /srv/pact:/app/var` there (or move the folder), and remove the old `pact` container first.
+
+- **Same behaviour as Compose**: the Caddyfile is made from `deploy/Caddyfile` at build time
+  (`make_caddyfile.py`): the same headers, upload limit and streaming. The production settings of
+  `docker-compose.prod.yml` are the image's defaults (`AUTH__COOKIE_SECURE=true`, `API__V1_ENABLED=false`).
+- **Address**: `SITE_ADDRESS=:8080` (default) serves plain HTTP for a load balancer that terminates HTTPS; its
+  idle timeout must be at least 180 s (streamed answers). A domain name makes Caddy obtain the certificate
+  itself; publish ports 80 and 443 then.
+- **Client address**: `X-Forwarded-For` is trusted only from private addresses (the load balancer), read right
+  to left; the api listens on 127.0.0.1 and gets that one address, so the login limits count real clients.
+- **One volume**, `/app/var` (course files, indexes, exports, certificates), owned by user 10001.
+- **Exactly one container per database** (docs/OPERATIONS.md section 1).
+- Health: the api answers and the worker's heartbeat is fresh (`healthcheck.sh`). If any of the three
+  processes stops, the container exits, so `--restart` or ECS starts it again.
 
 ## Monitoring and security scans (task Z13, part 1)
 

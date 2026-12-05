@@ -6,13 +6,14 @@ import { useCourses } from "@/auth";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useI18n } from "@/i18n";
+import { cn } from "@/lib/utils";
 import CourseNav, { itemClass } from "./CourseNav";
 import NewCourseDialog from "./NewCourseDialog";
 import UserMenu from "./UserMenu";
 
 export function BrandMark({ className = "size-7" }: { className?: string }) {
   return (
-    <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground ${className}`}>
+    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-card", className)}>
       <GraduationCap className="size-[60%]" />
     </span>
   );
@@ -51,7 +52,7 @@ export default function Sidebar({ me, current, student, tab, onCollapse }: Props
             <>
               <label htmlFor="course-switch" className="sr-only">{t("nav.courses")}</label>
               <select id="course-switch" value={current.id} title={`${current.code} · ${current.title}`} onChange={(e) => navigate(`/courses/${e.target.value}`)}
-                      className="select-chevron h-9 w-full appearance-none truncate rounded-md border border-input bg-background py-1 pr-8 pl-2.5 text-sm font-medium outline-hidden focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30">
+                      className="select-chevron h-10 w-full appearance-none truncate rounded-lg border bg-card py-1 pr-8 pl-3 text-sm font-medium shadow-card outline-hidden focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30">
                 {sorted.map((c) => <option key={c.id} value={c.id} title={c.title}>{c.code} · {c.title}</option>)}
               </select>
             </>

@@ -13,8 +13,20 @@ import { activeSection, sectionGroups } from "@/pages/sections";
 const RECENT = 8;
 
 export const itemClass = (active: boolean) =>
-  cn("flex h-9 w-full min-w-0 items-center gap-2.5 rounded-md px-2.5 text-left text-sm outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0",
+  cn("flex h-9 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0",
     active ? "bg-primary-soft font-medium text-primary-soft-foreground" : "text-foreground/80 hover:bg-accent hover:text-foreground");
+
+/** Y2: a tinted icon well per section, so the menu scans by colour as well as by word (the word stays). */
+const TINTS: Record<string, string> = {
+  chat: "bg-tint-teal text-tint-teal-foreground",
+  overview: "bg-tint-teal text-tint-teal-foreground",
+  announcements: "bg-tint-amber text-tint-amber-foreground",
+  progress: "bg-tint-blue text-tint-blue-foreground",
+  students: "bg-tint-blue text-tint-blue-foreground",
+  quizzes: "bg-tint-violet text-tint-violet-foreground",
+  ai: "bg-tint-violet text-tint-violet-foreground",
+};
+const tintFor = (id: string) => TINTS[id] ?? "bg-muted text-muted-foreground";
 
 export function GroupLabel({ children }: { children: string }) {
   return <p className="px-2.5 pt-4 pb-1 text-xs font-medium text-muted-foreground">{children}</p>;
@@ -51,7 +63,7 @@ export default function CourseNav({ course, student, tab }: { course: Course; st
     <>
       {student && (
         <button type="button" onClick={() => open({ c: null }, { newChat: Date.now() })}
-                className="mb-1 flex h-9 w-full items-center gap-2.5 rounded-md border bg-background px-2.5 text-sm font-medium shadow-xs outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+                className="mb-1 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-2.5 text-sm font-medium text-primary-foreground shadow-card outline-hidden transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
           <SquarePen aria-hidden className="size-4" />{t("nav.newChat")}
         </button>
       )}
@@ -88,7 +100,10 @@ export default function CourseNav({ course, student, tab }: { course: Course; st
                 <li key={s.id}>
                   <Link to={{ pathname: `/courses/${courseId}/${s.id}`, search: params.toString() }}
                         aria-current={s.id === current.id ? "page" : undefined} className={itemClass(s.id === current.id)}>
-                    <s.icon aria-hidden /><span className="truncate">{t(s.label)}</span>
+                    <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-md [&_svg]:size-3.5!", tintFor(s.id))}>
+                      <s.icon />
+                    </span>
+                    <span className="truncate">{t(s.label)}</span>
                   </Link>
                 </li>
               ))}

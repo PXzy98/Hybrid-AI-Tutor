@@ -20,6 +20,11 @@ profiles go only to such a connection (guide rule 2).
 
 Volumes: `db-data` (database), `tutor-data` (uploaded materials and indexes), `caddy-data` (certificates).
 
+**One api process per database.** Login limits, the model gateway's queue and the web search cache are kept in
+the process, so do not start the api with several uvicorn workers, a second replica or auto scaling. One worker
+is enough; a second one would only share the jobs. Without Compose, `deploy/single/` runs all of it in one
+container (deploy/README.md, "One container").
+
 ## 2. Before the first deployment
 
 - **Host**: Docker with Compose v2; ports 80 and 443 reachable from the internet, and a DNS name pointing to the

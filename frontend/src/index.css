@@ -42,6 +42,18 @@
   --input: oklch(0.6 0.01 255);
   --ring: oklch(0.6 0.1 186);
   --shadow-float: 0 1px 2px oklch(0 0 0 / 0.04), 0 8px 24px oklch(0 0 0 / 0.08);
+  /* Y7 (v7 plan): the pamphlet's amber as the one accent, tinted icon wells, a soft card shadow */
+  --brand-amber: oklch(0.78 0.14 70);
+  --brand-amber-foreground: oklch(0.3 0.06 60);
+  --tint-teal: oklch(0.95 0.03 190);
+  --tint-teal-foreground: oklch(0.42 0.08 190);
+  --tint-amber: oklch(0.95 0.045 80);
+  --tint-amber-foreground: oklch(0.47 0.1 65);
+  --tint-blue: oklch(0.95 0.025 255);
+  --tint-blue-foreground: oklch(0.45 0.13 260);
+  --tint-violet: oklch(0.95 0.03 300);
+  --tint-violet-foreground: oklch(0.45 0.13 300);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 2px 8px oklch(0 0 0 / 0.04);
 }
 
 .dark {
@@ -79,6 +91,17 @@
   --input: oklch(0.55 0.01 260);
   --ring: oklch(0.68 0.1 186);
   --shadow-float: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px oklch(0 0 0 / 0.4);
+  --brand-amber: oklch(0.8 0.13 72);
+  --brand-amber-foreground: oklch(0.25 0.05 60);
+  --tint-teal: oklch(0.28 0.04 190);
+  --tint-teal-foreground: oklch(0.85 0.07 186);
+  --tint-amber: oklch(0.29 0.05 70);
+  --tint-amber-foreground: oklch(0.86 0.1 80);
+  --tint-blue: oklch(0.28 0.04 255);
+  --tint-blue-foreground: oklch(0.85 0.07 255);
+  --tint-violet: oklch(0.28 0.045 300);
+  --tint-violet-foreground: oklch(0.85 0.07 300);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.3), 0 2px 8px oklch(0 0 0 / 0.25);
 }
 
 @theme inline {
@@ -119,6 +142,17 @@
   --color-info-soft: var(--info-soft);
   --color-info-border: var(--info-border);
   --shadow-float: var(--shadow-float);
+  --shadow-card: var(--shadow-card);
+  --color-brand-amber: var(--brand-amber);
+  --color-brand-amber-foreground: var(--brand-amber-foreground);
+  --color-tint-teal: var(--tint-teal);
+  --color-tint-teal-foreground: var(--tint-teal-foreground);
+  --color-tint-amber: var(--tint-amber);
+  --color-tint-amber-foreground: var(--tint-amber-foreground);
+  --color-tint-blue: var(--tint-blue);
+  --color-tint-blue-foreground: var(--tint-blue-foreground);
+  --color-tint-violet: var(--tint-violet);
+  --color-tint-violet-foreground: var(--tint-violet-foreground);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
