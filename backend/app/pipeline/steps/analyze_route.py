@@ -7,6 +7,7 @@ from app.core.registry import steps
 from app.core.schemas import RequestContext, RouteInput, SemanticAnalysis
 from app.pipeline.base import BaseStep
 from app.pipeline.settings_view import course_type, default_routing_method, router_of
+from app.routing.question_type import own_learning
 
 
 def route_input(ctx: RequestContext) -> RouteInput:
@@ -26,8 +27,10 @@ def route_input(ctx: RequestContext) -> RouteInput:
 
 
 def question_kind_of(router, ctx: RequestContext, vector) -> str:
-    """Course logistics or concept (T5), from the current question alone; "concept" when the router has no
-    such head. It never changes the route decision."""
+    """The student's own learning (Y17, a rule), course logistics or concept (T5), from the current question
+    alone; "concept" when the router has no question type head."""
+    if own_learning(route_input(ctx).sanitized_question):
+        return "own_learning"
     kind = getattr(router, "question_kind", None)
     if kind is None:
         return "concept"
