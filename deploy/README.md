@@ -11,12 +11,14 @@ browser ──80/443──► proxy (Caddy: serves the frontend, forwards /api t
                      └─ db       PostgreSQL (internal network only)
 ```
 
-- **Names**: the Compose project is `pact` (containers `pact-api-1`, ..., volumes `pact_db-data`, ...), whatever
-  the folder is called; the images are `pact-api` (api and worker) and `pact-proxy`. The database user and name
-  inside the stack stay `tutor`. **An existing stack keeps its data only under its old project name**: set
-  `COMPOSE_PROJECT_NAME=scholarmind` in `.env` for a stack started with the ScholarMind version (X9, until X9r),
-  or the folder name (for example `hybrid-ai-tutor`) for one started before X9; check with `docker volume ls`
-  before the first start. Without it Compose creates new, empty `pact_*` volumes.
+- **Names**: the Compose project is `scholarmind` (containers `scholarmind-api-1`, ..., volumes
+  `scholarmind_db-data`, ...), whatever the folder is called; the images are `scholarmind-api` (api and
+  worker) and `scholarmind-proxy`. The database user and name inside the stack stay `tutor`. **An existing
+  stack keeps its data only under its old project name**: set `COMPOSE_PROJECT_NAME=pact` in `.env` for a
+  stack started with the PACT version (X9r, until X9s), or the folder name (for example `hybrid-ai-tutor`) for
+  one started before X9; a stack started with the earlier ScholarMind version (X9, until X9r) already uses
+  `scholarmind`. Check with `docker volume ls` before the first start. Without it Compose creates new, empty
+  `scholarmind_*` volumes.
 - **Networks**: `public` (proxy, api, worker) and `internal` (`internal: true`: db, api, worker). Only the proxy
   publishes ports; the database is not reachable from outside the stack.
 - **Local**: `docker compose up --build` → <http://localhost:8080> (plain HTTP). `docker-compose.override.yml` is
@@ -40,12 +42,16 @@ worker and Caddy with the frontend, started in that order by `entrypoint.sh` (th
 migrations). The database is outside, for example Amazon RDS for PostgreSQL 16.
 
 ```bash
-docker build -f backend/Dockerfile -t pact-api .
-docker build -f deploy/single/Dockerfile -t pact .
-docker run -d --name pact --restart unless-stopped -p 8080:8080 \
+docker build -f backend/Dockerfile -t scholarmind-api .
+docker build -f deploy/single/Dockerfile -t scholarmind .
+docker run -d --name scholarmind --restart unless-stopped -p 8080:8080 \
   -e DATABASE_URL=postgresql+psycopg://<user>@<host>:5432/<db> -e PGPASSWORD=<password> \
-  --env-file .env -v /srv/pact:/app/var pact
+  --env-file .env -v /srv/scholarmind:/app/var scholarmind
 ```
+
+- **Names** (X9s): the image and the container are `scholarmind`, built on `scholarmind-api`. A host that ran
+  the PACT version (V10 until X9s) keeps its files only with the same host folder: keep
+  `-v /srv/pact:/app/var` there (or move the folder), and remove the old `pact` container first.
 
 - **Same behaviour as Compose**: the Caddyfile is made from `deploy/Caddyfile` at build time
   (`make_caddyfile.py`): the same headers, upload limit and streaming. The production settings of
