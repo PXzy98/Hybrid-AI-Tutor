@@ -29,7 +29,8 @@ def route_input(ctx: RequestContext) -> RouteInput:
 def asks_own_learning(ctx: RequestContext) -> bool:
     """Y17 on the sanitized question, and on the original one in this process: a redacted grade ("my quiz
     score was 60%" -> "<GRADE_1>") removes the words the rule needs. The original never leaves the step."""
-    return own_learning(route_input(ctx).sanitized_question) or own_learning(ctx.request.question)
+    sanitized = ctx.pii.sanitized_text if ctx.pii else ctx.request.question
+    return own_learning(sanitized) or own_learning(ctx.request.question)
 
 
 def question_kind_of(router, ctx: RequestContext, vector) -> str:
