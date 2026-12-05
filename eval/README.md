@@ -14,6 +14,7 @@ each push, and a **full mode** against the real servers, run on request.
 | `privacy-audit/` | **E4** Does any profile or identity data reach the cloud? `--e6`: the E6 questions end to end, incl. "no personal health question reaches the cloud" | `run.py`, `run.py --e6` | `run.py --smoke` (exit 1 on any leak) | `results/report.md`, `results/e6/report.md` |
 | `routing-ece/` | **T4** How do the shipped routers (lr, svm) route questions of the ECE and computer science packs? Labelled questions in `data/routing/ece_cs_questions.jsonl`; accuracy, confusion, cloud share per pack and type; in-memory retraining experiment | `run.py` (~1 min, no model, no network; local encoder) | - | `results/report.md`, `results/metrics.json`, `results/candidate/` |
 | `course-rag-packs/` | **S11** Does the course index find the right file for student questions on the open course packs (medical science, life science, ECE, computer science)? | `run.py` (~5 min for eight packs, no model, no network; needs the unpacked packs) | `run.py --smoke` (~6 min, not in CI: needs the packs) | `results/report.md`, `results/metrics.json` |
+| `regression/` | **Q5** Does the main path of every role still work on a new build from `main`? Browser retest of the three roles and the open items of v6-plan section 0 | by hand (checklist in the report) | - | `q5-2026-12-05.md` |
 
 ```powershell
 .venv\Scripts\python eval\understand-tagging\run.py --repeat 2
