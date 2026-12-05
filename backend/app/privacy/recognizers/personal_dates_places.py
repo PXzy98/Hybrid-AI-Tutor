@@ -13,8 +13,18 @@ _MONTH = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|
           r"octobre|novembre|décembre)")
 _DATE = (r"(?:\d{1,2}\s+" + _MONTH + r"\s+\d{4}|" + _MONTH + r"\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2}|"
          r"\d{1,2}/\d{1,2}/\d{2,4})")
-_STREET = (r"(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Lane|Ln|Crescent|Cres|Way|Court|Ct|"
-           r"Place|Pl|Parkway|Pkwy|Terrace|Circle|rue|avenue|boulevard|chemin)")
+# Street types that are rarely anything else, and those that are also everyday words ("take place", "the main
+# way", "drive a motor", "a head CT"): the latter and the name words before them must be capitalized. Presidio
+# matches case-insensitively, so "(?-i:...)" turns case back on for them.
+_STREET = r"(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Parkway|Pkwy|rue|chemin)"
+_STREET_WORD = r"(?:Drive|Lane|Ln|Crescent|Cres|Way|Court|Ct|Place|Pl|Terrace|Circle)"
+# A number right after one of these words numbers a part of the course, not a house: "lecture 3 take place",
+# "week 5 Place", "room 2 Main Street".
+_COURSE_UNITS = ("lecture lec week wk room rm chapter ch module unit lab slide slides section sec part page "
+                 "question exercise problem figure fig table tutorial assignment quiz class session step day "
+                 "lesson topic test midterm exam homework hw case level year term phase stage group team "
+                 "version equation eq item task").split()
+_NOT_COURSE_UNIT = "".join(rf"(?<!\b{w}\s)" for w in _COURSE_UNITS)
 
 
 @pii_recognizers.register("date_of_birth")
@@ -36,7 +46,8 @@ class StreetAddressRecognizer(PatternRecognizer):
             supported_entity="ADDRESS",
             patterns=[
                 Pattern("number street type",
-                        r"\b\d{1,5}\s+(?:[A-Z][\w'.-]*\s+){1,3}" + _STREET + r"\b\.?(?:\s+[NSEW]\b)?"
+                        _NOT_COURSE_UNIT + r"\b\d{1,5}\s+(?:(?:[A-Z][\w'.-]*\s+){1,3}" + _STREET
+                        + r"|(?-i:(?:[A-Z][\w'.-]*\s+){1,3}" + _STREET_WORD + r"))\b\.?(?:\s+[NSEW]\b)?"
                         r"(?:,?\s*(?:unit|apt\.?|apartment|suite)\s*\d+)?", 0.6),
                 Pattern("french street",
                         r"(?i)\b\d{1,5},?\s+(?:rue|avenue|boulevard|chemin)\s+(?:[\w'-]+\s?){1,3}", 0.6),

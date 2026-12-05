@@ -103,6 +103,15 @@ def test_health_cases_personal_vs_general(analyzer):
     ("My SIN is 046 454 286.", [("ID_NUMBER", "046 454 286")]),
     ("I was born on March 3, 2001.", [("DATE_OF_BIRTH", "born on March 3, 2001")]),
     ("I live at 75 Laurier Avenue East.", [("ADDRESS", "75 Laurier Avenue")]),
+    # Y24: a number and a street type word in a course sentence are not an address
+    ("When will lecture 3 take place?", []),
+    ("When will Lecture 3 Take Place?", []),
+    ("Is the week 5 Place Cells reading required?", []),
+    ("The tutorial is in room 2 Main Street building.", []),
+    ("What are the 3 main ways to drive a stepper motor?", []),
+    ("Why did 2 head CT scans disagree?", []),
+    ("Send it to 18 Maple Drive, please.", [("ADDRESS", "18 Maple Drive")]),
+    ("My place is 42 elm st.", [("ADDRESS", "42 elm st.")]),
     # gaps found by the E6 held-out set (eval/privacy-filter/holdout_review.md)
     ("I need advice on managing my diabetes diet.", [("HEALTH_DETAIL", "diabetes")]),
     ("My uncle's pneumonia made me worry.", [("HEALTH_DETAIL", "pneumonia")]),
