@@ -8,16 +8,22 @@ system: [OPERATIONS.md](OPERATIONS.md).
 Some features exist only in the HTTP API so far and have no page in the app; they are marked **API only** and
 listed in section 13.
 
+The screenshots show the open demo course Harvard CS50x with fictional students, seen by an instructor who is
+also an administrator (hence **Administration** in the sidebar).
+
 ## 1. Your dashboard
 
 Log in with your instructor account (an administrator can create instructor accounts; you choose your own
-password at the first login). **My courses** lists your courses; **New course** (sidebar) creates one. A course
-page has nine tabs: **Class overview**, **Students**, **Course content**, **Members**, **Materials**,
-**Settings**, **End of term**, **Quizzes**, **End-of-term survey**.
+password at the first login). **My courses** lists your courses; **New course** (sidebar) creates one. A course's
+pages are in the sidebar: under **Class**, **Class overview**; under **Teaching**, **Course content**,
+**Materials**, **Quizzes**, **AI assistant**; under **Course**, **Announcements**, **Members**, **Settings**,
+**End-of-term survey** and **End term / next term**.
 
 **Teaching assistants.** There is no TA role. A TA uses the instructor's account for that course. So: the audit
 log cannot tell the instructor and the TA apart; the password is shared, so it must be strong and changed after
 the term; a TA sees everything the instructor sees.
+
+![My courses for an instructor](manual/instructor/01_dashboard.png)
 
 ## 2. Creating a course
 
@@ -52,6 +58,8 @@ Students do not see them, and a question such as "ignore the instructor's rules"
 sent with the question to the model that answers, including a cloud model (they are your text, not student
 data), and are part of the content export and import.
 
+![Course content: the guideline for the tutor and the modules (knowledge components, check items and misconceptions follow further down)](manual/instructor/03_course_content.png)
+
 ## 4. Materials
 
 **Materials**: lecture notes, slides and documents the tutor uses to answer (PDF, PPTX, DOCX, Markdown, text,
@@ -72,6 +80,8 @@ HTML).
   file with the address on top, scans it like an upload and indexes it. The list shows the address; **Fetch
   again** replaces the text with the page's current version (scanned again). Images and attached files of the
   page are not fetched. The AI assistant can also draft from a web page (section 10).
+
+![Materials: upload a file or add a web page; the list shows the scan status and the index version](manual/instructor/04_materials.png)
 
 Course material goes only to models your settings allow: the local model for drafts (section 8), and to a cloud
 model only in answers and in the tier 4 evaluation after your explicit confirmation.
@@ -108,6 +118,8 @@ joins).
 - **Remove** removes a member from the course.
 - **Add a co-instructor**: by e-mail; the person needs an instructor account.
 
+![Members: class list import, invitation code and the member list](manual/instructor/05_members.png)
+
 ## 7. Settings
 
 **Settings** ("Privacy and routing"; changes apply to new questions after you save):
@@ -127,6 +139,8 @@ While a change is being applied you may see "The settings are being applied"; tr
 Only where individual views are switched on: switching B to A takes effect at once for everyone; switching A to
 B applies to a student only after that student agrees, and then only data after that moment is shown.
 
+![Settings: course details, who sees what, models and routing, what students see, model connections, next term and archive](manual/instructor/06_settings.png)
+
 ## 8. Class overview and individual progress
 
 **Use of the tutor** (top of **Class overview**): **Students enrolled**, **Active students (7 days)**,
@@ -138,6 +152,10 @@ Questions and quiz answers of students who left the course still count, so the a
 total, one more row (or the total) is hidden too, so "hidden" rows can be more than the small groups. Quiz
 attempts show "hidden" below 5 and the average score is rounded to tenths (60%, 70%). The administrator sees the same counts for every course on
 **Administration** (**Use of the tutor in every course**).
+
+![Class overview: use of the tutor, questions per week and per module, quiz averages; numbers from fewer than 5 students are hidden](manual/instructor/02_class_overview.png)
+
+![Administration: use of the tutor in every course](manual/instructor/12_admin.png)
 
 **Topics the class finds hard** (on **Class overview**): from quiz answers, the knowledge components that at
 least 5 students answered and fewer than 60% got right, with the share correct. **Draft extra material** opens
@@ -184,6 +202,8 @@ the plan with notes is the tool.
    have both (hidden below 5 students).
 Quizzes are course content: they stay after the term, but published ones are closed, and attempts are deleted.
 
+![Quizzes: new quiz, draft with AI, publish and results](manual/instructor/07_quizzes.png)
+
 ## 10. AI assistant tiers
 
 | Tier | What | Model | In the app |
@@ -213,6 +233,8 @@ first (section 4).
   pages, published papers) and may go to the cloud model. Not offered in a local-only course. Student data is
   never part of a draft.
 
+![AI assistant: new draft from course material, a file or a web page](manual/instructor/08_ai_assistant.png)
+
 ## 10a. Announcements
 
 **Announcements** (under Course in the sidebar) holds short notices for everyone in the course: office hours, a
@@ -229,6 +251,8 @@ bin button deletes it after a confirmation. The page says **Saved.** after each 
   copied to next term's course.
 - There are no e-mail notifications, unread markers or scheduled announcements.
 
+![Announcements: new announcement, edit, pin and delete](manual/instructor/09_announcements.png)
+
 ## 11. End-of-term survey
 
 **End-of-term survey**: set **Survey window** (opening and closing time, usually the last week of term) and
@@ -237,6 +261,8 @@ statements from 1 to 5, once, anonymously (answers carry no student ID or time; 
 that the student answered). **Results** show the average per statement once at least 3 students answered ("Not
 enough answers yet"); you never see single answers. There is no per-answer rating in the app: this survey is
 the evaluation of the tutor.
+
+![End-of-term survey: survey window and results](manual/instructor/10_survey.png)
 
 ## 12. End of term
 
@@ -251,6 +277,8 @@ code to confirm, then **Export and delete**:
    invitation code becomes void.
 3. **Download the export** until it expires (72 hours by default, set by the administrator); after that it is
    deleted. **This cannot be undone**, so download it before leaving the page.
+
+![End term / next term: check the export first, then end the term](manual/instructor/11_end_of_term.png)
 The course, modules, KCs, items, materials, settings, quizzes and instructors stay; accounts stay. A course
 that will not run again can be archived after an ended term (**API only**: `POST .../archive`).
 
