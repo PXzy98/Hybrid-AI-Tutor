@@ -11,16 +11,50 @@ the seller's own page before buying, prices change often (sources at the end).
 
 **Short answer**
 
-- One RTX 5060 Ti 16 GB answers about **45 to 49 questions a minute** through the whole app (privacy filter,
-  routing, retrieval, the local model) with 32 students asking at once, none refused, slowest answer under
-  50 s (fp8 KV cache, app limit 16 requests at once). A typical answer takes 10 to 25 s.
-- That is enough for **one class of up to about 150 students** in normal use and in the busy evening before a
-  deadline. A class of 200 at a deadline, or a whole class asked to "try the tutor now" in a lecture, needs
-  about twice that: one faster card (RTX 5070 Ti / 5080 class, estimated) or a second 5060 Ti.
+- One RTX 5060 Ti 16 GB answers about **28 to 38 questions a minute** through the whole app (privacy filter,
+  routing, retrieval, the local model) with 32 students asking at once and the shipped limit of 8 requests at
+  once, none refused, slowest answer 66 to 88 s (re-measured on 2026-11-29: 28 to 31; on 2026-11-23: 38). A
+  typical answer takes 10 to 25 s. Allowing 16 requests at once (`limits.models.max_concurrent`, fp8 KV cache)
+  measured 33 to 36 a minute on 2026-11-29 (49 on 2026-11-23) and is the first thing to try when a class is larger.
+- That is enough for **one class of up to about 100 to 120 students** in normal use and in the busy evening before
+  a deadline (planning with 25 to 30 a minute; about 140 with the limit of 16). A class of 150 to 200 at a deadline, or a whole class asked to "try the
+  tutor now" in a lecture, needs the limit of 16 or more GPU: one faster card (RTX 5070 Ti / 5080 class,
+  estimated) or a second 5060 Ti.
 - **Several courses on one server add up**: plan the GPU for the sum of the classes that are active at the same
   time, not per course.
-- Do not rent an L4 (AWS `g6`) for a class above about 100: its memory bandwidth (300 GB/s) is below the lab
-  card's (448 GB/s), so it is estimated at about two thirds of the lab's throughput.
+- Do not rent an L4 (AWS `g6`) for a class above about 70 to 80: its memory bandwidth (300 GB/s) is below the
+  lab card's (448 GB/s), so it is estimated at about two thirds of the lab's throughput (0.65 × 25 to 30 = 16 to
+  20 answers a minute; a deadline evening needs a quarter of the class a minute, section 3).
+
+## 1a. Re-measured on 2026-11-29 (main 524bc40, shipped settings)
+
+Same harness and data as section 1 (`eval/load-test/app_load.py`, a copy of the demo database, local model only),
+the shipped limit of 8 requests at once, fp8 KV cache (89,784 tokens), the lab vLLM with no other traffic:
+
+| Students at once | Answers a minute | Median / slowest answer | Refused |
+|---|---|---|---|
+| 16 | 22 to 32 (five runs) | 18 to 29 s / 37 to 62 s | 0 |
+| 32 | 28 to 31 (two runs) | 47 to 52 s / 81 to 88 s | 0 |
+
+Answers in the whole app average about 550 completion tokens (vLLM counters); the app's own prompts called
+directly average about 455 on the same packs, the same as on 2026-11-23. An A/B run with X2 reverted (passages the
+relevance model rejects) gave the same length and rate, so X2 is not the cause.
+
+The GPU itself is unchanged (`output_lengths.py slots`, forced lengths of 300 and 900 tokens): 44 tokens/s for one
+call, 279 to 311 tokens/s in total at 8 at once (2026-11-22: 270 to 300) and 456 to 536 at 16 at once. The rate is
+therefore set by the answer length and by how full the GPU is kept. Measured at 32 students (four alternating runs,
+vLLM counters; answers per minute = completion tokens per second / completion tokens per answer, which matched
+the measured rate within 1 a minute in every run):
+
+| App limit | Tokens per answer | Tokens per second in the app | Answers a minute | Median / slowest answer | Refused |
+|---|---|---|---|---|---|
+| 8 (shipped) | 563 to 578 | 233 to 250 | 25 to 27 | 56 to 57 s / 89 to 101 s | 0 |
+| 16 | 557 to 576 | 303 to 335 | 33 to 36 | 31 to 38 s / 73 to 92 s | 0 |
+
+The app keeps the GPU below its raw rate (each call first reads about 1,000 prompt tokens, and calls start one
+after another). The 38 a minute of 11/23 at a limit of 8 corresponds to shorter answers in that run. Planning
+uses 25 to 30 a minute with the shipped limit of 8; raising `limits.models.max_concurrent` to 16 gives about a
+third more (33 to 36) and halves the median wait.
 
 ## 1. The lab server as measured
 
@@ -69,8 +103,8 @@ Reading it:
   nothing was refused.
 - fp8 KV only pays off when the app sends more than 8 at once: with a limit of 16 the 32-student level answered
   49 a minute with the slowest answer at 48 s (bf16, limit 8: 45 and 62 s).
-- Answer length decides the rate: about 45 to 49 a minute for ordinary questions, 15 to 20 when every question
-  asks for a long answer.
+- Answer length decides the rate: about 33 to 49 a minute for ordinary questions with a limit of 16 (25 to 38
+  with the shipped limit of 8, section 1a), 15 to 20 when every question asks for a long answer.
 - No answer was cut at 2048 tokens in the ordinary mix; 3 of 48 long-answer requests were cut with limit 16
   (the note "this answer reached the length limit" appears). 3072 tokens gave no benefit: no cut-off at either limit, and no faster answers (#161; its run at 32
   students had 11 long-answer questions against 7 for 2048, so it is not shown to be slower either).
@@ -88,16 +122,19 @@ the tutor. Three situations:
 - **Deadline evening**: 50 % of the class at once, one question every 2 minutes.
 - **Lecture burst**: the instructor says "ask the tutor now" and the whole class asks within one minute.
 
-Capacity used below: 45 answers a minute for the lab 5060 Ti (the measured ordinary mix); a waiting request is
-refused after 60 s (`queue_timeout_seconds`), so in a burst about the first 50 to 55 are answered within a
-minute and a half (an estimate from the measured rate) and the rest are told the model is busy and must ask again.
+Capacity used below: 30 answers a minute for the lab 5060 Ti with the shipped limit of 8 (re-measured on
+2026-11-29, section 1a: 25 to 31; 33 to 36 with a limit of 16); a waiting request is
+refused after 60 s (`queue_timeout_seconds`), so in a burst about the first 33 to 38 are answered (8 start at
+once, and 25 to 30 more start as slots free up within the 60 s), the last of them about 80 s after asking (60 s
+of waiting plus about 16 s for an answer: 8 slots at 30 a minute); the rest are told the model is busy and must
+ask again (an estimate from the measured rate).
 
 | Class | Normal week (answers a minute needed) | Deadline evening | Lecture burst (questions at once) | One RTX 5060 Ti 16 GB |
 |---|---|---|---|---|
-| 30 | 2 | 8 | 30 | ample; a burst is answered within about 40 s |
-| 60 | 4 | 15 | 60 | ample; a burst takes about 80 s, a few may be told to ask again |
-| 100 | 7 | 25 | 100 | enough; a burst: about half answered at once, the rest within 2 to 3 minutes after asking again |
-| 150 | 10 | 38 | 150 | enough for normal and deadline use (about 85 % of capacity at the deadline); bursts should be avoided |
+| 30 | 2 | 8 | 30 | ample; a burst is answered within about 1 to 1.2 minutes, none refused (the last one starts after 22 answers: 44 to 53 s) |
+| 60 | 4 | 15 | 60 | ample; a burst: 33 to 38 answered within about 80 s, the other 22 to 27 told to ask again and answered within the next minute |
+| 100 | 7 | 25 | 100 | enough (85 to 100 % of capacity at the deadline); a burst: about a third answered at once, the rest within 2 to 3 minutes after asking again (100 questions at 25 to 30 a minute take 3.3 to 4 minutes) |
+| 150 | 10 | 38 | 150 | normal use fine; at a deadline above capacity with the limit of 8 (38 of 25 to 30: about 125 to 150 %) and close to it with 16 (33 to 36 a minute): add GPU for a class this size; bursts should be avoided |
 | 200 | 13 | 50 | 200 | normal use fine; at a deadline above capacity (waits over a minute, some refusals): one faster card or a second 5060 Ti |
 
 Several courses on one server: add their demand. Two classes of 100 with the same deadline evening are 50 a
@@ -108,13 +145,13 @@ minute, the same as one class of 200.
 The local model writes one token at a time and reads all its weights (about 9 GB in fp8) for every token, so its
 speed is set mostly by memory bandwidth. The memory size sets how many answers fit at once (the KV cache): with
 fp8 weights and fp8 KV, a 16 GB card already holds about 29 answers, more than vLLM is set to run. The estimate
-below scales the measured 45 answers a minute by the bandwidth ratio; real gains are usually somewhat lower
+below scales the planning rate of 25 to 30 answers a minute (shipped limit of 8, section 1a) by the bandwidth ratio; real gains are usually somewhat lower
 (compute and scheduling). Measure with `eval/load-test/capacity.py` and `app_load.py` before buying more than one.
 
 | GPU | Memory | Bandwidth (GB/s) | Estimated vs the lab card | Price (new, Canada, Nov 2026, rough) | Note |
 |---|---|---|---|---|---|
 | RTX 4060 Ti 16 GB | 16 GB | 288 | about 0.6x | (previous generation) | slower than the lab card |
-| **RTX 5060 Ti 16 GB** (lab) | 16 GB | 448 | **1x, measured** | CA$950 to 1,330 (list US$429) | serves one class up to about 150 |
+| **RTX 5060 Ti 16 GB** (lab) | 16 GB | 448 | **1x, measured** | CA$950 to 1,330 (list US$429) | serves one class up to about 100 to 120 (limit 8) or 140 (limit 16) |
 | RTX 4080 Super | 16 GB | about 736 (spec, not checked) | about 1.6x | (previous generation) | |
 | RTX 5070 Ti | 16 GB | 896 | about 1.7 to 2x | CA$1,090 to 2,200 (list US$749) | best price per throughput among new cards |
 | RTX 5080 | 16 GB | 960 | about 1.8 to 2.1x | about CA$2,230 (list US$999) | little over a 5070 Ti for a higher price |
@@ -125,7 +162,7 @@ Rented GPUs (per hour, on demand):
 
 | Provider and GPU | Bandwidth (GB/s) | Estimated vs the lab card | Price per hour | Class hours (172 h) / month | Note |
 |---|---|---|---|---|---|
-| AWS `g6.xlarge`, L4 24 GB, ca-central-1 | 300 | about 0.65x | about $0.89 | about $154 | same Canadian AWS account as the rest of ScholarMind AI; enough for a class up to about 100 |
+| AWS `g6.xlarge`, L4 24 GB, ca-central-1 | 300 | about 0.65x | about $0.89 | about $154 | same Canadian AWS account as the rest of ScholarMind AI; enough for a class up to about 70 to 80 (16 to 20 a minute) |
 | RunPod, L4 24 GB | 300 | about 0.65x | $0.39 to 0.49 | $67 to 84 | provider outside the university |
 | RunPod, A40 48 GB | about 696 (spec, not checked) | about 1.4x | $0.49 to 0.59 | $84 to 101 | |
 | RunPod, L40S 48 GB | 864 | about 1.7x | about $1.09 | about $187 | |
@@ -134,14 +171,16 @@ Rented GPUs (per hour, on demand):
 
 ## 5. Recommendation (to confirm with Prof. Abbas)
 
-1. **One course of up to about 150 students** (ELG 5902 and similar): the lab RTX 5060 Ti 16 GB with fp8
-   weights and fp8 KV is enough; keep the app's limit at 8 to 16 requests at once. Hardware already owned; for a
+1. **One course of up to about 120 students** (ELG 5902 and similar): the lab RTX 5060 Ti 16 GB with fp8
+   weights and fp8 KV is enough with the shipped limit of 8 requests at once; for up to about 140, raise the limit
+   to 16 (measured 33 to 36 a minute on 2026-11-29). Hardware already owned; for a
    new server of this class, one card is about CA$1,000 to 1,300.
 2. **A class of 200, or two or three courses sharing one server**: one RTX 5070 Ti 16 GB (about CA$1,100 to
    2,200, estimated about twice the lab card) or a second 5060 Ti as a second model connection. Measure before
    buying a second card.
 3. **Renting instead of a lab server** (for example if the server must run in the university's AWS account):
-   an L4 (`g6.xlarge`, about $154 a month for class hours) is enough only up to about 100 students; above that, a
+   an L4 (`g6.xlarge`, about $154 a month for class hours) is enough only up to about 70 to 80 students (about
+   0.65 × 25 to 30 = 16 to 20 answers a minute, a class of 4 times that at a deadline); above that, a
    GPU with more bandwidth (L40S, RTX 4090 or 5090 class) is needed, which AWS offers only in larger, more
    expensive instances (not priced here).
 4. **Design Day and the video**: the lab server through a tunnel (DEMO_VLLM.md) or a RunPod pod for the slot
