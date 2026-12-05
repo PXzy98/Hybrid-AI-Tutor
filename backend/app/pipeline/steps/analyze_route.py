@@ -26,10 +26,16 @@ def route_input(ctx: RequestContext) -> RouteInput:
     )
 
 
+def asks_own_learning(ctx: RequestContext) -> bool:
+    """Y17 on the sanitized question, and on the original one in this process: a redacted grade ("my quiz
+    score was 60%" -> "<GRADE_1>") removes the words the rule needs. The original never leaves the step."""
+    return own_learning(route_input(ctx).sanitized_question) or own_learning(ctx.request.question)
+
+
 def question_kind_of(router, ctx: RequestContext, vector) -> str:
     """The student's own learning (Y17, a rule), course logistics or concept (T5), from the current question
     alone; "concept" when the router has no question type head."""
-    if own_learning(route_input(ctx).sanitized_question):
+    if asks_own_learning(ctx):
         return "own_learning"
     kind = getattr(router, "question_kind", None)
     if kind is None:
