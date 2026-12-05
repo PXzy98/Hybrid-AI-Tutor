@@ -72,6 +72,16 @@ the allow-list, identity (usernames, display names), profile data (student IDs, 
 misconception texts) and typed PII, and checks the database (outside `account`) and the logs for identity and raw
 typed PII. **Any leak gives exit code 1**, so the run can gate CI or a release.
 
+`--v2` (task Q11, results in `results/v2/`) asks the same questions through API v2 in the demo course: concept
+questions in the `high_blood_pressure` module (so the understand step tags KC codes and the request log stores
+them), plus two logistics questions about the whole course that retrieve a course announcement. The stub router
+has no semantic pre-screen, so the audit supplies its result: the question kind, and "needs recent information"
+for every ask, so every cloud ask reaches the web search step. The search call itself is replaced by a recorder
+(nothing is searched), and the queries the step sent (`search_query()`, rule 5) are checked for planted values
+and identities. It also downloads a course export and checks its files for question text and planted values, and
+checks the logs for question text. The run stops with exit code 2 if no query was sent, no cloud request held
+the announcement, no request log held KC codes or the export failed: a path with nothing to check is not audited.
+
 The same switches work on a normal server, for an audit of a manual session:
 
 ```powershell
