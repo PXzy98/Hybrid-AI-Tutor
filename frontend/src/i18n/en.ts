@@ -2,7 +2,7 @@
  * `{name}` placeholders are filled in by t(). Content from the server (KC names, check questions, answers,
  * consent text, error sentences) is not translated here. */
 export const en = {
-  "app.name": "PACT",
+  "app.name": "ScholarMind AI",
   "app.loading": "Loading…",
   "app.unreachable": "The server is not reachable. Please try again later.",
   "app.retry": "Try again",
@@ -80,6 +80,11 @@ export const en = {
   "login.busy": "Logging in…",
   "login.noAccount": "Have an invitation code?",
   "login.joinLink": "Join a course",
+  "auth.heroTitle": "Your course tutor. Your questions stay yours.",
+  "auth.heroLead": "Answers from your own course material, with a privacy filter in front of every question.",
+  "auth.pointSources": "Answers cite the course material they come from.",
+  "auth.pointPrivacy": "Names and student numbers are removed before a question can go to a cloud model.",
+  "auth.pointHealth": "Questions about your own health stay on the course's own model, or at most a general version without any personal detail goes out.",
 
   "join.title": "Join a course",
   "join.intro": "Enter the invitation code from your instructor and create your account.",

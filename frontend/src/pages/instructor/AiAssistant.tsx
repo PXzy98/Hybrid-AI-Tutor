@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Sparkles } from "lucide-react";
+import { BookOpen, CircleHelp, Cloud, Lightbulb, ListChecks, Loader2, type LucideIcon, NotebookPen, ShieldCheck, Sparkles, TriangleAlert, WandSparkles } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { api, type AiDraft, type AiDraftAccept, type AiDraftKind, type AiDraftStatus, type Course } from "@/api/endpoints";
-import { ErrorNote, Loading, PageHeader, StatusText } from "@/components/common";
+import { choiceRow, ErrorNote, Loading, PageHeader, StatusText } from "@/components/common";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,10 +15,15 @@ import { Select } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
+import { cn } from "@/lib/utils";
 import type { MessageKey } from "@/i18n/en";
 import AiEvaluation from "./AiEvaluation";
 
 const KINDS: AiDraftKind[] = ["custom", "faq", "project_ideas", "sample_proposal", "kcs", "check_items", "misconceptions"];
+const KIND_ICONS: Record<AiDraftKind, LucideIcon> = {
+  custom: WandSparkles, faq: CircleHelp, project_ideas: Lightbulb, sample_proposal: NotebookPen,
+  kcs: BookOpen, check_items: ListChecks, misconceptions: TriangleAlert,
+};
 const STATUSES: AiDraftStatus[] = ["generating", "draft", "accepted", "discarded", "failed"];
 const TIER1: AiDraftKind[] = ["faq", "project_ideas", "sample_proposal", "custom"];
 // where the draft's material comes from (V5, V6)
@@ -162,10 +167,22 @@ function StartForm({ course, onStarted }: { course: Course; onStarted: (d: AiDra
       <CardHeader><CardTitle className="flex items-center gap-2"><Sparkles aria-hidden className="size-4" />{t("ai.start")}</CardTitle><CardDescription>{t(useCloud ? "ai.startHintCloud" : "ai.startHint")}</CardDescription></CardHeader>
       <CardContent>
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" aria-label={t("ai.start")}>
-          <div className="grid gap-1.5"><Label htmlFor="ai-kind">{t("ai.kindLabel")}</Label>
-            <Select id="ai-kind" value={kind} onChange={(e) => setKind(e.target.value as AiDraftKind)}>
-              {KINDS.map((k) => <option key={k} value={k}>{t(`ai.kind.${k}` as MessageKey)}</option>)}
-            </Select></div>
+          {/* Y6: the kinds as cards (native radios, so keys and screen readers work as before) */}
+          <fieldset className="grid gap-2 sm:col-span-2">
+            <legend className="mb-1 text-sm font-medium">{t("ai.kindLabel")}</legend>
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+              {KINDS.map((k) => {
+                const Icon = KIND_ICONS[k];
+                return (
+                  <label key={k} className={cn(choiceRow(kind === k), "items-center")}>
+                    <input type="radio" name="ai-kind" value={k} className="accent-primary" checked={kind === k} onChange={() => setKind(k)} />
+                    <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-md bg-tint-violet text-tint-violet-foreground"><Icon className="size-4" /></span>
+                    <span className="min-w-0 font-medium">{t(`ai.kind.${k}` as MessageKey)}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
           {kind === "custom" && (
             <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="ai-request">{t("ai.request")}</Label>
               <Textarea id="ai-request" value={request} maxLength={1000} required onChange={(e) => setRequest(e.target.value)}
@@ -174,10 +191,11 @@ function StartForm({ course, onStarted }: { course: Course; onStarted: (d: AiDra
           )}
           <fieldset className="grid gap-2 sm:col-span-2">
             <legend className="mb-1 text-sm font-medium">{t("ai.sourcesChoice")}</legend>
-            <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+            <div className="flex flex-wrap gap-2">
               {SOURCES.map((s) => (
-                <label key={s} className="flex items-center gap-2 text-sm">
-                  <input type="radio" name="ai-source" value={s} className="accent-primary" checked={source === s} onChange={() => setSource(s)} />
+                <label key={s} className={cn("flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                  source === s ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-accent")}>
+                  <input type="radio" name="ai-source" value={s} className="sr-only" checked={source === s} onChange={() => setSource(s)} />
                   {t(`ai.source.${s}` as MessageKey)}
                 </label>
               ))}
@@ -241,14 +259,16 @@ function StartForm({ course, onStarted }: { course: Course; onStarted: (d: AiDra
           {cloudOffered && (
             <fieldset className="grid gap-2 sm:col-span-2">
               <legend className="mb-1 text-sm font-medium">{t("ai.model")}</legend>
-              <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-                <label className="flex items-center gap-2 text-sm">
+              <div className="grid gap-2 sm:grid-cols-2">
+                <label className={cn(choiceRow(!cloud), "items-center")}>
                   <input type="radio" name="ai-model" value="local" className="accent-primary" checked={!cloud} onChange={() => { setCloud(false); setConfirmCloud(false); }} />
-                  {t("ai.modelLocal")}
+                  <ShieldCheck aria-hidden className="size-4 shrink-0 text-success" />
+                  <span className="font-medium">{t("ai.modelLocal")}</span>
                 </label>
-                <label className="flex items-center gap-2 text-sm">
+                <label className={cn(choiceRow(cloud), "items-center")}>
                   <input type="radio" name="ai-model" value="cloud" className="accent-primary" checked={cloud} onChange={() => setCloud(true)} />
-                  {t("ai.modelCloud")}
+                  <Cloud aria-hidden className="size-4 shrink-0 text-info" />
+                  <span className="font-medium">{t("ai.modelCloud")}</span>
                 </label>
               </div>
               {cloud && (

@@ -20,8 +20,8 @@ export function TutorFrame({ route, children }: { route?: ReactNode; children: R
   return (
     <article className="min-w-0 space-y-3">
       <div className="flex items-center gap-2">
-        <BrandMark className="size-6" />
-        <span className="text-sm font-medium">{t("chat.tutor")}</span>
+        <BrandMark className="size-7 rounded-full" />
+        <span className="text-sm font-semibold">{t("chat.tutor")}</span>
         {route}
       </div>
       {children}

@@ -25,7 +25,7 @@ describe("AI drafts", () => {
     renderApp("/courses/1/ai");
     const user = userEvent.setup();
     expect(await screen.findByText(/only the local model sees your course material/)).toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText("What to draft"), "kcs");
+    await user.click(screen.getByRole("radio", { name: "Knowledge components" }));  // Y6: the kinds are cards
     await user.click(screen.getByRole("button", { name: "Draft with AI" }));
     expect(calls.find((c) => c.path === "/courses/1/ai/drafts" && c.method === "POST")!.body).toEqual({ kind: "kcs", module_id: null, focus: "", request: "" });
     expect(await screen.findByText("The local model is drafting…")).toBeInTheDocument();

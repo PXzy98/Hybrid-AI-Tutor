@@ -50,6 +50,9 @@ const PAIRS = [
   ["ring", "card", 3],
   ["input", "background", 3],
   ["input", "card", 3],
+  // Y7: tinted icon wells (icons and the source numbers sit on them as text) and the amber accent
+  ...["teal", "amber", "blue", "violet"].map((k) => [`tint-${k}-foreground`, `tint-${k}`, 4.5]),
+  ["brand-amber-foreground", "brand-amber", 4.5],
 ];
 
 const light = tokens(":root");

@@ -28,8 +28,8 @@ export default function Sources({ sources }: { sources: NonNullable<AskResponse[
       <ul className="flex flex-wrap gap-2">
         {sources.map((s, i) => (
           <li key={`${s.source}:${s.title}:${i}`}
-              className="flex max-w-64 min-w-0 items-start gap-2 rounded-lg border bg-card px-2.5 py-1.5 text-xs">
-            <span aria-hidden className="mt-px flex size-4 shrink-0 items-center justify-center rounded bg-muted text-[0.625rem] font-semibold tabular-nums text-muted-foreground">
+              className="flex max-w-72 min-w-0 items-start gap-2.5 rounded-xl border bg-card px-3 py-2 text-xs shadow-card">
+            <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-md bg-tint-teal text-[0.6875rem] font-semibold tabular-nums text-tint-teal-foreground">
               {i + 1}
             </span>
             <span className="min-w-0">
