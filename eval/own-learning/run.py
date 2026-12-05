@@ -5,7 +5,7 @@ row's course type: question kind, cloud head, training support and evidence head
 needs the course index and the cross-encoders and is not simulated, so the predicted route is the capability
 gate: "cloud" when the gate fails (the question goes to the cloud whatever the passages say), "local" when it
 passes and no material is needed, "local if evidence" when it passes and the evidence check decides. A
-question kind about the student's own learning (Y17) counts as "local" before the gate.
+question about the student's own learning (the Y17 rule, once merged) is "local" before the gate.
 
 Usage (repository root): python eval/own-learning/run.py [--out DIR]
 """
@@ -21,17 +21,22 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.core.config import get_settings  # noqa: E402
 from app.routing.semantic import SemanticRouter  # noqa: E402
 
+try:  # the rule of Y17; before it, no question is of that kind
+    from app.routing.question_type import own_learning  # noqa: E402
+except ImportError:
+    def own_learning(question: str) -> bool:
+        return False
+
 HERE = Path(__file__).resolve().parent
-OWN_KINDS = {"own_learning"}  # the question kind of Y17, once it exists
 
 
 def route_of(router: SemanticRouter, question: str, course_type: str) -> dict:
     cfg = router.cfg
     vector = router.embed(question)
-    kind = router.question_kind(vector, course_type)
+    kind = "own_learning" if own_learning(question) else router.question_kind(vector, course_type)
     a = router.classify(vector, cfg.default_method, course_type)
     capable = router.capable(a, cfg.threshold)
-    if kind in OWN_KINDS:
+    if kind == "own_learning":  # Y17: local before the gate
         route = "local"
     elif not capable:
         route = "cloud"
