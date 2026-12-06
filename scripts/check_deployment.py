@@ -107,16 +107,24 @@ def lockout(base: str, client: httpx.Client, username: str, limit: int = 35) -> 
 
 
 def ports(host: str, web_ports: set[int]) -> None:
+    # every address of the host, IPv6 included: a port can be closed on the A record and open on the AAAA one
+    try:
+        infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+        addresses = sorted({(info[0], info[4][0]) for info in infos})
+    except socket.gaierror as e:
+        check("no database, api, metrics or model port open", False, f"cannot resolve {host}: {e}")
+        return
     open_ports = []
     for port, what in sorted(CLOSED.items()):
         if port in web_ports:
             continue
-        with socket.socket() as s:
-            s.settimeout(2)
-            if s.connect_ex((host, port)) == 0:
-                open_ports.append(f"{port} ({what})")
+        for family, address in addresses:
+            with socket.socket(family, socket.SOCK_STREAM) as s:
+                s.settimeout(2)
+                if s.connect_ex((address, port)) == 0:
+                    open_ports.append(f"{port} ({what}) on {address}")
     check("no database, api, metrics or model port open", not open_ports,
-          ", ".join(open_ports) or "none open")
+          ", ".join(open_ports) or f"none open on {', '.join(a for _, a in addresses)}")
 
 
 def main() -> int:
