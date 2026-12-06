@@ -68,7 +68,7 @@ function InstructorSurvey({ course, survey }: { course: Course; survey: SurveyDa
             {!r.sufficient_sample || !r.means ? (
               <Alert variant="info" role="status" icon>{t("survey.notEnough", { n: r.min_group_size })}</Alert>
             ) : (
-              <Table>
+              <Table label={t("survey.results")}>
                 <TableHeader><TableRow><TableHead>{t("survey.item")}</TableHead><TableHead>{t("survey.mean")}</TableHead></TableRow></TableHeader>
                 <TableBody>{ITEMS.map((k) => (
                   <TableRow key={k}><TableCell>{t(`survey.q.${k}` as MessageKey)}</TableCell><TableCell className="tabular-nums">{r.means?.[k]?.toFixed(2) ?? "—"}</TableCell></TableRow>

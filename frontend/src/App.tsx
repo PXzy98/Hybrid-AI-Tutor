@@ -10,6 +10,7 @@ import { Button } from "./components/ui/button";
 import { Toaster } from "./components/ui/sonner";
 import { Loading } from "./components/common";
 import { useI18n } from "./i18n";
+import { useDocumentTitle } from "./lib/useDocumentTitle";
 import ChangePassword from "./pages/ChangePassword";
 import CoursePicker from "./pages/CoursePicker";
 import Join from "./pages/Join";
@@ -23,6 +24,7 @@ function Guard() {
   const { data: me, isLoading, isError, error, refetch, isFetching } = useMe();
   const location = useLocation();
   const { t } = useI18n();
+  useDocumentTitle(isLoading ? t("app.loading") : undefined);
   if (isLoading) {
     return (
       <div aria-busy="true" className="flex h-dvh flex-col items-center justify-center gap-4">
@@ -60,9 +62,9 @@ export default function App() {
       <Route path="/join" element={<Join />} />
       <Route element={<Guard />}>
         <Route path="/change-password" element={<ChangePassword />} />
-        <Route path="/admin" element={<Suspense fallback={<Loading variant="list" />}><Admin /></Suspense>} />
+        <Route path="/admin" element={<Suspense fallback={<Loading variant="list" page />}><Admin /></Suspense>} />
         <Route path="/courses" element={<CoursePicker />} />
-        <Route path="/courses/:courseId/:tab?" element={<Suspense fallback={<Loading variant="list" />}><CourseDashboard /></Suspense>} />
+        <Route path="/courses/:courseId/:tab?" element={<Suspense fallback={<Loading variant="list" page />}><CourseDashboard /></Suspense>} />
       </Route>
       <Route path="*" element={<Navigate to="/courses" replace />} />
     </Routes>

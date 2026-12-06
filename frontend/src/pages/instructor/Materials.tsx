@@ -63,7 +63,7 @@ export default function Materials({ course }: { course: Course }) {
         {materials.isLoading && <Loading variant="table" />}
         {materials.data?.materials.length === 0 && <EmptyState icon={FileStack} title={t("empty.materials.title")}>{t("materials.none")}</EmptyState>}
         {!!materials.data?.materials.length && (
-          <Table>
+          <Table label={t("materials.list", { n: materials.data?.materials.length ?? 0 })}>
             <TableHeader><TableRow>
               <TableHead>{t("materials.file")}</TableHead><TableHead className="hidden sm:table-cell">{t("content.module")}</TableHead>
               <TableHead className="hidden sm:table-cell">{t("materials.size")}</TableHead><TableHead className="hidden sm:table-cell">{t("members.status")}</TableHead>

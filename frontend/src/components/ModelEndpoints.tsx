@@ -50,7 +50,7 @@ export default function ModelEndpoints({ courseId }: { courseId: number | null }
         {check.isSuccess && <p role="status" className="text-sm">{t("models.testOk", { name: check.data.name })}</p>}
         {list.data?.length === 0 && <p className="text-sm text-muted-foreground">{t("models.none")}</p>}
         {!!list.data?.length && (
-          <Table>
+          <Table label={t("models.title")}>
             <TableHeader><TableRow>
               <TableHead>{t("models.name")}</TableHead><TableHead>{t("models.model")}</TableHead>
               <TableHead>{t("models.trust")}</TableHead><TableHead>{t("models.key")}</TableHead>

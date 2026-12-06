@@ -2,12 +2,25 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+// Every browser we support reads woff2, so the KaTeX stylesheet keeps only those sources: the image then ships
+// a third of the font files (the woff and ttf copies were never downloaded).
+function katexWoff2Only(): Plugin {
+  return {
+    name: "katex-woff2-only",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/katex(\.min)?\.css$/.test(id.split("?")[0])) return null;
+      return { code: code.replace(/,\s*url\([^)]*\.(woff|ttf)\)\s*format\("(woff|truetype)"\)/g, ""), map: null };
+    },
+  };
+}
 
 // The dev server proxies /api to the FastAPI backend, so the browser talks to one origin and the
 // httpOnly session cookie works without CORS.
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [katexWoff2Only(), react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   build: {
     rollupOptions: {
