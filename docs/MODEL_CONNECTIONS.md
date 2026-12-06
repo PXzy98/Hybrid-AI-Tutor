@@ -54,6 +54,20 @@ understand 1 to 2 s, rewrite 0.8 s, health check 0.3 s.
   "temperature": false}`), so later calls are right the first time; the `.env` cloud model learns it on its first
   request. A reasoning model that spends the test's five tokens on hidden reasoning (an empty answer cut off at the
   limit) passes the test. DeepSeek, vLLM and Ollama get the request they got before.
+- **Connection kinds** (v7 Y13): `ollama`, `openai_compat` (Chat Completions: OpenAI, DeepSeek, Kimi, Groq,
+  Gemini's OpenAI-compatible API, vLLM) and `openai_responses` (OpenAI's Responses API,
+  `app/llm/openai_responses.py`). An `openai_responses` connection is always `external`. Its requests carry
+  `store: false` (OpenAI does not keep the conversation), no tools, `max_output_tokens`, and structured answers
+  as `text.format` with the JSON schema; only the answer text is read (`output_text`, and in a stream the
+  `response.output_text.delta` events), so the model's hidden reasoning never reaches the student or the logs.
+  `status: incomplete` at `max_output_tokens` is a cut-off answer; the reasoning tokens are counted apart
+  (`LLMResult.reasoning_tokens`, included in `completion_tokens` as they are billed). For the `.env` cloud model,
+  `CLOUD_KIND=openai_responses` chooses it (default `openai_compat`).
+- **Reasoning** (v7 Y13): one neutral setting, `default` (send nothing: the model decides), `off`, `low`, `medium`
+  or `high`, in the connection's `options.reasoning` (set on the page in Y15) or `CLOUD_REASONING` for the `.env`
+  cloud model. Chat Completions sends it as `reasoning_effort`, the Responses API as `reasoning.effort`; `off` is
+  `none`, or `minimal` on a model that refuses `none`; a model that refuses any effort gets none. As with the
+  parameters above, the provider's 400 decides and the connection test stores the result.
 
 ## API
 

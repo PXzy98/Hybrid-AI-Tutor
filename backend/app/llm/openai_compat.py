@@ -13,7 +13,12 @@ from app.llm.base import LLMCutOffEmpty, LLMError, LLMUnavailable, Message, stri
 
 log = logging.getLogger("app.llm")
 RETRY_DELAY_S = 0.5  # before the one retry of a failed connection or a 429/5xx answer
-
+# the neutral reasoning setting of a connection (`options.reasoning`; CLOUD_REASONING for the .env cloud
+# model): `default` sends nothing, so the model decides; the others become the protocol's own parameter
+REASONING = ("default", "off", "low", "medium", "high")
+# what the client learns from the provider's 400s (Y14, Y13); the connection test finds it again from these
+LEARNT_DEFAULTS = {"token_param": "max_tokens", "temperature": True, "effort_param": True,
+                   "effort_off": "none"}
 
 
 def _status(e) -> str:
@@ -23,15 +28,19 @@ def _status(e) -> str:
 
 
 def _rejected_param(e: openai.BadRequestError) -> str | None:
-    """`max_tokens` or `temperature` when the provider refused that request parameter (newer OpenAI reasoning
-    models: "Unsupported parameter: 'max_tokens' ... Use 'max_completion_tokens' instead", "'temperature' does
-    not support 0.2 with this model"); the provider's own answer decides, never the model name (Y14)."""
+    """`max_tokens`, `temperature` or `reasoning` when the provider refused that request parameter (newer
+    OpenAI reasoning models: "Unsupported parameter: 'max_tokens' ... Use 'max_completion_tokens' instead",
+    "'temperature' does not support 0.2 with this model"; "'reasoning_effort' does not support 'none'"; a
+    model without reasoning: "Unsupported parameter: 'reasoning.effort'"). The provider's own answer decides,
+    never the model name (Y14)."""
     param = getattr(e, "param", None)
     message = str(getattr(e, "message", "") or e)
-    for name in ("max_tokens", "temperature"):
-        refused = "nsupported" in message or "not support" in message
-        if param == name or (f"'{name}'" in message and refused):
-            return name
+    refused = "nsupported" in message or "not support" in message
+    names = {"max_tokens": ("max_tokens",), "temperature": ("temperature",),
+             "reasoning": ("reasoning_effort", "reasoning.effort", "reasoning")}
+    for canonical, spellings in names.items():
+        if param in spellings or (refused and any(f"'{n}'" in message for n in spellings)):
+            return canonical
     return None
 
 
@@ -62,9 +71,11 @@ class OpenAICompatClient:
         self.max_tokens = max_tokens
         self.temperature = temperature
         # the request shape this model accepts (Y14): `token_param` max_tokens (default) or
-        # max_completion_tokens, `temperature` False when the model only takes its default. Stored on a model
-        # connection by its connection test; learnt from the provider's 400 otherwise (the .env cloud model)
-        self.request_options = {"token_param": "max_tokens", "temperature": True, **(request_options or {})}
+        # max_completion_tokens, `temperature` False when the model only takes its default, `effort_param`
+        # False when it takes no reasoning effort, `effort_off` the effort that turns reasoning off (`none`,
+        # or `minimal` on older reasoning models). Stored on a model connection by its connection test; learnt
+        # from the provider's 400 otherwise (the .env cloud model). `reasoning` is the setting (REASONING).
+        self.request_options = {**LEARNT_DEFAULTS, "reasoning": "default", **(request_options or {})}
         self._injected = client
         # retries are ours (`_create`): the SDK would also retry a timeout and double the wait
         self._args = {"base_url": base_url, "api_key": api_key, "timeout": timeout_s, "max_retries": 0}
@@ -107,11 +118,28 @@ class OpenAICompatClient:
             return f"the {self._who} model did not answer in time; try again or check the model connection"
         return f"the {self._who} model cannot be reached; check the model connection"
 
+    def _effort(self) -> str | None:
+        """The reasoning effort to send, or None (the setting is `default`, or the model takes none)."""
+        opts = self.request_options
+        if not opts["effort_param"] or opts["reasoning"] not in REASONING[1:]:
+            return None
+        return opts["effort_off"] if opts["reasoning"] == "off" else opts["reasoning"]
+
+    def _set_effort(self, kwargs: dict, effort: str | None) -> None:
+        """Chat Completions: `reasoning_effort` (OpenAI, and Gemini's OpenAI-compatible API)."""
+        kwargs.pop("reasoning_effort", None)
+        if effort:
+            kwargs["reasoning_effort"] = effort
+
+    def _sent_effort(self, kwargs: dict) -> str | None:
+        return kwargs.get("reasoning_effort")
+
     def _shape(self, max_tokens: int) -> dict:
-        """The length limit and temperature as this model takes them."""
+        """The length limit, temperature and reasoning effort as this model takes them."""
         shape = {self.request_options["token_param"]: max_tokens}
         if self.request_options["temperature"]:
             shape["temperature"] = self.temperature
+        self._set_effort(shape, self._effort())
         return shape
 
     def _adapt(self, kwargs: dict, e: openai.BadRequestError) -> bool:
@@ -126,21 +154,31 @@ class OpenAICompatClient:
         elif param == "temperature" and "temperature" in kwargs:
             opts["temperature"] = False
             kwargs.pop("temperature")
+        elif param == "reasoning" and self._sent_effort(kwargs) == "none":  # older model: `minimal` is lowest
+            opts["effort_off"] = "minimal"
+            self._set_effort(kwargs, "minimal")
+        elif param == "reasoning" and self._sent_effort(kwargs):  # the model takes no reasoning effort at all
+            opts["effort_param"] = False
+            self._set_effort(kwargs, None)
         else:
             return False
         log.info("%s model %s: request changed after HTTP 400 on %s", self._who, self.model, param)
         return True
 
+    async def _send(self, **kwargs):
+        return await self._client().chat.completions.create(**kwargs)
+
     async def _create(self, max_tokens: int, **kwargs):
         """One retry on a connection error or a busy or failing server (429, 5xx), as the SDK did; never after
         a timeout: the model may still be working, and a second wait doubles it (Q6: a stalled local server
-        kept a student waiting 240 s instead of 120 s). A 400 that refuses `max_tokens` or `temperature` is
-        retried with the request changed (at most once per parameter)."""
+        kept a student waiting 240 s instead of 120 s). A 400 that refuses `max_tokens`, `temperature` or the
+        reasoning effort is retried with the request changed (`_adapt`: a few times at most, since every
+        change is made once)."""
         kwargs.update(self._shape(max_tokens))
         attempt = 1
         while True:
             try:
-                return await self._client().chat.completions.create(**kwargs)
+                return await self._send(**kwargs)
             except openai.APITimeoutError:
                 raise
             except openai.BadRequestError as e:

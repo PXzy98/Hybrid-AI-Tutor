@@ -915,6 +915,7 @@ export const en = {
   "models.kindLabel": "Type",
   "models.kind.ollama": "Ollama",
   "models.kind.openai_compat": "OpenAI-compatible API (vLLM)",
+  "models.kind.openai_responses": "OpenAI Responses API (hosted)",
   "models.trust.trusted_local": "Trusted local",
   "models.trust.external": "External",
   "models.trustLocalHint": "May receive original student text and learner profiles. Only for a service you control.",
