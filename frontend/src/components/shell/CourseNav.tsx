@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { SquarePen } from "lucide-react";
+import { House, SquarePen } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -8,7 +8,7 @@ import { useI18n } from "@/i18n";
 import { useFormat } from "@/lib/format";
 import type { MessageKey } from "@/i18n/en";
 import { cn } from "@/lib/utils";
-import { activeSection, sectionGroups } from "@/pages/sections";
+import { activeSection, courseHomeLink, isKnownSection, sectionGroups } from "@/pages/sections";
 
 const RECENT = 8;
 
@@ -18,6 +18,7 @@ export const itemClass = (active: boolean) =>
 
 /** Y2: a tinted icon well per section, so the menu scans by colour as well as by word (the word stays). */
 const TINTS: Record<string, string> = {
+  home: "bg-tint-teal text-tint-teal-foreground",
   chat: "bg-tint-teal text-tint-teal-foreground",
   overview: "bg-tint-teal text-tint-teal-foreground",
   announcements: "bg-tint-amber text-tint-amber-foreground",
@@ -26,14 +27,15 @@ const TINTS: Record<string, string> = {
   quizzes: "bg-tint-violet text-tint-violet-foreground",
   ai: "bg-tint-violet text-tint-violet-foreground",
 };
-const tintFor = (id: string) => TINTS[id] ?? "bg-muted text-muted-foreground";
+const iconClass = (id: string) =>
+  cn("flex size-6 shrink-0 items-center justify-center rounded-md [&_svg]:size-3.5!", TINTS[id] ?? "bg-muted text-muted-foreground");
 
 export function GroupLabel({ children }: { children: string }) {
   return <p className="px-2.5 pt-4 pb-1 text-xs font-medium text-muted-foreground">{children}</p>;
 }
 
 /** The open course: New chat (students), its sections, its modules (the chat scope) and the student's conversations. */
-export default function CourseNav({ course, student, tab }: { course: Course; student: boolean; tab?: string }) {
+export default function CourseNav({ course, student, tab, chatHasMessages }: { course: Course; student: boolean; tab?: string; chatHasMessages: boolean }) {
   const { t } = useI18n();
   const fmt = useFormat();
   const [params, setParams] = useSearchParams();
@@ -50,6 +52,8 @@ export default function CourseNav({ course, student, tab }: { course: Course; st
   const expanded = showAll || sorted.findIndex((c) => c.conversation_id === activeConversation) >= RECENT;
   const recent = expanded ? sorted : sorted.slice(0, RECENT);
   const current = activeSection(student, tab, course.individual_view);
+  const home = isKnownSection(student, tab) && current.id === activeSection(student, undefined).id
+    && !activeConversation && !(student && chatHasMessages);
   const chatPath = `/courses/${courseId}/chat`;
 
   function open(next: Record<string, string | null>, state?: { newChat: number }) {
@@ -92,21 +96,26 @@ export default function CourseNav({ course, student, tab }: { course: Course; st
         </nav>
       )}
       <nav aria-label={t(student ? "dash.student" : "dash.instructor")}>
+        <Link {...courseHomeLink(courseId, student)} aria-current={home ? "page" : undefined} className={cn(itemClass(home), "mb-0.5")}>
+          <span aria-hidden className={iconClass("home")}><House /></span>
+          <span className="truncate">{t("nav.courseHome")}</span>
+        </Link>
         {sectionGroups(student, course.individual_view).map((group, i) => (
           <div key={group.label ?? i}>
             {group.label && <GroupLabel>{t(group.label)}</GroupLabel>}
             <ul className="space-y-0.5">
-              {group.sections.map((s) => (
-                <li key={s.id}>
-                  <Link to={{ pathname: `/courses/${courseId}/${s.id}`, search: params.toString() }}
-                        aria-current={s.id === current.id ? "page" : undefined} className={itemClass(s.id === current.id)}>
-                    <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-md [&_svg]:size-3.5!", tintFor(s.id))}>
-                      <s.icon />
-                    </span>
-                    <span className="truncate">{t(s.label)}</span>
-                  </Link>
-                </li>
-              ))}
+              {group.sections.map((s) => {
+                const active = s.id === current.id;
+                return (
+                  <li key={s.id}>
+                    <Link to={{ pathname: `/courses/${courseId}/${s.id}`, search: params.toString() }}
+                          aria-current={active ? "page" : undefined} className={itemClass(active)}>
+                      <span aria-hidden className={iconClass(s.id)}><s.icon /></span>
+                      <span className="truncate">{t(s.label)}</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}

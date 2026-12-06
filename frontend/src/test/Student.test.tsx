@@ -16,6 +16,58 @@ const answer = {
 const sse = (...frames: [string, unknown][]) =>
   new Response(frames.map(([k, d]) => `event: ${k}\ndata: ${JSON.stringify(d)}\n\n`).join(""), { headers: { "Content-Type": "text/event-stream" } });
 
+describe("student course home", () => {
+  it("opens the chat welcome from My progress and clears the selected conversation", async () => {
+    mockApi(studentRoutes({
+      "GET /courses/1/conversations/c-9": { conversation_id: "c-9", turns: [{ role: "student", text: "Earlier question" }] },
+    }));
+    renderApp("/courses/1/progress?c=c-9");
+    const user = userEvent.setup();
+    const sections = await screen.findByRole("navigation", { name: "Student dashboard" });
+    const home = within(sections).getByRole("link", { name: "Course home" });
+    expect(within(sections).getAllByRole("link")[0]).toBe(home);
+    expect(home).toHaveAttribute("href", "/courses/1/chat");
+    expect(home).not.toHaveAttribute("aria-current");
+    expect(within(screen.getByRole("navigation", { name: "Courses" }))
+      .getByRole("link", { name: /ECE 1000.*Fictional Circuits/ })).toHaveAttribute("href", "/courses/1/chat");
+    expect(within(screen.getByRole("banner"))
+      .getByRole("link", { name: /ECE 1000.*Fictional Circuits/ })).toHaveAttribute("href", "/courses/1/chat");
+
+    await user.click(within(sections).getByRole("link", { name: "Chat" }));
+    expect(await screen.findByText("Earlier question")).toBeVisible();
+    expect(home).not.toHaveAttribute("aria-current");
+    await user.click(within(sections).getByRole("link", { name: "My progress" }));
+
+    screen.getByRole("button", { name: "New chat" }).focus();
+    await user.tab();
+    expect(home).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByText("What would you like to understand today?")).toBeVisible();
+    expect(screen.queryByText("Earlier question")).not.toBeInTheDocument();
+    expect(home).toHaveAttribute("aria-current", "page");
+  });
+
+  it("returns to the welcome from a first question that is still streaming", async () => {
+    mockApi(studentRoutes());
+    interceptFetch("/ask/stream", (init) => new Promise((_, reject) => {
+      const signal = init?.signal;
+      signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+    }));
+    renderApp("/courses/1/chat");
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText("Your question"), "Slow question");
+    const home = screen.getByRole("link", { name: "Course home" });
+    expect(home).toHaveAttribute("aria-current", "page");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("Slow question")).toBeVisible();
+    expect(home).not.toHaveAttribute("aria-current");
+    await user.click(home);
+    expect(await screen.findByText("What would you like to understand today?")).toBeVisible();
+    expect(screen.queryByText("Slow question")).not.toBeInTheDocument();
+    expect(home).toHaveAttribute("aria-current", "page");
+  });
+});
+
 describe("join a course", () => {
   it("creates the account with the invitation code and sends the CSRF token", async () => {
     let loggedIn = false;

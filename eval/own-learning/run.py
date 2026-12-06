@@ -109,5 +109,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # questions and reports are not ASCII: a Windows console that is not UTF-8 must not crash (G1-64)
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     get_settings()
     main()

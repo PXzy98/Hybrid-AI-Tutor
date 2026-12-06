@@ -13,6 +13,7 @@ import argparse, json, os, time
 from pathlib import Path
 
 import requests
+import sys
 
 BASE = "You are a helpful tutor for a university course on medical AI and health informatics."
 LANG = " Reply in the same language as the question."
@@ -165,4 +166,7 @@ def main():
 
 
 if __name__ == "__main__":
+    # questions and reports are not ASCII: a Windows console that is not UTF-8 must not crash (G1-64)
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     main()

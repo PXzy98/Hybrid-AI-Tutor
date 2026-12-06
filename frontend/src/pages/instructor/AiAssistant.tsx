@@ -271,6 +271,7 @@ function StartForm({ course, onStarted }: { course: Course; onStarted: (d: AiDra
                   <span className="font-medium">{t("ai.modelCloud")}</span>
                 </label>
               </div>
+              {!cloud && <p className="text-sm text-muted-foreground">{t("ai.localHint")}</p>}
               {cloud && (
                 <Alert variant="warning" icon>
                   <p>{t("ai.cloudNotice")}</p>
@@ -293,6 +294,9 @@ function StartForm({ course, onStarted }: { course: Course; onStarted: (d: AiDra
     </Card>
   );
 }
+
+/** The model that wrote a draft (V16: `sources.model` is "cloud" only for a confirmed cloud draft). */
+const draftModel = (d: AiDraft): "local" | "cloud" => ((d.sources as { model?: string } | undefined)?.model === "cloud" ? "cloud" : "local");
 
 function DraftDetail({ course, id, onGone }: { course: Course; id: number; onGone: () => void }) {
   const { t } = useI18n();
@@ -325,6 +329,12 @@ function DraftDetail({ course, id, onGone }: { course: Course; id: number; onGon
       <CardContent className="space-y-4">
         {d.status === "generating" && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />{t("ai.generating")}</p>}
         {d.status === "failed" && <Alert variant="destructive" role="alert" icon>{t("ai.failed")}{d.error ? ` ${d.error}` : ""}</Alert>}
+        {TIER1.includes(d.kind) && (d.status === "draft" || d.status === "accepted") && (
+          // X8: tier 1 drafts may hold new examples and exercises; the local model makes more mistakes
+          <Alert variant={draftModel(d) === "cloud" ? "info" : "warning"} icon>
+            {t(draftModel(d) === "cloud" ? "ai.cloudDraftNote" : "ai.localDraftNote")}
+          </Alert>
+        )}
         {!!d.cited_sources.length && (
           <div className="text-sm">
             <p className="font-medium">{t("ai.sources")}</p>

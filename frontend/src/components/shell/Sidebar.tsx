@@ -1,4 +1,4 @@
-import { GraduationCap, KeyRound, PanelLeft, Settings2 } from "lucide-react";
+import { ChevronDown, GraduationCap, KeyRound, PanelLeft, Settings2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 import type { Course, Me } from "@/api/endpoints";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { courseHomeLink } from "@/pages/sections";
 import CourseNav, { itemClass } from "./CourseNav";
 import NewCourseDialog from "./NewCourseDialog";
 import UserMenu from "./UserMenu";
@@ -19,11 +20,11 @@ export function BrandMark({ className = "size-7" }: { className?: string }) {
   );
 }
 
-type Props = { me: Me; current?: Course; student: boolean; tab?: string; onCollapse?: () => void };
+type Props = { me: Me; current?: Course; student: boolean; tab?: string; chatHasMessages: boolean; onCollapse?: () => void };
 
 /** Brand, course switcher, the open course's navigation and the account menu. Rendered in the desktop aside and
  *  in the mobile sheet. */
-export default function Sidebar({ me, current, student, tab, onCollapse }: Props) {
+export default function Sidebar({ me, current, student, tab, chatHasMessages, onCollapse }: Props) {
   const { t } = useI18n();
   const courses = useCourses();
   const navigate = useNavigate();
@@ -49,13 +50,19 @@ export default function Sidebar({ me, current, student, tab, onCollapse }: Props
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         <nav aria-label={t("nav.courses")} className="space-y-1 pt-1">
           {current ? (
-            <>
-              <label htmlFor="course-switch" className="sr-only">{t("nav.courses")}</label>
-              <select id="course-switch" value={current.id} title={`${current.code} · ${current.title}`} onChange={(e) => navigate(`/courses/${e.target.value}`)}
-                      className="select-chevron h-10 w-full appearance-none truncate rounded-lg border bg-card py-1 pr-8 pl-3 text-sm font-medium shadow-card outline-hidden focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30">
-                {sorted.map((c) => <option key={c.id} value={c.id} title={c.title}>{c.code} · {c.title}</option>)}
-              </select>
-            </>
+            <div className="flex h-10 items-center rounded-lg border bg-card shadow-card">
+              <Link {...courseHomeLink(current.id, student)} title={`${current.code} · ${current.title}`}
+                    className="flex h-full min-w-0 flex-1 items-center rounded-l-lg px-3 text-sm font-medium outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+                <span className="truncate">{current.code} · {current.title}</span>
+              </Link>
+              <div className="relative h-full w-10 shrink-0 border-l">
+                <select aria-label={t("nav.courses")} value={current.id} title={`${current.code} · ${current.title}`} onChange={(e) => navigate(`/courses/${e.target.value}`)}
+                        className="h-full w-full cursor-pointer appearance-none rounded-r-lg bg-transparent text-sm text-transparent outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring [&>option]:bg-card [&>option]:text-card-foreground">
+                  {sorted.map((c) => <option key={c.id} value={c.id} title={c.title}>{c.code} · {c.title}</option>)}
+                </select>
+                <ChevronDown aria-hidden className="pointer-events-none absolute inset-0 m-auto size-4 text-muted-foreground" />
+              </div>
+            </div>
           ) : (
             <>
               <p className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{t("nav.courses")}</p>
@@ -79,7 +86,7 @@ export default function Sidebar({ me, current, student, tab, onCollapse }: Props
             )}
           </div>
         </nav>
-        {current && <div className="mt-3 border-t pt-3"><CourseNav course={current} student={student} tab={tab} /></div>}
+        {current && <div className="mt-3 border-t pt-3"><CourseNav course={current} student={student} tab={tab} chatHasMessages={chatHasMessages} /></div>}
       </div>
 
       <div className="shrink-0 border-t p-2">

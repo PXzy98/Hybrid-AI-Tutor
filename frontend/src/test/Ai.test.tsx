@@ -90,7 +90,9 @@ describe("AI drafts", () => {
     const user = userEvent.setup();
     await user.type(await screen.findByLabelText("What should be drafted?"), "Summary of the open course page");
     expect(screen.getByText("The local model reads your course material and writes a draft you can edit.")).toBeInTheDocument();
+    expect(screen.getByText(/The local model has limited ability/)).toBeInTheDocument();  // X8
     await user.click(screen.getByLabelText("Cloud model, for public material only"));
+    expect(screen.queryByText(/The local model has limited ability/)).not.toBeInTheDocument();
     const button = screen.getByRole("button", { name: "Draft with AI" });
     expect(button).toBeDisabled();
     await user.click(screen.getByLabelText(/I confirm that this material is public/));
@@ -146,6 +148,30 @@ describe("AI drafts", () => {
     expect((form.get("file") as File).name).toBe("paper.md");
     expect([form.get("kind"), form.get("request"), form.get("add_to_course"), form.get("module_id")])
       .toEqual(["custom", "What this paper means for patients", "false", null]);
+  });
+
+  it.each([
+    ["the local model", {}, /Written by the local model, which has limited ability/],
+    ["the cloud model", { model: "cloud" }, /The examples and exercises are written by the AI/],
+  ])("says that a written draft of %s may hold mistakes (X8)", async (_name, sources, note) => {
+    mockApi(instructorRoutes({
+      "GET /courses/1/ai/drafts": [{ id: 7, kind: "custom", module_id: null, status: "draft", created_at: "", updated_at: "" }],
+      "GET /courses/1/ai/drafts/7": draft({ kind: "custom", content: { title: "Worked example", body: "Step 1" }, sources }),
+    }));
+    renderApp("/courses/1/ai");
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Open draft 7" }));
+    expect(await screen.findByText(note)).toBeInTheDocument();
+  });
+
+  it("adds no note to the knowledge components of a draft (X8)", async () => {
+    mockApi(instructorRoutes({
+      "GET /courses/1/ai/drafts": [{ id: 7, kind: "kcs", module_id: null, status: "draft", created_at: "", updated_at: "" }],
+      "GET /courses/1/ai/drafts/7": draft(),
+    }));
+    renderApp("/courses/1/ai");
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Open draft 7" }));
+    await screen.findByText("Not visible to students until you accept it.");
+    expect(screen.queryByText(/Written by the local model|written by the AI/)).not.toBeInTheDocument();
   });
 
   it("shows the server's 422 message when an accept is refused", async () => {

@@ -24,7 +24,7 @@ class EndpointOut(BaseModel):
     id: int
     course_id: int | None
     name: str
-    kind: Literal["ollama", "openai_compat"]
+    kind: Literal["ollama", "openai_compat", "openai_responses"]
     base_url: str
     model: str
     trust: Literal["trusted_local", "external"]
@@ -34,7 +34,7 @@ class EndpointOut(BaseModel):
 
 class EndpointIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
-    kind: Literal["ollama", "openai_compat"]
+    kind: Literal["ollama", "openai_compat", "openai_responses"]
     base_url: str = Field(max_length=300)
     model: str = Field(min_length=1, max_length=100)
     trust: Literal["trusted_local", "external"] = "external"
@@ -44,7 +44,7 @@ class EndpointIn(BaseModel):
 
 class EndpointPatch(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=100)
-    kind: Literal["ollama", "openai_compat"] | None = None
+    kind: Literal["ollama", "openai_compat", "openai_responses"] | None = None
     base_url: str | None = Field(None, max_length=300)
     model: str | None = Field(None, min_length=1, max_length=100)
     trust: Literal["trusted_local", "external"] | None = None

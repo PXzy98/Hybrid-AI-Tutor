@@ -39,11 +39,22 @@
 		}
 	}
 
-	# hashed build assets can be cached for a long time
-	handle /assets/* {
+	# Hashed build assets can be cached for a long time, but only ones that exist: after a new deployment a page
+	# still open asks for the chunks of the old build, and a 404 cached for a month would keep that page broken
+	# (Q10). The app reloads itself when a chunk is missing (main.tsx).
+	@asset file {
+		root /srv
+	}
+	handle @asset {
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header ?Cache-Control no-cache
 		root * /srv
-		header Cache-Control "public, max-age=2592000, immutable"
 		file_server
+	}
+	handle /assets/* {
+		header Cache-Control no-store
+		respond 404
 	}
 
 	# client-side routes (/chat, /me, ...) all load the single-page app

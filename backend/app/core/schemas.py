@@ -144,6 +144,7 @@ class LLMResult(BaseModel):
     latency_ms: float
     fell_back: bool = False
     cut_off: bool = False  # the model stopped at max_tokens: the answer is incomplete
+    reasoning_tokens: int | None = None  # hidden reasoning, part of completion_tokens (Responses API)
 
 
 class CheckResult(BaseModel):

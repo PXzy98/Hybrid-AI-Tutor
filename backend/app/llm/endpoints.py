@@ -18,7 +18,8 @@ from app.llm import secrets
 from app.llm.ssrf import check_endpoint_url
 from app.storage.models import AuditLog, ModelEndpoint, utcnow
 
-KINDS = ("ollama", "openai_compat")
+KINDS = ("ollama", "openai_compat", "openai_responses")
+OPENAI_KINDS = ("openai_compat", "openai_responses")  # the request shape is learnt and stored (Y14, Y13)
 TRUST = ("trusted_local", "external")
 
 
@@ -51,6 +52,7 @@ def build_client(row: ModelEndpoint, encryption_key: str | None, *, timeout_s: f
     """An LLMClient for the connection (the URL is checked again by the gateway before each call)."""
     from app.llm.ollama_client import OllamaClient
     from app.llm.openai_compat import OpenAICompatClient
+    from app.llm.openai_responses import OpenAIResponsesClient
     from app.llm.ssrf import PinnedTransport
 
     pinned = PinnedTransport(trust=row.trust)  # resolve + check + connect in one step (no DNS rebinding)
@@ -58,33 +60,45 @@ def build_client(row: ModelEndpoint, encryption_key: str | None, *, timeout_s: f
         return OllamaClient(row.base_url, row.model, timeout_s=timeout_s, max_tokens=max_tokens,
                             transport=pinned)
     key = secrets.decrypt(row.api_key_encrypted, encryption_key) if row.api_key_encrypted else "none"
+    if row.kind == "openai_responses":  # external only (`_validated`)
+        return OpenAIResponsesClient(row.base_url, key, row.model, timeout_s=timeout_s, max_tokens=max_tokens,
+                                     transport=pinned, request_options=row.options)
     # a trusted local OpenAI-compatible connection is the course's own server (vLLM): thinking off, and
     # structured answers constrained to their JSON schema
     own = row.trust == "trusted_local"
     return OpenAICompatClient(row.base_url, key, row.model, timeout_s=timeout_s, max_tokens=max_tokens,
                               transport=pinned, thinking_off=own, schema_output=own,
-                              backend="local" if own else "cloud")
+                              backend="local" if own else "cloud", request_options=row.options)
 
 
 Tester = Callable[[ModelEndpoint, str | None], Awaitable[None]]  # raises when the connection does not work
 
 
 async def default_tester(row: ModelEndpoint, encryption_key: str | None) -> None:
-    from app.llm.base import LLMError
+    from app.llm.base import LLMCutOffEmpty, LLMError
+    from app.llm.openai_compat import LEARNT_DEFAULTS
 
     client = build_client(row, encryption_key, timeout_s=20, max_tokens=5)
-    try:
+    if row.kind in OPENAI_KINDS:  # found again from the default: the model may have changed
+        client.request_options.update(LEARNT_DEFAULTS)
+    try:  # a fixed prompt, never course text
         await client.complete([{"role": "user", "content": "Reply with the word OK."}], max_tokens=5)
+    except LLMCutOffEmpty:
+        pass  # a reasoning model spent the five tokens thinking: key, model and request were accepted
     except LLMError as e:
         raise EndpointError(f"the connection test failed ({type(e).__name__})") from e
+    if row.kind in OPENAI_KINDS:  # the request shape the provider accepted is kept for every later call
+        row.options = {**(row.options or {}), **client.request_options}
 
 
 def _validated(*, name: str, kind: str, base_url: str, model: str, trust: str,
                confirm_controlled: bool) -> dict:
     if kind not in KINDS:
-        raise EndpointError("kind must be ollama or openai_compat")
+        raise EndpointError("kind must be ollama, openai_compat or openai_responses")
     if trust not in TRUST:
         raise EndpointError("trust must be trusted_local or external")
+    if kind == "openai_responses" and trust != "external":  # a hosted API: through the cloud gate (rule 2)
+        raise EndpointError("an openai_responses connection is a hosted model: its trust must be external")
     if trust == "trusted_local" and not confirm_controlled:
         raise EndpointError("confirm that you control this service: it will receive original student text")
     if not name.strip() or not model.strip() or " " in model.strip():

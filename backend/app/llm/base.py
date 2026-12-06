@@ -13,6 +13,10 @@ class LLMError(Exception):
     """The model answered with an error or an unusable reply. Messages never contain prompt text."""
 
 
+class LLMCutOffEmpty(LLMError):
+    """The length limit was reached before any answer text (a reasoning model spent it on reasoning)."""
+
+
 class LLMUnavailable(LLMError):
     """The model could not be reached (connection, timeout, not configured)."""
 
