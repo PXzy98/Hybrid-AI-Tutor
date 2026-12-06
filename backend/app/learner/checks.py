@@ -9,6 +9,8 @@ from app.storage.models import utcnow
 
 REPEAT_AFTER = timedelta(hours=24)  # an item answered within this window is not asked again
 DIAGNOSTIC_MAX = 10
+COURSE_DIAGNOSTIC_MAX = 12
+COURSE_DIAGNOSTIC_PER_MODULE = 2
 
 
 @dataclass(frozen=True)
@@ -51,6 +53,13 @@ def diagnostic_items(content: ContentStore, topic: str) -> list[Item]:
         if items:
             out.append(min(items, key=lambda i: (i.level != "basic", i.id)))
     return out[:DIAGNOSTIC_MAX]
+
+
+def course_diagnostic_items(content: ContentStore) -> list[Item]:
+    """Give every module with items a turn before taking a second item from any module."""
+    per_module = [diagnostic_items(content, code) for code in content.topics()]
+    return [items[i] for i in range(COURSE_DIAGNOSTIC_PER_MODULE)
+            for items in per_module if i < len(items)][:COURSE_DIAGNOSTIC_MAX]
 
 
 def choose_item(content: ContentStore, repo: LearnerRepository, student_id: str | None, kc_id: str,

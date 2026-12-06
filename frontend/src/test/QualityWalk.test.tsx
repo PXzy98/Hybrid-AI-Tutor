@@ -243,7 +243,7 @@ describe("Personalize (Q1-11)", () => {
 
   it("shows the consent in short paragraphs and no empty step", async () => {
     mockApi(studentRoutes({
-      "GET /courses/1/onboarding": { module_id: 10, consent_text: "First sentence. Second sentence.", consent_given: null,
+      "GET /courses/1/onboarding": { module_id: null, consent_text: "First sentence. Second sentence.", consent_given: null,
         preference_questions: [], diagnostic: [] },
     }));
     renderApp("/courses/1/start");

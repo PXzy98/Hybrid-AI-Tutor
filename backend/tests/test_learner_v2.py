@@ -5,8 +5,11 @@ import os
 import pytest
 from sqlmodel import Session
 
+from app.core.schemas import KcState
 from app.learner.preference import PreferenceSignal
+from app.platform.course_scope import CourseScopes
 from app.storage.models import CourseMember
+from tests.conftest import csrf_client
 from tests.test_ask_v2 import OPTIONS, V2, World, _login, rows
 
 Q1 = {"item_id": "C.1-q1", "choice": "A"}  # the correct choice
@@ -47,16 +50,122 @@ def test_check_answers_and_profile_belong_to_the_course(world):
     assert "C.1" not in demo_codes and demo_codes
 
 
-def test_onboarding_runs_the_course_diagnostic(world):
+def add_diagnostic_kc(world, module_id, code, name=None):
+    kc = world.prof.post(f"{world.url}/kcs", json={
+        "module_id": module_id, "code": code, "name": name or code, "difficulty": "basic"})
+    assert kc.status_code == 201, kc.text
+    item = world.prof.post(f"{world.url}/check-items", json={
+        "kc_id": kc.json()["id"], "code": f"{code}-q1", "level": "basic", "stem": "Choose a unit.",
+        "options": OPTIONS, "answer": "A", "status": "active"})
+    assert item.status_code == 201, item.text
+    return kc.json()["id"]
+
+
+@pytest.fixture
+def signals(world):
+    module = world.prof.post(f"{world.url}/modules", json={"code": "signals", "title": "Signals"})
+    assert module.status_code == 201, module.text
+    module_id = module.json()["id"]
+    add_diagnostic_kc(world, module_id, "S.1", "Sampling")
+    return module_id
+
+
+def test_onboarding_with_module_id_keeps_the_module_diagnostic(world, signals):
     alice = _login(world.app, "alice")
     info = alice.get(f"{world.url}/onboarding", params={"module_id": world.module}).json()
-    assert info["consent_given"] is True and [i["id"] for i in info["diagnostic"]] == ["C.1-q1"]
+    assert info["module_id"] == world.module and info["consent_given"] is True
+    assert [i["id"] for i in info["diagnostic"]] == ["C.1-q1"]
     assert "answer" not in info["diagnostic"][0]
     r = alice.post(f"{world.url}/onboarding", json={"module_id": world.module, "answers": [Q1]})
-    assert r.status_code == 200 and r.json()["assessed"] == {"C.1": True}
+    assert r.status_code == 200
+    module_kcs = alice.get(f"{world.url}/me/profile").json()["modules"][0]["kcs"]
+    assert r.json() == {"personalized": True, "assessed": {"C.1": True}, "skipped": [],
+                        "kcs": module_kcs}
     assert alice.get(f"{world.url}/onboarding", params={"module_id": 999999}).status_code == 404
     bad = {"module_id": world.module, "answers": [{"item_id": "HBP.1-q1", "choice": "A"}]}
     assert alice.post(f"{world.url}/onboarding", json=bad).status_code == 422  # another course's item
+    bad["answers"][0]["item_id"] = "S.1-q1"
+    assert alice.post(f"{world.url}/onboarding", json=bad).status_code == 422  # another module's item
+
+
+def test_course_diagnostic_is_balanced_and_capped(world):
+    for code in ("C.2", "C.3"):
+        add_diagnostic_kc(world, world.module, code)
+    for i in range(1, 7):
+        module = world.prof.post(f"{world.url}/modules", json={"code": f"m{i}", "title": f"Module {i}"})
+        assert module.status_code == 201, module.text
+        for j in (1, 2):
+            add_diagnostic_kc(world, module.json()["id"], f"M{i}.{j}")
+    alice = _login(world.app, "alice")
+    url = f"{world.url}/onboarding"
+    r = alice.get(url)
+    assert r.status_code == 200, r.text
+    info = r.json()
+    assert info["module_id"] is None
+    assert len(info["diagnostic"]) == 12
+    kc_ids = [item["kc_id"] for item in info["diagnostic"]]
+    assert set(kc_ids[:7]) == {"C.1", *(f"M{i}.1" for i in range(1, 7))}
+    assert all(code.endswith(".2") for code in kc_ids[7:])
+    assert all("answer" not in item for item in info["diagnostic"])
+    assert alice.get(url).json()["diagnostic"] == info["diagnostic"]
+
+
+def test_course_onboarding_applies_answers_to_both_modules(world, signals):
+    alice = _login(world.app, "alice")
+    url = f"{world.url}/onboarding"
+    wrong = {"item_id": "S.1-q1", "choice": "B"}
+    bad = {"item_id": "HBP.1-q1", "choice": "A"}
+    assert alice.post(url, json={"answers": [Q1, bad]}).status_code == 422
+    assert rows("evidence_log") == []
+
+    r = alice.post(url, json={"preferences": {"detail": "detailed"}, "answers": [Q1, wrong]})
+    assert r.status_code == 200, r.text
+    result = r.json()
+    assert result["personalized"] and result["assessed"] == {"C.1": True, "S.1": False}
+    assert result["skipped"] == []
+    assert {k["kc_id"] for k in result["kcs"]} == {"C.1", "S.1"}
+    assert {m["module_id"]: (m["title"], [k["kc_id"] for k in m["kcs"]]) for m in result["modules"]} == {
+        world.module: ("Circuits", ["C.1"]), signals: ("Signals", ["S.1"])}
+    assert {(r["course_id"], r["kc_id"], r["kind"]) for r in rows("evidence_log")} == {
+        (world.course, "C.1", "diagnostic"), (world.course, "S.1", "diagnostic")}
+    assert alice.get(f"{V2}/me/preferences").json()["detail"] == "detailed"
+
+
+def test_course_onboarding_and_summary_without_consent(world):
+    world.enrol("bob")
+    bob = _login(world.app, "bob")
+    r = bob.post(f"{world.url}/onboarding", json={"preferences": {"detail": "detailed"}, "answers": [Q1]})
+    assert r.status_code == 200
+    assert r.json() == {"personalized": False, "assessed": {}, "skipped": [], "kcs": []}
+    assert rows("evidence_log") == rows("learner_kc_state") == rows("learner_preference") == []
+    assert bob.get(f"{V2}/me/consent").json()["given"] is None
+    profile = bob.get(f"{world.url}/me/profile").json()
+    assert not profile["personalized"] and profile["modules"] == [] and profile["preferences"] is None
+    assert "course_summary" not in profile
+
+
+def test_course_profile_summarizes_both_modules(world, signals):
+    add_diagnostic_kc(world, world.module, "C.2", "Power")
+    kc_id = add_diagnostic_kc(world, signals, "S.2", "Quantization")
+    mc = world.prof.post(f"{world.url}/misconceptions", json={
+        "kc_id": kc_id, "code": "S.M1", "statement": "Quantization sets the sampling rate.",
+        "correction": "Quantization maps values to discrete levels.", "status": "active"})
+    assert mc.status_code == 201, mc.text
+    learner = CourseScopes(world.services).get(world.course).learner
+    for code in ("C.2", "C.1"):  # equal estimates, saved in reverse ID order
+        learner.repo.save_state(world.sid, KcState(kc_id=code, p_mastery=0.97, level="advanced", n_obs=3))
+    learner.repo.save_state(world.sid, KcState(kc_id="S.2", p_mastery=0.12, level="basic", n_obs=1))
+    assert learner.misconception_stated(world.sid, "S.M1") == "suspected"
+
+    profile = _login(world.app, "alice").get(f"{world.url}/me/profile").json()
+    assert profile["course_summary"] == {
+        "overall_band": "intermediate", "open_misconceptions": 1, "assessed_kcs": 3, "total_kcs": 4,
+        "strongest": [{"kc_id": "C.1", "name": "Ohm's law", "band": "mastered"},
+                      {"kc_id": "C.2", "name": "Power", "band": "mastered"}],
+        "weakest": [{"kc_id": "S.2", "name": "Quantization", "band": "basic"}],
+    }
+    assert [m["code"] for m in profile["modules"]] == ["circuits", "signals"]
+    assert "p_mastery" not in str(profile)
 
 
 def test_without_consent_nothing_is_stored(world):
@@ -179,7 +288,13 @@ def test_other_people_cannot_use_the_learner_endpoints(world):
         summary = outsider.get(f"{world.url}/class-summary", params={"module_id": world.module})
         assert summary.status_code == 404
         assert outsider.get(f"{world.url}/me/profile").status_code == 404
+        assert outsider.get(f"{world.url}/onboarding").status_code == 404
+        assert outsider.post(f"{world.url}/onboarding", json={}).status_code == 404
         assert outsider.post(f"{world.url}/check", json=Q1).status_code == 404
+    anon = csrf_client(world.app)
+    assert anon.get(f"{world.url}/me/profile").status_code == 401
+    assert anon.get(f"{world.url}/onboarding").status_code == 401
+    assert anon.post(f"{world.url}/onboarding", json={}).status_code == 401
     world.enrol("bob")  # a classmate is not an instructor
     assert bob.get(f"{world.url}/students/{world.sid}/overview").status_code == 404
     assert bob.get(f"{world.url}/students/{world.sid}/plan").status_code == 404

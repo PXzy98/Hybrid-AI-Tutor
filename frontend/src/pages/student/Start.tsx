@@ -1,48 +1,33 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { api, type Course, type OnboardingResult } from "@/api/endpoints";
 import Band from "@/components/Band";
-import { choiceRow, EmptyState, ErrorNote, Loading, PageHeader } from "@/components/common";
+import { choiceRow, ErrorNote, Loading, PageHeader } from "@/components/common";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { useI18n } from "@/i18n";
 
 type Prefs = { sequencing?: "example_first" | "concept_first"; detail?: "concise" | "detailed" };
 
-/** Cold start: consent, two preference questions and a short diagnostic for one module. Every part can be
+/** Cold start: consent, two preference questions and a short course diagnostic. Every part can be
  * skipped. Nothing is stored without consent. */
 export default function Start({ course }: { course: Course }) {
   const { t } = useI18n();
-  const modules = useQuery({ queryKey: ["modules", course.id], queryFn: () => api.modules(course.id) });
-  const [chosen, setChosen] = useState<number | null>(null);
-  const moduleId = chosen ?? modules.data?.[0]?.id ?? null;
-  if (modules.isLoading) return <Loading variant="form" />;
-  if (moduleId === null) return <EmptyState icon={BookOpen} title={t("empty.modules.title")}>{t("nav.noModules")}</EmptyState>;
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title={t("onb.title")} description={t("onb.intro")} actions={
-        <div className="grid gap-1.5">
-          <Label htmlFor="onb-module">{t("onb.module")}</Label>
-          <Select id="onb-module" value={moduleId} onChange={(e) => setChosen(Number(e.target.value))}>
-            {modules.data?.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
-          </Select>
-        </div>
-      } />
-      <OnboardingForm key={moduleId} course={course} moduleId={moduleId} />
+      <PageHeader title={t("onb.title")} description={t("onb.intro")} />
+      <OnboardingForm key={course.id} course={course} />
     </div>
   );
 }
 
-function OnboardingForm({ course, moduleId }: { course: Course; moduleId: number }) {
+function OnboardingForm({ course }: { course: Course }) {
   const { t, lang } = useI18n();
   const qc = useQueryClient();
-  const info = useQuery({ queryKey: ["onboarding", course.id, moduleId, lang], queryFn: () => api.onboarding(course.id, moduleId, lang) });
+  const info = useQuery({ queryKey: ["onboarding", course.id, lang], queryFn: () => api.onboarding(course.id, undefined, lang) });
   const [consent, setConsent] = useState<boolean | null>(null);
   const [prefs, setPrefs] = useState<Prefs>({});
   const [skipPrefs, setSkipPrefs] = useState(false);
@@ -50,7 +35,6 @@ function OnboardingForm({ course, moduleId }: { course: Course; moduleId: number
   const [skipDiagnostic, setSkipDiagnostic] = useState(false);
   const submit = useMutation({
     mutationFn: () => api.submitOnboarding(course.id, {
-      module_id: moduleId,
       consent: consent ?? info.data?.consent_given ?? null,
       preferences: skipPrefs ? {} : prefs,
       answers: skipDiagnostic ? [] : Object.entries(answers).map(([item_id, choice]) => ({ item_id, choice: choice as "A" })),
@@ -97,7 +81,6 @@ function OnboardingForm({ course, moduleId }: { course: Course; moduleId: number
         ))}
       </Step>
 
-      {/* a module without check items has nothing to ask: no empty step */}
       {data.diagnostic.length > 0 && <Step id="diag-title" title={t("onb.diagTitle")} action={
         <Button type="button" variant="ghost" size="sm" onClick={() => setSkipDiagnostic(!skipDiagnostic)} aria-pressed={skipDiagnostic}>
           {skipDiagnostic ? t("onb.answer") : t("onb.skip")}
@@ -163,12 +146,19 @@ function Done({ result, courseId }: { result: OnboardingResult; courseId: number
       <CardContent className="space-y-4">
         {result.personalized ? (
           <>
-            <p className="text-sm">{t("onb.startsAt")}</p>
-            <ul className="space-y-1.5">
-              {result.kcs?.map((k) => (
-                <li key={k.kc_id} className="flex items-center justify-between gap-3 text-sm"><span>{k.name}</span><Band band={k.band} /></li>
-              ))}
-            </ul>
+            {!!result.modules?.length && <p className="text-sm">{t("onb.startsAt")}</p>}
+            {result.modules?.map((module) => (
+              <section key={module.module_id} className="space-y-2" aria-labelledby={`onb-result-${module.module_id}`}>
+                <h4 id={`onb-result-${module.module_id}`} className="text-sm font-semibold break-words">{module.title}</h4>
+                <ul className="space-y-1.5">
+                  {module.kcs.map((k) => (
+                    <li key={k.kc_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+                      <span className="min-w-0 break-words">{k.name}</span><Band band={k.band} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </>
         ) : <p className="text-sm">{t("onb.noProfile")}</p>}
         <Button asChild><Link to={`/courses/${courseId}/chat`}>{t("onb.startChat")}</Link></Button>

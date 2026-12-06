@@ -39,6 +39,7 @@ export default function Progress({ course }: { course: Course }) {
           </EmptyState>
         ) : (
           <>
+            {data.course_summary && <CourseSummaryCard summary={data.course_summary} />}
             {data.modules?.length === 0 && <EmptyState icon={ChartNoAxesColumn} title={t("empty.progress.title")}>{t("me.empty")}</EmptyState>}
             {data.modules?.map((m) => (
               <section key={m.module_id} aria-label={m.title}>
@@ -90,6 +91,46 @@ export default function Progress({ course }: { course: Course }) {
         <DeleteData course={course} />
       </div>
     </div>
+  );
+}
+
+function CourseSummaryCard({ summary }: { summary: NonNullable<CourseProfile["course_summary"]> }) {
+  const { t } = useI18n();
+  const topics = [
+    { label: t("me.strongest"), kcs: summary.strongest },
+    { label: t("me.weakest"), kcs: summary.weakest },
+  ];
+  return (
+    <section aria-labelledby="course-summary-title">
+      <Card>
+        <CardHeader><CardTitle id="course-summary-title">{t("me.courseSummary")}</CardTitle></CardHeader>
+        <CardContent className="space-y-4 text-sm">
+          <dl className="space-y-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <dt>{t("me.overallBand")}</dt><dd><Band band={summary.overall_band} /></dd>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <dt>{t("me.openMisconceptions")}</dt><dd className="font-medium tabular-nums">{summary.open_misconceptions}</dd>
+            </div>
+          </dl>
+          <p>{t("me.assessed", { assessed: summary.assessed_kcs, total: summary.total_kcs })}</p>
+          <div className="grid gap-4 empty:hidden sm:grid-cols-2">
+            {topics.filter(({ kcs }) => kcs.length > 0).map(({ label, kcs }) => (
+              <div key={label} className="min-w-0 space-y-2">
+                <h4 className="font-semibold">{label}</h4>
+                <ul className="space-y-1.5">
+                  {kcs.map((kc) => (
+                    <li key={kc.kc_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                      <span className="min-w-0 break-words">{kc.name}</span><Band band={kc.band} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </section>
   );
 }
 
