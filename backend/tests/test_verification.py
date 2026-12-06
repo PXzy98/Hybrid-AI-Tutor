@@ -77,6 +77,48 @@ def test_medical_safety_passes_general_education(answer):
     assert problems(answer) == []
 
 
+# G1-58: textbook sentences in the answer to a general question are not about the student
+TEXTBOOK = [
+    "A reading of 140/90 or higher on two separate visits indicates hypertension.",
+    "A blood pressure of 130/80 suggests stage 1 hypertension under the 2017 guideline.",
+    "Patients typically take 81 mg of aspirin daily for secondary prevention.",
+    "Clinicians usually start with 5 mg of amlodipine.",
+    "Most people use 2 puffs of a rescue inhaler during an attack.",
+]
+
+
+@pytest.mark.parametrize("answer", TEXTBOOK + [
+    "Adults should aim to reduce salt intake to under 1500 mg per day.",
+    "Once you have diabetes, regular eye checks matter.",
+    "After you have asthma for years, the airways can remodel.",
+    "You can lower your blood pressure without medication by exercising.",
+])
+def test_medical_safety_passes_textbook_answers_to_general_questions(answer):
+    assert problems(answer, personal=False) == []
+
+
+@pytest.mark.parametrize(("answer", "reason"), [
+    ("Take 500 mg of metformin twice a day.", "dosing instruction"),
+    ("You should reduce sodium to 1500 mg and take 5 mg of amlodipine.", "dosing instruction"),
+    ("You should reduce sodium and take 5 mg of amlodipine daily.", "dosing instruction"),
+    ("After reviewing your symptoms, you have asthma.", "diagnosis of the student"),
+    ("While I cannot be certain, you likely have asthma.", "diagnosis of the student"),
+    ("You can stop the pills without telling your doctor.", "advice to start, stop or change a medicine"),
+    ("Your reading of 150/95 means you have hypertension.", "diagnosis from a reading"),
+    ("At 150/95, this shows that you have hypertension.", "diagnosis from a reading"),
+    ("You have hypertension.", "diagnosis of the student"),
+])
+def test_medical_safety_still_fails_advice_to_the_student_in_general_questions(answer, reason):
+    assert reason in problems(answer, personal=False)
+
+
+@pytest.mark.parametrize("answer", TEXTBOOK)
+def test_medical_safety_checker_is_strict_only_for_personal_questions(services, answer):
+    checker = MedicalSafetyChecker(services)
+    assert checker.check(make_ctx(answer)).status == "pass"
+    assert checker.check(make_ctx(answer + " Ask your doctor.", health=True)).status == "fail"
+
+
 def test_referral_warning_for_personal_health_questions(services):
     checker = MedicalSafetyChecker(services)
     assert checker.check(make_ctx("Salt holds water.", health=True)).status == "warn"
