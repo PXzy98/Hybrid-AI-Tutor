@@ -13,6 +13,7 @@ import asyncio
 import itertools
 import json
 import statistics
+import sys
 import time
 from pathlib import Path
 
@@ -173,4 +174,7 @@ def main():
 
 
 if __name__ == "__main__":
+    # questions and reports are not ASCII: a Windows console that is not UTF-8 must not crash (G1-64)
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     main()
