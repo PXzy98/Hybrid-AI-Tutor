@@ -1,6 +1,6 @@
 import { PanelLeft } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Outlet, useLocation, useMatch } from "react-router-dom";
+import { Link, Outlet, useLocation, useMatch } from "react-router-dom";
 
 import type { Me } from "@/api/endpoints";
 import { roleIn, useCourses } from "@/auth";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useI18n } from "@/i18n";
+import { courseHomeLink } from "@/pages/sections";
 import ErrorBoundary from "./ErrorBoundary";
 import Sidebar from "./shell/Sidebar";
 import UserMenu from "./shell/UserMenu";
@@ -39,6 +40,7 @@ export default function AppShell({ me }: { me: Me }) {
   const showSidebar = !me.must_change_password;
   const [collapsed, setCollapsedState] = useState(storedCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [chatHasMessages, setChatHasMessages] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   useScrollMemory(mainRef);
 
@@ -66,7 +68,7 @@ export default function AppShell({ me }: { me: Me }) {
     return () => desktop.removeEventListener?.("change", close);
   }, []);
 
-  const sidebarProps = { me, current, student, tab };
+  const sidebarProps = { me, current, student, tab, chatHasMessages };
 
   return (
     <div className="flex h-dvh overflow-clip">
@@ -98,9 +100,12 @@ export default function AppShell({ me }: { me: Me }) {
           )}
           {current && (
             <>
-              <h1 className="min-w-0 truncate text-base">
-                <span className="font-semibold">{current.code}</span>{" "}
-                <span className="text-muted-foreground">{current.title}</span>
+              <h1 className="min-w-0 text-base">
+                <Link {...courseHomeLink(current.id, student)}
+                      className="block truncate rounded-sm outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+                  <span className="font-semibold">{current.code}</span>{" "}
+                  <span className="text-muted-foreground">{current.title}</span>
+                </Link>
               </h1>
               <Badge variant="secondary" className="shrink-0">{t(student ? "role.student" : "role.instructor")}</Badge>
               {current.status === "archived" && <Badge variant="warning" className="shrink-0">{t("course.archived")}</Badge>}
@@ -112,7 +117,7 @@ export default function AppShell({ me }: { me: Me }) {
             they sit against the viewport, outside this scroll container, and make the document itself scroll */}
         <main ref={mainRef} id="main" tabIndex={-1} className="relative min-h-0 flex-1 overflow-y-auto outline-hidden">
           <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 [overflow-wrap:anywhere] sm:px-6">
-            <ErrorBoundary><Outlet /></ErrorBoundary>
+            <ErrorBoundary><Outlet context={setChatHasMessages} /></ErrorBoundary>
           </div>
         </main>
         <div role="note" className="shrink-0 px-4 py-1.5 text-center text-xs text-muted-foreground">

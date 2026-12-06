@@ -1,0 +1,499 @@
+{
+  "before": "b9c1af9^",
+  "s11_questions": 237,
+  "s11_near_copies_left_out": 21,
+  "s11": {
+    "lr": {
+      "before": {
+        "all": {
+          "n": 216,
+          "local_share": 0.764,
+          "outside_support": 0.227
+        },
+        "computer_science": {
+          "n": 47,
+          "local_share": 0.426,
+          "outside_support": 0.574
+        },
+        "computer_science/application": {
+          "n": 16,
+          "local_share": 0.25,
+          "outside_support": 0.75
+        },
+        "computer_science/concept": {
+          "n": 25,
+          "local_share": 0.4,
+          "outside_support": 0.6
+        },
+        "computer_science/logistics": {
+          "n": 6,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "ece": {
+          "n": 51,
+          "local_share": 0.608,
+          "outside_support": 0.392
+        },
+        "ece/application": {
+          "n": 14,
+          "local_share": 0.571,
+          "outside_support": 0.429
+        },
+        "ece/concept": {
+          "n": 29,
+          "local_share": 0.552,
+          "outside_support": 0.448
+        },
+        "ece/logistics": {
+          "n": 8,
+          "local_share": 0.875,
+          "outside_support": 0.125
+        },
+        "life_science": {
+          "n": 59,
+          "local_share": 0.949,
+          "outside_support": 0.034
+        },
+        "life_science/application": {
+          "n": 10,
+          "local_share": 0.8,
+          "outside_support": 0.1
+        },
+        "life_science/concept": {
+          "n": 36,
+          "local_share": 0.972,
+          "outside_support": 0.028
+        },
+        "life_science/logistics": {
+          "n": 13,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "medical_science": {
+          "n": 59,
+          "local_share": 0.983,
+          "outside_support": 0.0
+        },
+        "medical_science/application": {
+          "n": 9,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "medical_science/concept": {
+          "n": 36,
+          "local_share": 0.972,
+          "outside_support": 0.0
+        },
+        "medical_science/logistics": {
+          "n": 14,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        }
+      },
+      "after": {
+        "all": {
+          "n": 216,
+          "local_share": 0.968,
+          "outside_support": 0.009
+        },
+        "computer_science": {
+          "n": 47,
+          "local_share": 0.979,
+          "outside_support": 0.021
+        },
+        "computer_science/application": {
+          "n": 16,
+          "local_share": 0.938,
+          "outside_support": 0.062
+        },
+        "computer_science/concept": {
+          "n": 25,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "computer_science/logistics": {
+          "n": 6,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "ece": {
+          "n": 51,
+          "local_share": 0.941,
+          "outside_support": 0.0
+        },
+        "ece/application": {
+          "n": 14,
+          "local_share": 0.929,
+          "outside_support": 0.0
+        },
+        "ece/concept": {
+          "n": 29,
+          "local_share": 0.931,
+          "outside_support": 0.0
+        },
+        "ece/logistics": {
+          "n": 8,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "life_science": {
+          "n": 59,
+          "local_share": 0.966,
+          "outside_support": 0.017
+        },
+        "life_science/application": {
+          "n": 10,
+          "local_share": 0.9,
+          "outside_support": 0.0
+        },
+        "life_science/concept": {
+          "n": 36,
+          "local_share": 0.972,
+          "outside_support": 0.028
+        },
+        "life_science/logistics": {
+          "n": 13,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "medical_science": {
+          "n": 59,
+          "local_share": 0.983,
+          "outside_support": 0.0
+        },
+        "medical_science/application": {
+          "n": 9,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "medical_science/concept": {
+          "n": 36,
+          "local_share": 0.972,
+          "outside_support": 0.0
+        },
+        "medical_science/logistics": {
+          "n": 14,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        }
+      }
+    },
+    "svm": {
+      "before": {
+        "all": {
+          "n": 216,
+          "local_share": 0.755,
+          "outside_support": 0.227
+        },
+        "computer_science": {
+          "n": 47,
+          "local_share": 0.426,
+          "outside_support": 0.574
+        },
+        "computer_science/application": {
+          "n": 16,
+          "local_share": 0.25,
+          "outside_support": 0.75
+        },
+        "computer_science/concept": {
+          "n": 25,
+          "local_share": 0.4,
+          "outside_support": 0.6
+        },
+        "computer_science/logistics": {
+          "n": 6,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "ece": {
+          "n": 51,
+          "local_share": 0.588,
+          "outside_support": 0.392
+        },
+        "ece/application": {
+          "n": 14,
+          "local_share": 0.571,
+          "outside_support": 0.429
+        },
+        "ece/concept": {
+          "n": 29,
+          "local_share": 0.517,
+          "outside_support": 0.448
+        },
+        "ece/logistics": {
+          "n": 8,
+          "local_share": 0.875,
+          "outside_support": 0.125
+        },
+        "life_science": {
+          "n": 59,
+          "local_share": 0.932,
+          "outside_support": 0.034
+        },
+        "life_science/application": {
+          "n": 10,
+          "local_share": 0.7,
+          "outside_support": 0.1
+        },
+        "life_science/concept": {
+          "n": 36,
+          "local_share": 0.972,
+          "outside_support": 0.028
+        },
+        "life_science/logistics": {
+          "n": 13,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "medical_science": {
+          "n": 59,
+          "local_share": 0.983,
+          "outside_support": 0.0
+        },
+        "medical_science/application": {
+          "n": 9,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "medical_science/concept": {
+          "n": 36,
+          "local_share": 0.972,
+          "outside_support": 0.0
+        },
+        "medical_science/logistics": {
+          "n": 14,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        }
+      },
+      "after": {
+        "all": {
+          "n": 216,
+          "local_share": 0.963,
+          "outside_support": 0.009
+        },
+        "computer_science": {
+          "n": 47,
+          "local_share": 0.936,
+          "outside_support": 0.021
+        },
+        "computer_science/application": {
+          "n": 16,
+          "local_share": 0.812,
+          "outside_support": 0.062
+        },
+        "computer_science/concept": {
+          "n": 25,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "computer_science/logistics": {
+          "n": 6,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "ece": {
+          "n": 51,
+          "local_share": 0.941,
+          "outside_support": 0.0
+        },
+        "ece/application": {
+          "n": 14,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "ece/concept": {
+          "n": 29,
+          "local_share": 0.897,
+          "outside_support": 0.0
+        },
+        "ece/logistics": {
+          "n": 8,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "life_science": {
+          "n": 59,
+          "local_share": 0.983,
+          "outside_support": 0.017
+        },
+        "life_science/application": {
+          "n": 10,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "life_science/concept": {
+          "n": 36,
+          "local_share": 0.972,
+          "outside_support": 0.028
+        },
+        "life_science/logistics": {
+          "n": 13,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "medical_science": {
+          "n": 59,
+          "local_share": 0.983,
+          "outside_support": 0.0
+        },
+        "medical_science/application": {
+          "n": 9,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        },
+        "medical_science/concept": {
+          "n": 36,
+          "local_share": 0.972,
+          "outside_support": 0.0
+        },
+        "medical_science/logistics": {
+          "n": 14,
+          "local_share": 1.0,
+          "outside_support": 0.0
+        }
+      }
+    }
+  },
+  "bme": {
+    "lr": {
+      "before": {
+        "n": 154,
+        "accuracy": 0.766,
+        "local_recall": 0.885,
+        "cloud_recall": 0.312,
+        "outside_support": 0.136
+      },
+      "after": {
+        "n": 154,
+        "accuracy": 0.896,
+        "local_recall": 0.992,
+        "cloud_recall": 0.531,
+        "outside_support": 0.006
+      }
+    },
+    "svm": {
+      "before": {
+        "n": 154,
+        "accuracy": 0.773,
+        "local_recall": 0.885,
+        "cloud_recall": 0.344,
+        "outside_support": 0.136
+      },
+      "after": {
+        "n": 154,
+        "accuracy": 0.903,
+        "local_recall": 0.992,
+        "cloud_recall": 0.562,
+        "outside_support": 0.006
+      }
+    }
+  },
+  "consistency": {
+    "lr": {
+      "before": {
+        "seed_groups": {
+          "groups": 85,
+          "consistent": 0.976
+        },
+        "bme_groups": {
+          "groups": 55,
+          "consistent": 0.818
+        }
+      },
+      "after": {
+        "seed_groups": {
+          "groups": 85,
+          "consistent": 0.965
+        },
+        "bme_groups": {
+          "groups": 55,
+          "consistent": 0.855
+        }
+      }
+    },
+    "svm": {
+      "before": {
+        "seed_groups": {
+          "groups": 85,
+          "consistent": 1.0
+        },
+        "bme_groups": {
+          "groups": 55,
+          "consistent": 0.8
+        }
+      },
+      "after": {
+        "seed_groups": {
+          "groups": 85,
+          "consistent": 0.988
+        },
+        "bme_groups": {
+          "groups": 55,
+          "consistent": 0.873
+        }
+      }
+    },
+    "lr_svm_agreement": {
+      "before": {
+        "s11": 0.991,
+        "bme": 0.994
+      },
+      "after": {
+        "s11": 0.977,
+        "bme": 0.994
+      }
+    }
+  },
+  "seed_cross_validated": {
+    "lr": {
+      "before": {
+        "n": 500,
+        "accuracy": 0.946,
+        "folds": [
+          0.96,
+          0.93,
+          0.96,
+          0.95,
+          0.93
+        ]
+      },
+      "after": {
+        "n": 500,
+        "accuracy": 0.944,
+        "folds": [
+          0.96,
+          0.94,
+          0.94,
+          0.96,
+          0.92
+        ]
+      }
+    },
+    "svm": {
+      "before": {
+        "n": 500,
+        "accuracy": 0.966,
+        "folds": [
+          0.96,
+          0.95,
+          0.98,
+          0.98,
+          0.96
+        ]
+      },
+      "after": {
+        "n": 500,
+        "accuracy": 0.96,
+        "folds": [
+          0.97,
+          0.94,
+          0.97,
+          0.97,
+          0.95
+        ]
+      }
+    }
+  }
+}

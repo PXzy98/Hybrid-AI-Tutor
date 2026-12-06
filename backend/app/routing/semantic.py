@@ -5,7 +5,7 @@ import numpy as np
 from app.core.config import get_settings
 from app.core.registry import routers
 from app.core.schemas import EvidenceAssessment, RouteInput, RouteScore, SemanticAnalysis
-from app.routing import question_type
+from app.routing import course_question, question_type
 from app.routing.evidence import assess_evidence
 from app.routing.models import encode, encode_passages, load_weights, predict_heads
 
@@ -98,6 +98,20 @@ class SemanticRouter:
     def logistics(analysis: SemanticAnalysis) -> bool:
         return LOGISTICS_LOCAL and analysis.question_kind == "logistics"
 
+    @staticmethod
+    def course_question(x: RouteInput, analysis: SemanticAnalysis) -> bool:
+        """Y21: a question about the course itself: logistics (T5), or a lecture or the course as a whole."""
+        return (analysis.question_kind == "logistics"
+                or course_question.is_course_question(x.sanitized_question))
+
+    def course_local(self, x: RouteInput, analysis: SemanticAnalysis, threshold: float) -> bool:
+        """Y21: a capable question about the course itself goes local without the passage-by-passage evidence
+        check: its answer is in the course's own files, and a summary or a calendar row is rarely "the" answer
+        of one passage. The capability gate (the cloud head, the training support) still applies, and a
+        question that needs current information keeps the evidence check."""
+        return (LOGISTICS_LOCAL and self.capable(analysis, threshold) and not analysis.requires_fresh_evidence
+                and self.course_question(x, analysis))
+
     def wants_evidence(self, analysis: SemanticAnalysis, threshold: float) -> bool:
         """Run the evidence models: for a capable question, and for a logistics question (it may go local on
         course-level evidence alone)."""
@@ -131,14 +145,17 @@ class SemanticRouter:
                 else EvidenceAssessment(status="unavailable", reason="Skipped: capability gate did not pass.")
             )
         allowed = capable and (not analysis.requires_evidence or evidence.status == "sufficient")
-        by_logistics = not allowed and self.logistics_local(x, analysis, evidence)
-        allowed = allowed or by_logistics
+        by_course = not allowed and self.course_local(x, analysis, threshold)
+        by_logistics = not allowed and not by_course and self.logistics_local(x, analysis, evidence)
+        allowed = allowed or by_course or by_logistics
         # Final score is a POLICY SCORE. cloud_probability remains a separate classifier output.
         score = analysis.cloud_probability if allowed else max(threshold, analysis.cloud_probability)
         reasons = [
             analysis.reason,
             evidence.reason,
-            "Local: a course logistics question answered from the course's own files."
+            "Local: a question about the course itself, answered from the course's own files."
+            if by_course
+            else "Local: a course logistics question answered from the course's own files."
             if by_logistics
             else "Local capability and evidence conditions passed."
             if allowed

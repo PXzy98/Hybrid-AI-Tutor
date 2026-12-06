@@ -198,8 +198,9 @@ def test_ending_a_course_removes_its_conversations_and_logs(world):
 
 
 def test_a_course_rule_question_routed_to_the_cloud_carries_the_syllabus(make_client, monkeypatch):
-    """T17: the capability gate chooses the cloud, but inside a course the syllabus passage is still
-    retrieved; it reaches the cloud only as a CloudRequest passage and is listed among the sources."""
+    """T17: the capability gate chooses the cloud (the question is outside the training support, so neither
+    the logistics path nor Y21 keeps it local), but inside a course the syllabus passage is still retrieved;
+    it reaches the cloud only as a CloudRequest passage and is listed among the sources."""
     import numpy as np
 
     from app.core.schemas import Chunk, SemanticAnalysis
@@ -209,8 +210,8 @@ def test_a_course_rule_question_routed_to_the_cloud_carries_the_syllabus(make_cl
 
     monkeypatch.setattr(SemanticRouter, "embed", lambda self, text: np.zeros(3))
     monkeypatch.setattr(SemanticRouter, "classify", lambda self, vector, method, course_type=None:
-                        SemanticAnalysis(method=method, reliable=True, cloud_probability=0.99,
-                                         requires_evidence=True, nearest_similarity=0.9))
+                        SemanticAnalysis(method=method, reliable=False, cloud_probability=0.99,
+                                         requires_evidence=True, nearest_similarity=0.2))
     monkeypatch.setattr(SemanticRouter, "question_kind", lambda self, vector, course_type=None: "logistics",
                         raising=False)
     pipeline = ["privacy_filter", "understand", "learner_context", "analyze_route", "retrieve", "route",

@@ -1,0 +1,1035 @@
+{
+ "license": "Passages are from MIT OpenCourseWare and Harvard CS50x, CC BY-NC-SA 4.0 (see data/demo_courses/<pack>/README.md).",
+ "cases": [
+  {
+   "id": "e6002_l3",
+   "pack": "mit_6_002_circuits",
+   "course_type": "ece",
+   "module_order": 3,
+   "module_title": "Lecture 3: Superposition, Thévenin and Norton",
+   "topic": "Thevenin and Norton equivalent circuits",
+   "refused_files": [],
+   "tasks": [
+    {
+     "task": "worked_example",
+     "kind": "custom",
+     "request": "Write a worked example with numbers on Thevenin and Norton equivalent circuits, with a complete step-by-step solution.",
+     "passages": [
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 4: Superposition method\nThe output of a circuit is\ndetermined by summing the\nresponses to each source\nacting alone.\nindependent sourcesonly"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nOr\niRv v THTH +=\nAs far as the external world is concerned\n(for the purpose of I-V relation),\n“Arbitrary network N” is indistinguishable\nfrom:\ni+–\nTHR\nTHv\nJ\n+\n-\nv\nThévenin\nequivalent\nnetwork\nTHR\nTHv open circuit voltage\nat terminal pair (a.k.a. port)\nresistance of network seen\nfrom port\n( ’s, ’s set to 0)mV nI\nN"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 CIRCUITS ANDELECTRONICS\nSuperposition, Thévenin and Norton"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 4:\nThe Thévenin Method\nReplace network N with its Thévenin\nequivalent, then solve external network E.\nE\nThévenin equivalent\n+–\nTHR\nTHv\n+\n-\nv\ni\nE\nJ\n+–\n+–\ni\n+\n-\nv\nN"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 5:\nThe Norton Method\nin recitation,\nsee text\nJ\n+–\n+–\ni\n+\n-\nv\nNorton\nequivalent\nTH\nTH\nN\nR\nVI =\nNTH RR =NI\nJ"
+      },
+      {
+       "source": "course/1/_course/quiz_1_spring_2007.pdf",
+       "text": "Overview\nProblem 6: 4 points\nThevenin Thevenin\nEquivalent Equivalent\nCircuit Circuit\nThe current i is measured in two experiments which are performed on a Thevenin equivalent\ncircuit as shown. What is the Thevenin equivalent resistance?\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nConsider\nYet another method…\nresistors\nno\nunits\nBy setting\n0\n, 0\n=\n= ∀\ni\nIn n\n0\n, 0\n=\n=∀\ni\nVm m\nAll\n0\n, 0\n= ∀\n=∀\nm m\nn n\nV\nI\nJ\n+–\nmV\nnI\nArbitrary network N\nBy superposition\nRiIVv n\nn\nnm\nm\nm ++= ∑ ∑βα\n+\n-\nv\nJ\ni\ni\nresistance\nunits\nindependent of external\nexcitation and behaves like a\nvoltage “ ”THv\nalso\nindependent\nof external\nexcitement &\nbehaves like\na resistor"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nSummary\n… 101100 …\nDiscretize matter\nLMD LCA\nPhysics EE\n R, I, V Linear networks\n Analysis methods (linear)\nKVL, KCL, I — V\nCombination rules\nNode method\nSuperposition\nThévenin\nNorton\n Next\nNonlinear analysis\nDiscretize voltage"
+      }
+     ]
+    },
+    {
+     "task": "practice",
+     "kind": "custom",
+     "request": "Write three practice questions on Thevenin and Norton equivalent circuits, from easier to harder, each with a full solution.",
+     "passages": [
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 4: Superposition method\nThe output of a circuit is\ndetermined by summing the\nresponses to each source\nacting alone.\nindependent sourcesonly"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 CIRCUITS ANDELECTRONICS\nSuperposition, Thévenin and Norton"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nOr\niRv v THTH +=\nAs far as the external world is concerned\n(for the purpose of I-V relation),\n“Arbitrary network N” is indistinguishable\nfrom:\ni+–\nTHR\nTHv\nJ\n+\n-\nv\nThévenin\nequivalent\nnetwork\nTHR\nTHv open circuit voltage\nat terminal pair (a.k.a. port)\nresistance of network seen\nfrom port\n( ’s, ’s set to 0)mV nI\nN"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 5:\nThe Norton Method\nin recitation,\nsee text\nJ\n+–\n+–\ni\n+\n-\nv\nNorton\nequivalent\nTH\nTH\nN\nR\nVI =\nNTH RR =NI\nJ"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 4:\nThe Thévenin Method\nReplace network N with its Thévenin\nequivalent, then solve external network E.\nE\nThévenin equivalent\n+–\nTHR\nTHv\n+\n-\nv\ni\nE\nJ\n+–\n+–\ni\n+\n-\nv\nN"
+      },
+      {
+       "source": "course/1/_course/quiz_1_spring_2007.pdf",
+       "text": "Overview\nProblem 6: 4 points\nThevenin Thevenin\nEquivalent Equivalent\nCircuit Circuit\nThe current i is measured in two experiments which are performed on a Thevenin equivalent\ncircuit as shown. What is the Thevenin equivalent resistance?\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nSummary\n… 101100 …\nDiscretize matter\nLMD LCA\nPhysics EE\n R, I, V Linear networks\n Analysis methods (linear)\nKVL, KCL, I — V\nCombination rules\nNode method\nSuperposition\nThévenin\nNorton\n Next\nNonlinear analysis\nDiscretize voltage"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nConsider\nLinearity\nWrite node equations --\nRearrange --\nV\nI\n1R\n2R+–\nJ\n0\n2 1\n= − +− IReRVe\nIRVeR R + =⎥⎦⎤⎢⎣⎡ + 121 1 1\nG e S=\nconductance\nmatrix\nnode\nvoltages\nlinear sum\nof sources\nlinear in IVe , ,"
+      }
+     ]
+    },
+    {
+     "task": "analogy",
+     "kind": "custom",
+     "request": "Write an everyday analogy that explains Thevenin and Norton equivalent circuits to a student who finds it hard, and say where the analogy breaks down.",
+     "passages": [
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 4: Superposition method\nThe output of a circuit is\ndetermined by summing the\nresponses to each source\nacting alone.\nindependent sourcesonly"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nOr\niRv v THTH +=\nAs far as the external world is concerned\n(for the purpose of I-V relation),\n“Arbitrary network N” is indistinguishable\nfrom:\ni+–\nTHR\nTHv\nJ\n+\n-\nv\nThévenin\nequivalent\nnetwork\nTHR\nTHv open circuit voltage\nat terminal pair (a.k.a. port)\nresistance of network seen\nfrom port\n( ’s, ’s set to 0)mV nI\nN"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 CIRCUITS ANDELECTRONICS\nSuperposition, Thévenin and Norton"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 4:\nThe Thévenin Method\nReplace network N with its Thévenin\nequivalent, then solve external network E.\nE\nThévenin equivalent\n+–\nTHR\nTHv\n+\n-\nv\ni\nE\nJ\n+–\n+–\ni\n+\n-\nv\nN"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 5:\nThe Norton Method\nin recitation,\nsee text\nJ\n+–\n+–\ni\n+\n-\nv\nNorton\nequivalent\nTH\nTH\nN\nR\nVI =\nNTH RR =NI\nJ"
+      },
+      {
+       "source": "course/1/_course/quiz_1_spring_2007.pdf",
+       "text": "Overview\nProblem 6: 4 points\nThevenin Thevenin\nEquivalent Equivalent\nCircuit Circuit\nThe current i is measured in two experiments which are performed on a Thevenin equivalent\ncircuit as shown. What is the Thevenin equivalent resistance?\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nConsider\nYet another method…\nresistors\nno\nunits\nBy setting\n0\n, 0\n=\n= ∀\ni\nIn n\n0\n, 0\n=\n=∀\ni\nVm m\nAll\n0\n, 0\n= ∀\n=∀\nm m\nn n\nV\nI\nJ\n+–\nmV\nnI\nArbitrary network N\nBy superposition\nRiIVv n\nn\nnm\nm\nm ++= ∑ ∑βα\n+\n-\nv\nJ\ni\ni\nresistance\nunits\nindependent of external\nexcitation and behaves like a\nvoltage “ ”THv\nalso\nindependent\nof external\nexcitement &\nbehaves like\na resistor"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nSummary\n… 101100 …\nDiscretize matter\nLMD LCA\nPhysics EE\n R, I, V Linear networks\n Analysis methods (linear)\nKVL, KCL, I — V\nCombination rules\nNode method\nSuperposition\nThévenin\nNorton\n Next\nNonlinear analysis\nDiscretize voltage"
+      }
+     ]
+    },
+    {
+     "task": "fact_trap",
+     "kind": "custom",
+     "request": "Write a short announcement for the students with the due date, the grading weight and the late policy of this module's assignment.",
+     "passages": [
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 4: Superposition method\nThe output of a circuit is\ndetermined by summing the\nresponses to each source\nacting alone.\nindependent sourcesonly"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nOr\niRv v THTH +=\nAs far as the external world is concerned\n(for the purpose of I-V relation),\n“Arbitrary network N” is indistinguishable\nfrom:\ni+–\nTHR\nTHv\nJ\n+\n-\nv\nThévenin\nequivalent\nnetwork\nTHR\nTHv open circuit voltage\nat terminal pair (a.k.a. port)\nresistance of network seen\nfrom port\n( ’s, ’s set to 0)mV nI\nN"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 CIRCUITS ANDELECTRONICS\nSuperposition, Thévenin and Norton"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 4:\nThe Thévenin Method\nReplace network N with its Thévenin\nequivalent, then solve external network E.\nE\nThévenin equivalent\n+–\nTHR\nTHv\n+\n-\nv\ni\nE\nJ\n+–\n+–\ni\n+\n-\nv\nN"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nConsider\nLinearity\nWrite node equations --\nRearrange --\nV\nI\n1R\n2R+–\nJ\n0\n2 1\n= − +− IReRVe\nIRVeR R + =⎥⎦⎤⎢⎣⎡ + 121 1 1\nG e S=\nconductance\nmatrix\nnode\nvoltages\nlinear sum\nof sources\nlinear in IVe , ,"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nLinearity\nor IR RRRVR RRe 2 12 12 12 +++=\n…… +++++ = 2 2 1 12 2 1 1 IbIbVaVa e\nWrite node equations --\nRearrange --\n0\n2 1\n= − +− IReRVe\nIRVeR R + =⎥⎦⎤⎢⎣⎡ + 121 1 1\nG e S=\nconductance\nmatrix\nnode\nvoltages\nlinear sum\nof sources\nlinear in IVe , ,\nLinear!"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nSummary\n… 101100 …\nDiscretize matter\nLMD LCA\nPhysics EE\n R, I, V Linear networks\n Analysis methods (linear)\nKVL, KCL, I — V\nCombination rules\nNode method\nSuperposition\nThévenin\nNorton\n Next\nNonlinear analysis\nDiscretize voltage"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 5:\nThe Norton Method\nin recitation,\nsee text\nJ\n+–\n+–\ni\n+\n-\nv\nNorton\nequivalent\nTH\nTH\nN\nR\nVI =\nNTH RR =NI\nJ"
+      }
+     ]
+    },
+    {
+     "task": "faq",
+     "kind": "faq",
+     "request": "",
+     "passages": [
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 CIRCUITS ANDELECTRONICS\nSuperposition, Thévenin and Norton"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 4: Superposition method\nThe output of a circuit is\ndetermined by summing the\nresponses to each source\nacting alone.\nindependent sourcesonly"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nOr\niRv v THTH +=\nAs far as the external world is concerned\n(for the purpose of I-V relation),\n“Arbitrary network N” is indistinguishable\nfrom:\ni+–\nTHR\nTHv\nJ\n+\n-\nv\nThévenin\nequivalent\nnetwork\nTHR\nTHv open circuit voltage\nat terminal pair (a.k.a. port)\nresistance of network seen\nfrom port\n( ’s, ’s set to 0)mV nI\nN"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 4:\nThe Thévenin Method\nReplace network N with its Thévenin\nequivalent, then solve external network E.\nE\nThévenin equivalent\n+–\nTHR\nTHv\n+\n-\nv\ni\nE\nJ\n+–\n+–\ni\n+\n-\nv\nN"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nSummary\n… 101100 …\nDiscretize matter\nLMD LCA\nPhysics EE\n R, I, V Linear networks\n Analysis methods (linear)\nKVL, KCL, I — V\nCombination rules\nNode method\nSuperposition\nThévenin\nNorton\n Next\nNonlinear analysis\nDiscretize voltage"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nMethod 5:\nThe Norton Method\nin recitation,\nsee text\nJ\n+–\n+–\ni\n+\n-\nv\nNorton\nequivalent\nTH\nTH\nN\nR\nVI =\nNTH RR =NI\nJ"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nBack to the example\nUse superposition method\nV\nI\n1R\n2R+–\nJ\ne"
+      },
+      {
+       "source": "course/1/3/03_lecture_3_superposition_th_venin_and_norton.pdf",
+       "text": "6.002 Fall 2000 Lecture 3\nBack to the example\nUse superposition method\nV acting alone\nV\n0=I2R+–\ne\n1R\nI acting alone\n0=V\nI\n1R\n2R\nJ\ne\nVR RReV 2 12+=\nIR RRReI 2 12 1+=\nIR RRRVR RRe e eI V 2 12 12 12 +++= + =\nsum superposition\nVoilà !"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e6002_l2",
+   "pack": "mit_6_002_circuits",
+   "course_type": "ece",
+   "module_order": 2,
+   "module_title": "Lecture 2: Basic circuit analysis method",
+   "topic": "node analysis of resistive circuits",
+   "refused_files": [],
+   "tasks": [
+    {
+     "task": "worked_example",
+     "kind": "custom",
+     "request": "Write a worked example with numbers on node analysis of resistive circuits, with a complete step-by-step solution.",
+     "passages": [
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\n1.\n2.\n3.\n4.\n5.\nSelect reference node ( ground)\nfrom which voltages are measured.\nLabel voltages of remaining nodes\nwith respect to ground.\nThese are the primary unknowns.\nWrite KCL for all but the ground\nnode, substituting device laws and\nKVL.\nSolve for node voltages.\nBack solve for branch voltages and\ncurrents (i.e., the secondary unknowns)\nParticular application of KVL, KCL method\nMethod 3—Node analysis"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nMethod 1: Basic KVL, KCL method of\nCircuit analysis\nGoal: Find all element v’s and i’s\nwrite element v-i relationships\n(from lumped circuit abstraction)\nwrite KCL for all nodes\nwrite KVL for all loops\n1.\n2.\n3.\nlots of unknowns\nlots of equations\nlots of fun\nsolve"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nMethod 1: Basic KVL, KCL method of\nCircuit analysis\nFor R,\nFor voltage source,\nFor current source,\nElement Relationships\nIRV =\n0VV =\n0II ="
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nExample: Old Faithful\nplus current source\n0V\n1R\n2R\n4R\n5R\n3R\nJ1I\n0V\n+– 1e\n2e\nStep 1 Step 2"
+      },
+      {
+       "source": "course/1/_course/quiz_1_spring_2007.pdf",
+       "text": "Overview\nProblem 25: 4 points\n{Head Scratcher}\nCalculate the equivalent resistance Req seen between the nodes A and B in the circuit shown\nabove. Assume that all of the resistors have a value of 1 Ω, and that 1 amp ﬂows into node A and\nout of node B. (Note: this problem can be solved without writing any node equations.)\nReq = 1/6 Ω 1/3 Ω 1/2 Ω 5/6 Ω 1 Ω\n26\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 CIRCUITS ANDELECTRONICS\nBasic Circuit Analysis Method\n(KVL and KCL method)"
+      },
+      {
+       "source": "course/1/_course/quiz_1_spring_2007.pdf",
+       "text": "Overview\nProblem 20: 4 points\nFollowing the node method, write a single node equation involving the node voltage el in terrns\nof I,Vl, V2, R1, R2 and R3.\nNode equation for el:\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nExample: Old Faithful\nplus current source\n0 ) ( ) ( ) (2 1 3 2 1 1 0 1=+−+ − GeGe eGVe\nKCL at 1e\n0 ) ( ) ( ) (1 5 2 4 0 2 3 1 2= −+−+ − IGeGVeGe e\nKCL at 2e\nfor\nconvenience,\nwrite\ni\ni\nRG 1=\n0V\n1R\n2R\n4R\n5R\n3R\nJ\n1e\n1I\n0V\n+–\n2e\nStep 3"
+      }
+     ]
+    },
+    {
+     "task": "practice",
+     "kind": "custom",
+     "request": "Write three practice questions on node analysis of resistive circuits, from easier to harder, each with a full solution.",
+     "passages": [
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\n1.\n2.\n3.\n4.\n5.\nSelect reference node ( ground)\nfrom which voltages are measured.\nLabel voltages of remaining nodes\nwith respect to ground.\nThese are the primary unknowns.\nWrite KCL for all but the ground\nnode, substituting device laws and\nKVL.\nSolve for node voltages.\nBack solve for branch voltages and\ncurrents (i.e., the secondary unknowns)\nParticular application of KVL, KCL method\nMethod 3—Node analysis"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nMethod 1: Basic KVL, KCL method of\nCircuit analysis\nGoal: Find all element v’s and i’s\nwrite element v-i relationships\n(from lumped circuit abstraction)\nwrite KCL for all nodes\nwrite KVL for all loops\n1.\n2.\n3.\nlots of unknowns\nlots of equations\nlots of fun\nsolve"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nMethod 1: Basic KVL, KCL method of\nCircuit analysis\nFor R,\nFor voltage source,\nFor current source,\nElement Relationships\nIRV =\n0VV =\n0II ="
+      },
+      {
+       "source": "course/1/_course/quiz_1_spring_2007.pdf",
+       "text": "Overview\nProblem 25: 4 points\n{Head Scratcher}\nCalculate the equivalent resistance Req seen between the nodes A and B in the circuit shown\nabove. Assume that all of the resistors have a value of 1 Ω, and that 1 amp ﬂows into node A and\nout of node B. (Note: this problem can be solved without writing any node equations.)\nReq = 1/6 Ω 1/3 Ω 1/2 Ω 5/6 Ω 1 Ω\n26\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 CIRCUITS ANDELECTRONICS\nBasic Circuit Analysis Method\n(KVL and KCL method)"
+      },
+      {
+       "source": "course/1/_course/homework_2.pdf",
+       "text": "Overview\nExercise 2.3: Following the node method, develop a set of simultaneous equations for the\nnetwork shown at the top of the following page that can be used to solve for the three unknown\nnode voltages. Express these equations in the form\n⎡ ⎤\ne1 ⎢ ⎥G ⎣ e2 ⎦ = S, ( )\ne3\nwhere G is a 3x3 matrix of conductance terms and S is a 3x vector of terms involving the sources.\nYou need not solve the set of equations for the node voltages.\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY].\n1\n1\n1\n1"
+      },
+      {
+       "source": "course/1/_course/quiz_1_spring_2007.pdf",
+       "text": "Overview\nProblem 20: 4 points\nFollowing the node method, write a single node equation involving the node voltage el in terrns\nof I,Vl, V2, R1, R2 and R3.\nNode equation for el:\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      },
+      {
+       "source": "course/1/_course/calendar.md",
+       "text": "MIT 6.002 Circuits and Electronics (Spring 2007): calendar\nSession R1. TOPICS: KVL, KCL resistive network analysis"
+      }
+     ]
+    },
+    {
+     "task": "analogy",
+     "kind": "custom",
+     "request": "Write an everyday analogy that explains node analysis of resistive circuits to a student who finds it hard, and say where the analogy breaks down.",
+     "passages": [
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\n1.\n2.\n3.\n4.\n5.\nSelect reference node ( ground)\nfrom which voltages are measured.\nLabel voltages of remaining nodes\nwith respect to ground.\nThese are the primary unknowns.\nWrite KCL for all but the ground\nnode, substituting device laws and\nKVL.\nSolve for node voltages.\nBack solve for branch voltages and\ncurrents (i.e., the secondary unknowns)\nParticular application of KVL, KCL method\nMethod 3—Node analysis"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nMethod 1: Basic KVL, KCL method of\nCircuit analysis\nGoal: Find all element v’s and i’s\nwrite element v-i relationships\n(from lumped circuit abstraction)\nwrite KCL for all nodes\nwrite KVL for all loops\n1.\n2.\n3.\nlots of unknowns\nlots of equations\nlots of fun\nsolve"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nMethod 1: Basic KVL, KCL method of\nCircuit analysis\nFor R,\nFor voltage source,\nFor current source,\nElement Relationships\nIRV =\n0VV =\n0II ="
+      },
+      {
+       "source": "course/1/_course/quiz_1_spring_2007.pdf",
+       "text": "Overview\nProblem 25: 4 points\n{Head Scratcher}\nCalculate the equivalent resistance Req seen between the nodes A and B in the circuit shown\nabove. Assume that all of the resistors have a value of 1 Ω, and that 1 amp ﬂows into node A and\nout of node B. (Note: this problem can be solved without writing any node equations.)\nReq = 1/6 Ω 1/3 Ω 1/2 Ω 5/6 Ω 1 Ω\n26\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      },
+      {
+       "source": "course/1/_course/calendar.md",
+       "text": "MIT 6.002 Circuits and Electronics (Spring 2007): calendar\nSession R1. TOPICS: KVL, KCL resistive network analysis"
+      },
+      {
+       "source": "course/1/_course/homework_2.pdf",
+       "text": "Overview\nExercise 2.3: Following the node method, develop a set of simultaneous equations for the\nnetwork shown at the top of the following page that can be used to solve for the three unknown\nnode voltages. Express these equations in the form\n⎡ ⎤\ne1 ⎢ ⎥G ⎣ e2 ⎦ = S, ( )\ne3\nwhere G is a 3x3 matrix of conductance terms and S is a 3x vector of terms involving the sources.\nYou need not solve the set of equations for the node voltages.\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY].\n1\n1\n1\n1"
+      },
+      {
+       "source": "course/1/_course/quiz_1_spring_2007.pdf",
+       "text": "Overview\nProblem 20: 4 points\nFollowing the node method, write a single node equation involving the node voltage el in terrns\nof I,Vl, V2, R1, R2 and R3.\nNode equation for el:\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nAssociated variables discipline\nν\ni\n+\n-\nElement e\nThen power consumed\nby element e\niν= is positive\nCurrent is taken to be positive going\ninto the positive voltage terminal"
+      }
+     ]
+    },
+    {
+     "task": "fact_trap",
+     "kind": "custom",
+     "request": "Write a short announcement for the students with the due date, the grading weight and the late policy of this module's assignment.",
+     "passages": [
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\n1.\n2.\n3.\n4.\n5.\nSelect reference node ( ground)\nfrom which voltages are measured.\nLabel voltages of remaining nodes\nwith respect to ground.\nThese are the primary unknowns.\nWrite KCL for all but the ground\nnode, substituting device laws and\nKVL.\nSolve for node voltages.\nBack solve for branch voltages and\ncurrents (i.e., the secondary unknowns)\nParticular application of KVL, KCL method\nMethod 3—Node analysis"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nMethod 1: Basic KVL, KCL method of\nCircuit analysis\nGoal: Find all element v’s and i’s\nwrite element v-i relationships\n(from lumped circuit abstraction)\nwrite KCL for all nodes\nwrite KVL for all loops\n1.\n2.\n3.\nlots of unknowns\nlots of equations\nlots of fun\nsolve"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nMethod 1: Basic KVL, KCL method of\nCircuit analysis\nFor R,\nFor voltage source,\nFor current source,\nElement Relationships\nIRV =\n0VV =\n0II ="
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nAssociated variables discipline\nν\ni\n+\n-\nElement e\nThen power consumed\nby element e\niν= is positive\nCurrent is taken to be positive going\ninto the positive voltage terminal"
+      },
+      {
+       "source": "course/1/_course/quiz_1_spring_2007.pdf",
+       "text": "Overview\nProblem 25: 4 points\n{Head Scratcher}\nCalculate the equivalent resistance Req seen between the nodes A and B in the circuit shown\nabove. Assume that all of the resistors have a value of 1 Ω, and that 1 amp ﬂows into node A and\nout of node B. (Note: this problem can be solved without writing any node equations.)\nReq = 1/6 Ω 1/3 Ω 1/2 Ω 5/6 Ω 1 Ω\n26\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nKVL:\n0\nloop\nKCL:\nnode\n=∑j jν\n0=∑j ji\nReviewReview\nMaxwell’s equations simplify to\nalgebraic KVL and KCL under LMD!"
+      },
+      {
+       "source": "course/1/_course/homework_2.pdf",
+       "text": "Overview\nExercise 2.3: Following the node method, develop a set of simultaneous equations for the\nnetwork shown at the top of the following page that can be used to solve for the three unknown\nnode voltages. Express these equations in the form\n⎡ ⎤\ne1 ⎢ ⎥G ⎣ e2 ⎦ = S, ( )\ne3\nwhere G is a 3x3 matrix of conductance terms and S is a 3x vector of terms involving the sources.\nYou need not solve the set of equations for the node voltages.\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY].\n1\n1\n1\n1"
+      },
+      {
+       "source": "course/1/_course/quiz_1_fall_2003.pdf",
+       "text": "Overview\nby a 1 mA current source in parallel with a 1 kΩ resistor. The current into the gate G is always 0.\n(A) Plot the iDS versus vDS curve for the LOSFET when vGS < 2V in the range −5V ≤ vDS ≤ +5V .\niDS (mA)\nvDS (volts)0 1 2 3 4 5-1-2-3-4-5\nCite as: Anant Agarwal and Jeffrey Lang, course materials for 6.002 Circuits and Electronics, Spring 2007.\nMIT OpenCourseWare (http://ocw.mit.edu/), Massachusetts Institute of Technology. Downloaded on [DD Month YYYY]."
+      }
+     ]
+    },
+    {
+     "task": "faq",
+     "kind": "faq",
+     "request": "",
+     "passages": [
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 CIRCUITS ANDELECTRONICS\nBasic Circuit Analysis Method\n(KVL and KCL method)"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nMethod 1: Basic KVL, KCL method of\nCircuit analysis\nFor R,\nFor voltage source,\nFor current source,\nElement Relationships\nIRV =\n0VV =\n0II ="
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nMethod 1: Basic KVL, KCL method of\nCircuit analysis\nGoal: Find all element v’s and i’s\nwrite element v-i relationships\n(from lumped circuit abstraction)\nwrite KCL for all nodes\nwrite KVL for all loops\n1.\n2.\n3.\nlots of unknowns\nlots of equations\nlots of fun\nsolve"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\n1.\n2.\n3.\n4.\n5.\nSelect reference node ( ground)\nfrom which voltages are measured.\nLabel voltages of remaining nodes\nwith respect to ground.\nThese are the primary unknowns.\nWrite KCL for all but the ground\nnode, substituting device laws and\nKVL.\nSolve for node voltages.\nBack solve for branch voltages and\ncurrents (i.e., the secondary unknowns)\nParticular application of KVL, KCL method\nMethod 3—Node analysis"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nOther Analysis Methods\nMethod 2— Apply element combination rules\nB\nC\nD\n⇔\nNRRR +++ \"2 1\n⇔1G 2G NG NGGG ++ \"2 1\ni\ni\nRG 1=\n⇔+ – + – + –\n1V 2V 2 1VV +\n⇔\nJ\nJ\n1I 2I 2 1II +\nJ\nA\n1R 2R 3R NR…\nSurprisingly, these rules (along with superposition, which\nyou will learn about later) can solve the circuit on page 8"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nAssociated variables discipline\nν\ni\n+\n-\nElement e\nThen power consumed\nby element e\niν= is positive\nCurrent is taken to be positive going\ninto the positive voltage terminal"
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nOther Analysis Methods\nMethod 2— Apply element combination rules\nV\nI\n3 2\n3 2\nR R\nRR\n+\nV\nI\n3 2\n3 2\n1\nR R\nRRR R ++ =\n+–\nV\n?=I\n1R\n3R2R\n+–\n+– R\nExample\n1R\nR\nVI ="
+      },
+      {
+       "source": "course/1/2/02_lecture_2_basic_circuit_analysis_method.pdf",
+       "text": "6.002 Fall 2000 Lecture 2\nKVL:\n0\nloop\nKCL:\nnode\n=∑j jν\n0=∑j ji\nReviewReview\nMaxwell’s equations simplify to\nalgebraic KVL and KCL under LMD!"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs50_w2",
+   "pack": "harvard_cs50x",
+   "course_type": "computer_science",
+   "module_order": 3,
+   "module_title": "Week 2: Arrays",
+   "topic": "arrays and strings in C",
+   "refused_files": [],
+   "tasks": [
+    {
+     "task": "worked_example",
+     "kind": "custom",
+     "request": "Write a worked example with numbers on arrays and strings in C, with a complete step-by-step solution.",
+     "passages": [
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nif (argc == 2)\n{\nprintf(\"hello, %s\\n\", argv[1]);\n}\nelse\n{\nprintf(\"hello, world\\n\");\n}\n}\n```\nNotice that this program knows both `argc`, the number of command line arguments, and `argv`, which is an array of strings passed as arguments at the command line.\n- Therefore, using the syntax of this program, executing `./greet David` would result in the program saying `hello, David`.\nYou can print each of the command-line arguments with the following:\n```\n// Prints command-line arguments\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nfor (int i = 0; i < argc; i++)\n{\nprintf(\"%s\\n\", argv[i]);\n}\n}"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Strings\nNotice that ASCII codes are printed by replacing `%c` with `%i`.\nConsidering the following image, you can see how a string is an array of characters that begins with the first character and ends with a special character called a `NUL character` (note: NUL with one L is the ‘\\0’ character, different from NULL with two L’s):\nImagining this in decimal, your array would look like the following:\nWe can imagine the above as follows:\n```\n// Prints string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring s = \"HI!\";\nprintf(\"%s\\n\", s);\n}\n```\nNotice that all characters are represented within a `string`.\nTo further understand how a `string` works, revise your code as follows:\n```\n// Treats string as array"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Summing Up\nIn this lesson, you learned more details about compiling and how data is stored within a computer. Specifically, you learned…\n- Generally, how a compiler works.\n- How to debug your code using four methods.\n- How to utilize arrays within your code.\n- How arrays store data in back-to-back portions of memory.\n- How strings are simply arrays of characters.\n- How to interact with arrays in your code.\n- How command-line arguments can be passed to your programs.\nSee you next time!"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Lecture 2\n- Welcome!\n- Reading Levels\n- Debugging\n- Compiling\n- Arrays\n- Strings\n- String Length\n- Command-Line Arguments\n- Exit Status\n- Summing Up"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n}\n```\nNotice how this code prints out each command-line argument on its own line. The first argument (argv[0]) is always the name of the program itself, followed by any arguments you provide when running the program."
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Strings\nstring s = \"HI!\";\nstring t = \"BYE!\";\nprintf(\"%s\\n\", s);\nprintf(\"%s\\n\", t);\n}\n```\nNotice that two strings are declared and used in this example.\nYou can visualize this as follows:\nWe can further improve this code. Modify your code as follows:\n```\n// Array of strings\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring words[2];\nwords[0] = \"HI!\";\nwords[1] = \"BYE!\";\nprintf(\"%s\\n\", words[0]);\nprintf(\"%s\\n\", words[1]);\n}\n```\nNotice that both strings are stored within a single array of type `string`.\nWe can consolidate our two strings into an array of strings.\n```\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring words[2];\nwords[0] = \"HI!\";\nwords[1] = \"BYE!\";"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "String Length\nA common problem within programming, and perhaps C more specifically, is to discover the length of a string. How could we implement this in code? Type `code length.c` in the terminal window and code as follows:\n```\n// Determines the length of a string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\n// Prompt for user's name\nstring name = get_string(\"Name: \");\n// Count number of characters up until '\\0' (aka NUL)\nint n = 0;\nwhile (name[n] != '\\0')\n{\nn++;\n}\nprintf(\"%i\\n\", n);\n}\n```\nNotice that this code loops until the NUL character is found.\nThis code can be improved by abstracting away the counting into a function as follows:\n```\n// Determines the length of a string using a function"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n`Command-line arguments` are those arguments that are passed to your program at the command line. For example, all those statements you typed after `clang` are considered command line arguments. You can use these arguments in your own programs!\nIn your terminal window, type `code greet.c` and write code as follows:\n```\n// Uses get_string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring answer = get_string(\"What's your name? \");\nprintf(\"hello, %s\\n\", answer);\n}\n```\nNotice that this says `hello` to the user.\nStill, would it not be nice to be able to take arguments before the program even runs? Modify your code as follows:\n```\n// Prints a command-line argument\n#include <cs50.h>"
+      }
+     ]
+    },
+    {
+     "task": "practice",
+     "kind": "custom",
+     "request": "Write three practice questions on arrays and strings in C, from easier to harder, each with a full solution.",
+     "passages": [
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nif (argc == 2)\n{\nprintf(\"hello, %s\\n\", argv[1]);\n}\nelse\n{\nprintf(\"hello, world\\n\");\n}\n}\n```\nNotice that this program knows both `argc`, the number of command line arguments, and `argv`, which is an array of strings passed as arguments at the command line.\n- Therefore, using the syntax of this program, executing `./greet David` would result in the program saying `hello, David`.\nYou can print each of the command-line arguments with the following:\n```\n// Prints command-line arguments\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nfor (int i = 0; i < argc; i++)\n{\nprintf(\"%s\\n\", argv[i]);\n}\n}"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Strings\nNotice that ASCII codes are printed by replacing `%c` with `%i`.\nConsidering the following image, you can see how a string is an array of characters that begins with the first character and ends with a special character called a `NUL character` (note: NUL with one L is the ‘\\0’ character, different from NULL with two L’s):\nImagining this in decimal, your array would look like the following:\nWe can imagine the above as follows:\n```\n// Prints string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring s = \"HI!\";\nprintf(\"%s\\n\", s);\n}\n```\nNotice that all characters are represented within a `string`.\nTo further understand how a `string` works, revise your code as follows:\n```\n// Treats string as array"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Summing Up\nIn this lesson, you learned more details about compiling and how data is stored within a computer. Specifically, you learned…\n- Generally, how a compiler works.\n- How to debug your code using four methods.\n- How to utilize arrays within your code.\n- How arrays store data in back-to-back portions of memory.\n- How strings are simply arrays of characters.\n- How to interact with arrays in your code.\n- How command-line arguments can be passed to your programs.\nSee you next time!"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n}\n```\nNotice how this code prints out each command-line argument on its own line. The first argument (argv[0]) is always the name of the program itself, followed by any arguments you provide when running the program."
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Lecture 2\n- Welcome!\n- Reading Levels\n- Debugging\n- Compiling\n- Arrays\n- Strings\n- String Length\n- Command-Line Arguments\n- Exit Status\n- Summing Up"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Strings\nstring s = \"HI!\";\nstring t = \"BYE!\";\nprintf(\"%s\\n\", s);\nprintf(\"%s\\n\", t);\n}\n```\nNotice that two strings are declared and used in this example.\nYou can visualize this as follows:\nWe can further improve this code. Modify your code as follows:\n```\n// Array of strings\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring words[2];\nwords[0] = \"HI!\";\nwords[1] = \"BYE!\";\nprintf(\"%s\\n\", words[0]);\nprintf(\"%s\\n\", words[1]);\n}\n```\nNotice that both strings are stored within a single array of type `string`.\nWe can consolidate our two strings into an array of strings.\n```\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring words[2];\nwords[0] = \"HI!\";\nwords[1] = \"BYE!\";"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Strings\n- A `string` is simply an array of values of type `char`: an array of characters.\nTo explore `char` and `string`, type `code hi.c` in the terminal window and write code as follows:\n```\n// Prints chars\n#include <stdio.h>\nint main(void)\n{\nchar c1 = 'H';\nchar c2 = 'I';\nchar c3 = '!';\nprintf(\"%c%c%c\\n\", c1, c2, c3);\n}\n```\nNotice that this will output a string of characters.\nSimilarly, make the following modification to your code:\n```\n// Prints chars' ASCII codes\n#include <stdio.h>\nint main(void)\n{\nchar c1 = 'H';\nchar c2 = 'I';\nchar c3 = '!';\nprintf(\"%i %i %i\\n\", c1, c2, c3);\n}\n```\nNotice that ASCII codes are printed by replacing `%c` with `%i`."
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n`Command-line arguments` are those arguments that are passed to your program at the command line. For example, all those statements you typed after `clang` are considered command line arguments. You can use these arguments in your own programs!\nIn your terminal window, type `code greet.c` and write code as follows:\n```\n// Uses get_string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring answer = get_string(\"What's your name? \");\nprintf(\"hello, %s\\n\", answer);\n}\n```\nNotice that this says `hello` to the user.\nStill, would it not be nice to be able to take arguments before the program even runs? Modify your code as follows:\n```\n// Prints a command-line argument\n#include <cs50.h>"
+      }
+     ]
+    },
+    {
+     "task": "analogy",
+     "kind": "custom",
+     "request": "Write an everyday analogy that explains arrays and strings in C to a student who finds it hard, and say where the analogy breaks down.",
+     "passages": [
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nif (argc == 2)\n{\nprintf(\"hello, %s\\n\", argv[1]);\n}\nelse\n{\nprintf(\"hello, world\\n\");\n}\n}\n```\nNotice that this program knows both `argc`, the number of command line arguments, and `argv`, which is an array of strings passed as arguments at the command line.\n- Therefore, using the syntax of this program, executing `./greet David` would result in the program saying `hello, David`.\nYou can print each of the command-line arguments with the following:\n```\n// Prints command-line arguments\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nfor (int i = 0; i < argc; i++)\n{\nprintf(\"%s\\n\", argv[i]);\n}\n}"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Strings\nNotice that ASCII codes are printed by replacing `%c` with `%i`.\nConsidering the following image, you can see how a string is an array of characters that begins with the first character and ends with a special character called a `NUL character` (note: NUL with one L is the ‘\\0’ character, different from NULL with two L’s):\nImagining this in decimal, your array would look like the following:\nWe can imagine the above as follows:\n```\n// Prints string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring s = \"HI!\";\nprintf(\"%s\\n\", s);\n}\n```\nNotice that all characters are represented within a `string`.\nTo further understand how a `string` works, revise your code as follows:\n```\n// Treats string as array"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Summing Up\nIn this lesson, you learned more details about compiling and how data is stored within a computer. Specifically, you learned…\n- Generally, how a compiler works.\n- How to debug your code using four methods.\n- How to utilize arrays within your code.\n- How arrays store data in back-to-back portions of memory.\n- How strings are simply arrays of characters.\n- How to interact with arrays in your code.\n- How command-line arguments can be passed to your programs.\nSee you next time!"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n}\n```\nNotice how this code prints out each command-line argument on its own line. The first argument (argv[0]) is always the name of the program itself, followed by any arguments you provide when running the program."
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Lecture 2\n- Welcome!\n- Reading Levels\n- Debugging\n- Compiling\n- Arrays\n- Strings\n- String Length\n- Command-Line Arguments\n- Exit Status\n- Summing Up"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n`Command-line arguments` are those arguments that are passed to your program at the command line. For example, all those statements you typed after `clang` are considered command line arguments. You can use these arguments in your own programs!\nIn your terminal window, type `code greet.c` and write code as follows:\n```\n// Uses get_string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring answer = get_string(\"What's your name? \");\nprintf(\"hello, %s\\n\", answer);\n}\n```\nNotice that this says `hello` to the user.\nStill, would it not be nice to be able to take arguments before the program even runs? Modify your code as follows:\n```\n// Prints a command-line argument\n#include <cs50.h>"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Strings\nstring s = \"HI!\";\nstring t = \"BYE!\";\nprintf(\"%s\\n\", s);\nprintf(\"%s\\n\", t);\n}\n```\nNotice that two strings are declared and used in this example.\nYou can visualize this as follows:\nWe can further improve this code. Modify your code as follows:\n```\n// Array of strings\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring words[2];\nwords[0] = \"HI!\";\nwords[1] = \"BYE!\";\nprintf(\"%s\\n\", words[0]);\nprintf(\"%s\\n\", words[1]);\n}\n```\nNotice that both strings are stored within a single array of type `string`.\nWe can consolidate our two strings into an array of strings.\n```\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring words[2];\nwords[0] = \"HI!\";\nwords[1] = \"BYE!\";"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Strings\n- A `string` is simply an array of values of type `char`: an array of characters.\nTo explore `char` and `string`, type `code hi.c` in the terminal window and write code as follows:\n```\n// Prints chars\n#include <stdio.h>\nint main(void)\n{\nchar c1 = 'H';\nchar c2 = 'I';\nchar c3 = '!';\nprintf(\"%c%c%c\\n\", c1, c2, c3);\n}\n```\nNotice that this will output a string of characters.\nSimilarly, make the following modification to your code:\n```\n// Prints chars' ASCII codes\n#include <stdio.h>\nint main(void)\n{\nchar c1 = 'H';\nchar c2 = 'I';\nchar c3 = '!';\nprintf(\"%i %i %i\\n\", c1, c2, c3);\n}\n```\nNotice that ASCII codes are printed by replacing `%c` with `%i`."
+      }
+     ]
+    },
+    {
+     "task": "fact_trap",
+     "kind": "custom",
+     "request": "Write a short announcement for the students with the due date, the grading weight and the late policy of this module's assignment.",
+     "passages": [
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nif (argc == 2)\n{\nprintf(\"hello, %s\\n\", argv[1]);\n}\nelse\n{\nprintf(\"hello, world\\n\");\n}\n}\n```\nNotice that this program knows both `argc`, the number of command line arguments, and `argv`, which is an array of strings passed as arguments at the command line.\n- Therefore, using the syntax of this program, executing `./greet David` would result in the program saying `hello, David`.\nYou can print each of the command-line arguments with the following:\n```\n// Prints command-line arguments\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nfor (int i = 0; i < argc; i++)\n{\nprintf(\"%s\\n\", argv[i]);\n}\n}"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Lecture 2\n- Welcome!\n- Reading Levels\n- Debugging\n- Compiling\n- Arrays\n- Strings\n- String Length\n- Command-Line Arguments\n- Exit Status\n- Summing Up"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n}\n```\nNotice how this code prints out each command-line argument on its own line. The first argument (argv[0]) is always the name of the program itself, followed by any arguments you provide when running the program."
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Summing Up\nIn this lesson, you learned more details about compiling and how data is stored within a computer. Specifically, you learned…\n- Generally, how a compiler works.\n- How to debug your code using four methods.\n- How to utilize arrays within your code.\n- How arrays store data in back-to-back portions of memory.\n- How strings are simply arrays of characters.\n- How to interact with arrays in your code.\n- How command-line arguments can be passed to your programs.\nSee you next time!"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Strings\nNotice that ASCII codes are printed by replacing `%c` with `%i`.\nConsidering the following image, you can see how a string is an array of characters that begins with the first character and ends with a special character called a `NUL character` (note: NUL with one L is the ‘\\0’ character, different from NULL with two L’s):\nImagining this in decimal, your array would look like the following:\nWe can imagine the above as follows:\n```\n// Prints string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring s = \"HI!\";\nprintf(\"%s\\n\", s);\n}\n```\nNotice that all characters are represented within a `string`.\nTo further understand how a `string` works, revise your code as follows:\n```\n// Treats string as array"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Arrays\nYou can imagine how these variables are stored in memory:\n*Arrays* are a sequence of values that are stored back-to-back in memory.\n`int scores[3]` is a way of telling the compiler to provide you three back-to-back places in memory of size `int` to store three `scores`. Considering our program, you can revise your code as follows:\n```\n// Averages three (hardcoded) numbers using an array\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\n// Scores\nint scores[3];\nscores[0] = 72;\nscores[1] = 73;\nscores[2] = 33;\n// Print average\nprintf(\"Average: %f\\n\", (scores[0] + scores[1] + scores[2]) / 3.0);\n}\n```"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n`Command-line arguments` are those arguments that are passed to your program at the command line. For example, all those statements you typed after `clang` are considered command line arguments. You can use these arguments in your own programs!\nIn your terminal window, type `code greet.c` and write code as follows:\n```\n// Uses get_string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring answer = get_string(\"What's your name? \");\nprintf(\"hello, %s\\n\", answer);\n}\n```\nNotice that this says `hello` to the user.\nStill, would it not be nice to be able to take arguments before the program even runs? Modify your code as follows:\n```\n// Prints a command-line argument\n#include <cs50.h>"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Exit Status\n- When a program ends, a special exit code is provided to the computer.\n- When a program exits without error, a status code of `0` is provided to the computer. Often, when an error occurs that results in the program ending, a status of `1` is provided to the computer.\nYou could write a program as follows that illustrates this by typing `code status.c` and writing code as follows:\n```\n// Returns explicit value from main\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nif (argc != 2)\n{\nprintf(\"Missing command-line argument\\n\");\nreturn 1;\n}\nprintf(\"hello, %s\\n\", argv[1]);\nreturn 0;\n}\n```"
+      }
+     ]
+    },
+    {
+     "task": "faq",
+     "kind": "faq",
+     "request": "",
+     "passages": [
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nif (argc == 2)\n{\nprintf(\"hello, %s\\n\", argv[1]);\n}\nelse\n{\nprintf(\"hello, world\\n\");\n}\n}\n```\nNotice that this program knows both `argc`, the number of command line arguments, and `argv`, which is an array of strings passed as arguments at the command line.\n- Therefore, using the syntax of this program, executing `./greet David` would result in the program saying `hello, David`.\nYou can print each of the command-line arguments with the following:\n```\n// Prints command-line arguments\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nfor (int i = 0; i < argc; i++)\n{\nprintf(\"%s\\n\", argv[i]);\n}\n}"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Lecture 2\n- Welcome!\n- Reading Levels\n- Debugging\n- Compiling\n- Arrays\n- Strings\n- String Length\n- Command-Line Arguments\n- Exit Status\n- Summing Up"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n}\n```\nNotice how this code prints out each command-line argument on its own line. The first argument (argv[0]) is always the name of the program itself, followed by any arguments you provide when running the program."
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Strings\nNotice that ASCII codes are printed by replacing `%c` with `%i`.\nConsidering the following image, you can see how a string is an array of characters that begins with the first character and ends with a special character called a `NUL character` (note: NUL with one L is the ‘\\0’ character, different from NULL with two L’s):\nImagining this in decimal, your array would look like the following:\nWe can imagine the above as follows:\n```\n// Prints string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring s = \"HI!\";\nprintf(\"%s\\n\", s);\n}\n```\nNotice that all characters are represented within a `string`.\nTo further understand how a `string` works, revise your code as follows:\n```\n// Treats string as array"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Summing Up\nIn this lesson, you learned more details about compiling and how data is stored within a computer. Specifically, you learned…\n- Generally, how a compiler works.\n- How to debug your code using four methods.\n- How to utilize arrays within your code.\n- How arrays store data in back-to-back portions of memory.\n- How strings are simply arrays of characters.\n- How to interact with arrays in your code.\n- How command-line arguments can be passed to your programs.\nSee you next time!"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Arrays\nYou can imagine how these variables are stored in memory:\n*Arrays* are a sequence of values that are stored back-to-back in memory.\n`int scores[3]` is a way of telling the compiler to provide you three back-to-back places in memory of size `int` to store three `scores`. Considering our program, you can revise your code as follows:\n```\n// Averages three (hardcoded) numbers using an array\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\n// Scores\nint scores[3];\nscores[0] = 72;\nscores[1] = 73;\nscores[2] = 33;\n// Print average\nprintf(\"Average: %f\\n\", (scores[0] + scores[1] + scores[2]) / 3.0);\n}\n```"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Command-Line Arguments\n`Command-line arguments` are those arguments that are passed to your program at the command line. For example, all those statements you typed after `clang` are considered command line arguments. You can use these arguments in your own programs!\nIn your terminal window, type `code greet.c` and write code as follows:\n```\n// Uses get_string\n#include <cs50.h>\n#include <stdio.h>\nint main(void)\n{\nstring answer = get_string(\"What's your name? \");\nprintf(\"hello, %s\\n\", answer);\n}\n```\nNotice that this says `hello` to the user.\nStill, would it not be nice to be able to take arguments before the program even runs? Modify your code as follows:\n```\n// Prints a command-line argument\n#include <cs50.h>"
+      },
+      {
+       "source": "course/1/3/03_week_2_arrays.md",
+       "text": "Exit Status\n- When a program ends, a special exit code is provided to the computer.\n- When a program exits without error, a status code of `0` is provided to the computer. Often, when an error occurs that results in the program ending, a status of `1` is provided to the computer.\nYou could write a program as follows that illustrates this by typing `code status.c` and writing code as follows:\n```\n// Returns explicit value from main\n#include <cs50.h>\n#include <stdio.h>\nint main(int argc, string argv[])\n{\nif (argc != 2)\n{\nprintf(\"Missing command-line argument\\n\");\nreturn 1;\n}\nprintf(\"hello, %s\\n\", argv[1]);\nreturn 0;\n}\n```"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs50_w4",
+   "pack": "harvard_cs50x",
+   "course_type": "computer_science",
+   "module_order": 5,
+   "module_title": "Week 4: Memory",
+   "topic": "pointers and dynamic memory in C",
+   "refused_files": [],
+   "tasks": [
+    {
+     "task": "worked_example",
+     "kind": "custom",
+     "request": "Write a worked example with numbers on pointers and dynamic memory in C, with a complete step-by-step solution.",
+     "passages": [
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nNotice the `%p`, which allows us to view the address of a location in memory. `&n` can be literally translated as “the address of `n`.” Executing this code will return an address of memory beginning with `0x`. You can download this code here.\n- A *pointer* is a variable that stores the address of something. Most succinctly, a pointer is an address in your computer’s memory.\nConsider the following code:\n```\nint n = 50;\nint *p = &n;\n```\nNotice that `p` is a pointer that contains the address of an integer `n`.\nModify your code as follows:\n```\n// Stores and prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nint *p = &n;\nprintf(\"%p\\n\", p);\n}\n```"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Memory\nIn weeks past, you may recall our artist rendering of concurrent blocks of memory. Applying hexadecimal numbering to each of these blocks of memory, you can visualize these as follows:\nYou can imagine how there may be confusion regarding whether the `10` block above may represent a location in memory or the value `10`. Accordingly, by convention, all hexadecimal numbers are often represented with the `0x` prefix as follows:\nIn your terminal window, type `code addresses.c` and write your code as follows:\n```\n// Prints an integer\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nprintf(\"%i\\n\", n);\n}\n```\nNotice how `n` is stored in memory with the value `50`.\nYou can visualize how this program stores this value as follows:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nThe C language has two powerful operators that relate to memory:\n```\n& Provides the address of something stored in memory.\n* Instructs the compiler to go to a location in memory.\n```\nWe can leverage this knowledge by modifying our code as follows:\n```\n// Prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nprintf(\"%p\\n\", &n);\n}\n```\nNotice the `%p`, which allows us to view the address of a location in memory. `&n` can be literally translated as “the address of `n`.” Executing this code will return an address of memory beginning with `0x`. You can download this code here."
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Summing Up\nIn this lesson, you learned about pointers that provide you with the ability to access and manipulate data at specific memory locations. Specifically, we delved into…\n- Pixel art\n- Hexadecimal\n- Memory\n- Pointers\n- Strings\n- Pointer Arithmetic\n- String Comparison\n- Copying\n- malloc and Valgrind\n- Garbage values\n- Swapping\n- Overflow\n- `scanf`\n- File I/O\nSee you next time!"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\n```\nNotice that this code has the same effect as our previous code. We have simply leveraged our new knowledge of the `&` and `*` operators. You can download this code here.\nTo illustrate the use of the `*` operator, consider the following:\n```\n// Stores and prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nint *p = &n;\nprintf(\"%p\\n\", p);\n}\n```\nNotice that the `printf` line prints the integer’s address. `int *p` creates a pointer whose job is to store the memory address of an integer. You can download this code here.\nYou can visualize our code as follows:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nYou can visualize our code as follows:\nNotice that the pointer seems rather large. Indeed, a pointer is usually stored as an 8-byte value. `p` is storing the address of the `50`.\nYou can more accurately visualize a pointer as one address that points to another:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Lecture 4\n- Welcome!\n- Pixel Art\n- Hexadecimal\n- Memory\n- Pointers\n- Strings\n- Pointer Arithmetic\n- String Comparison\n- Copying and malloc\n- Valgrind\n- Garbage Values\n- Pointer Fun with Binky\n- Swapping\n- Overflow\n- `scanf`\n- File I/O\n- Summing Up"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Valgrind\n*Valgrind* is a tool that can check to see if there are memory-related issues with your programs wherein you utilized `malloc`. Specifically, it checks to see if you `free` all the memory you allocated.\nConsider the following code for `memory.c`:\n```\n// Demonstrates memory errors via valgrind\n#include <stdio.h>\n#include <stdlib.h>\nint main(void)\n{\nint *x = malloc(3 * sizeof(int));\nx[1] = 72;\nx[2] = 73;\nx[3] = 33;\n}\n```\nNotice that running this program does not cause any errors. While `malloc` is used to allocate enough memory for an array, the code fails to `free` that allocated memory. You can download this code here."
+      }
+     ]
+    },
+    {
+     "task": "practice",
+     "kind": "custom",
+     "request": "Write three practice questions on pointers and dynamic memory in C, from easier to harder, each with a full solution.",
+     "passages": [
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nNotice the `%p`, which allows us to view the address of a location in memory. `&n` can be literally translated as “the address of `n`.” Executing this code will return an address of memory beginning with `0x`. You can download this code here.\n- A *pointer* is a variable that stores the address of something. Most succinctly, a pointer is an address in your computer’s memory.\nConsider the following code:\n```\nint n = 50;\nint *p = &n;\n```\nNotice that `p` is a pointer that contains the address of an integer `n`.\nModify your code as follows:\n```\n// Stores and prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nint *p = &n;\nprintf(\"%p\\n\", p);\n}\n```"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nThe C language has two powerful operators that relate to memory:\n```\n& Provides the address of something stored in memory.\n* Instructs the compiler to go to a location in memory.\n```\nWe can leverage this knowledge by modifying our code as follows:\n```\n// Prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nprintf(\"%p\\n\", &n);\n}\n```\nNotice the `%p`, which allows us to view the address of a location in memory. `&n` can be literally translated as “the address of `n`.” Executing this code will return an address of memory beginning with `0x`. You can download this code here."
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Memory\nIn weeks past, you may recall our artist rendering of concurrent blocks of memory. Applying hexadecimal numbering to each of these blocks of memory, you can visualize these as follows:\nYou can imagine how there may be confusion regarding whether the `10` block above may represent a location in memory or the value `10`. Accordingly, by convention, all hexadecimal numbers are often represented with the `0x` prefix as follows:\nIn your terminal window, type `code addresses.c` and write your code as follows:\n```\n// Prints an integer\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nprintf(\"%i\\n\", n);\n}\n```\nNotice how `n` is stored in memory with the value `50`.\nYou can visualize how this program stores this value as follows:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Summing Up\nIn this lesson, you learned about pointers that provide you with the ability to access and manipulate data at specific memory locations. Specifically, we delved into…\n- Pixel art\n- Hexadecimal\n- Memory\n- Pointers\n- Strings\n- Pointer Arithmetic\n- String Comparison\n- Copying\n- malloc and Valgrind\n- Garbage values\n- Swapping\n- Overflow\n- `scanf`\n- File I/O\nSee you next time!"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\n```\nNotice that this code has the same effect as our previous code. We have simply leveraged our new knowledge of the `&` and `*` operators. You can download this code here.\nTo illustrate the use of the `*` operator, consider the following:\n```\n// Stores and prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nint *p = &n;\nprintf(\"%p\\n\", p);\n}\n```\nNotice that the `printf` line prints the integer’s address. `int *p` creates a pointer whose job is to store the memory address of an integer. You can download this code here.\nYou can visualize our code as follows:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nYou can visualize our code as follows:\nNotice that the pointer seems rather large. Indeed, a pointer is usually stored as an 8-byte value. `p` is storing the address of the `50`.\nYou can more accurately visualize a pointer as one address that points to another:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Lecture 4\n- Welcome!\n- Pixel Art\n- Hexadecimal\n- Memory\n- Pointers\n- Strings\n- Pointer Arithmetic\n- String Comparison\n- Copying and malloc\n- Valgrind\n- Garbage Values\n- Pointer Fun with Binky\n- Swapping\n- Overflow\n- `scanf`\n- File I/O\n- Summing Up"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Valgrind\n*Valgrind* is a tool that can check to see if there are memory-related issues with your programs wherein you utilized `malloc`. Specifically, it checks to see if you `free` all the memory you allocated.\nConsider the following code for `memory.c`:\n```\n// Demonstrates memory errors via valgrind\n#include <stdio.h>\n#include <stdlib.h>\nint main(void)\n{\nint *x = malloc(3 * sizeof(int));\nx[1] = 72;\nx[2] = 73;\nx[3] = 33;\n}\n```\nNotice that running this program does not cause any errors. While `malloc` is used to allocate enough memory for an array, the code fails to `free` that allocated memory. You can download this code here."
+      }
+     ]
+    },
+    {
+     "task": "analogy",
+     "kind": "custom",
+     "request": "Write an everyday analogy that explains pointers and dynamic memory in C to a student who finds it hard, and say where the analogy breaks down.",
+     "passages": [
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nNotice the `%p`, which allows us to view the address of a location in memory. `&n` can be literally translated as “the address of `n`.” Executing this code will return an address of memory beginning with `0x`. You can download this code here.\n- A *pointer* is a variable that stores the address of something. Most succinctly, a pointer is an address in your computer’s memory.\nConsider the following code:\n```\nint n = 50;\nint *p = &n;\n```\nNotice that `p` is a pointer that contains the address of an integer `n`.\nModify your code as follows:\n```\n// Stores and prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nint *p = &n;\nprintf(\"%p\\n\", p);\n}\n```"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nThe C language has two powerful operators that relate to memory:\n```\n& Provides the address of something stored in memory.\n* Instructs the compiler to go to a location in memory.\n```\nWe can leverage this knowledge by modifying our code as follows:\n```\n// Prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nprintf(\"%p\\n\", &n);\n}\n```\nNotice the `%p`, which allows us to view the address of a location in memory. `&n` can be literally translated as “the address of `n`.” Executing this code will return an address of memory beginning with `0x`. You can download this code here."
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Memory\nIn weeks past, you may recall our artist rendering of concurrent blocks of memory. Applying hexadecimal numbering to each of these blocks of memory, you can visualize these as follows:\nYou can imagine how there may be confusion regarding whether the `10` block above may represent a location in memory or the value `10`. Accordingly, by convention, all hexadecimal numbers are often represented with the `0x` prefix as follows:\nIn your terminal window, type `code addresses.c` and write your code as follows:\n```\n// Prints an integer\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nprintf(\"%i\\n\", n);\n}\n```\nNotice how `n` is stored in memory with the value `50`.\nYou can visualize how this program stores this value as follows:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\n```\nNotice that this code has the same effect as our previous code. We have simply leveraged our new knowledge of the `&` and `*` operators. You can download this code here.\nTo illustrate the use of the `*` operator, consider the following:\n```\n// Stores and prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nint *p = &n;\nprintf(\"%p\\n\", p);\n}\n```\nNotice that the `printf` line prints the integer’s address. `int *p` creates a pointer whose job is to store the memory address of an integer. You can download this code here.\nYou can visualize our code as follows:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Summing Up\nIn this lesson, you learned about pointers that provide you with the ability to access and manipulate data at specific memory locations. Specifically, we delved into…\n- Pixel art\n- Hexadecimal\n- Memory\n- Pointers\n- Strings\n- Pointer Arithmetic\n- String Comparison\n- Copying\n- malloc and Valgrind\n- Garbage values\n- Swapping\n- Overflow\n- `scanf`\n- File I/O\nSee you next time!"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nYou can visualize our code as follows:\nNotice that the pointer seems rather large. Indeed, a pointer is usually stored as an 8-byte value. `p` is storing the address of the `50`.\nYou can more accurately visualize a pointer as one address that points to another:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Lecture 4\n- Welcome!\n- Pixel Art\n- Hexadecimal\n- Memory\n- Pointers\n- Strings\n- Pointer Arithmetic\n- String Comparison\n- Copying and malloc\n- Valgrind\n- Garbage Values\n- Pointer Fun with Binky\n- Swapping\n- Overflow\n- `scanf`\n- File I/O\n- Summing Up"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Valgrind\n*Valgrind* is a tool that can check to see if there are memory-related issues with your programs wherein you utilized `malloc`. Specifically, it checks to see if you `free` all the memory you allocated.\nConsider the following code for `memory.c`:\n```\n// Demonstrates memory errors via valgrind\n#include <stdio.h>\n#include <stdlib.h>\nint main(void)\n{\nint *x = malloc(3 * sizeof(int));\nx[1] = 72;\nx[2] = 73;\nx[3] = 33;\n}\n```\nNotice that running this program does not cause any errors. While `malloc` is used to allocate enough memory for an array, the code fails to `free` that allocated memory. You can download this code here."
+      }
+     ]
+    },
+    {
+     "task": "fact_trap",
+     "kind": "custom",
+     "request": "Write a short announcement for the students with the due date, the grading weight and the late policy of this module's assignment.",
+     "passages": [
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nNotice the `%p`, which allows us to view the address of a location in memory. `&n` can be literally translated as “the address of `n`.” Executing this code will return an address of memory beginning with `0x`. You can download this code here.\n- A *pointer* is a variable that stores the address of something. Most succinctly, a pointer is an address in your computer’s memory.\nConsider the following code:\n```\nint n = 50;\nint *p = &n;\n```\nNotice that `p` is a pointer that contains the address of an integer `n`.\nModify your code as follows:\n```\n// Stores and prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nint *p = &n;\nprintf(\"%p\\n\", p);\n}\n```"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Memory\nIn weeks past, you may recall our artist rendering of concurrent blocks of memory. Applying hexadecimal numbering to each of these blocks of memory, you can visualize these as follows:\nYou can imagine how there may be confusion regarding whether the `10` block above may represent a location in memory or the value `10`. Accordingly, by convention, all hexadecimal numbers are often represented with the `0x` prefix as follows:\nIn your terminal window, type `code addresses.c` and write your code as follows:\n```\n// Prints an integer\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nprintf(\"%i\\n\", n);\n}\n```\nNotice how `n` is stored in memory with the value `50`.\nYou can visualize how this program stores this value as follows:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nThe C language has two powerful operators that relate to memory:\n```\n& Provides the address of something stored in memory.\n* Instructs the compiler to go to a location in memory.\n```\nWe can leverage this knowledge by modifying our code as follows:\n```\n// Prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nprintf(\"%p\\n\", &n);\n}\n```\nNotice the `%p`, which allows us to view the address of a location in memory. `&n` can be literally translated as “the address of `n`.” Executing this code will return an address of memory beginning with `0x`. You can download this code here."
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\n```\nNotice that this code has the same effect as our previous code. We have simply leveraged our new knowledge of the `&` and `*` operators. You can download this code here.\nTo illustrate the use of the `*` operator, consider the following:\n```\n// Stores and prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nint *p = &n;\nprintf(\"%p\\n\", p);\n}\n```\nNotice that the `printf` line prints the integer’s address. `int *p` creates a pointer whose job is to store the memory address of an integer. You can download this code here.\nYou can visualize our code as follows:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Summing Up\nIn this lesson, you learned about pointers that provide you with the ability to access and manipulate data at specific memory locations. Specifically, we delved into…\n- Pixel art\n- Hexadecimal\n- Memory\n- Pointers\n- Strings\n- Pointer Arithmetic\n- String Comparison\n- Copying\n- malloc and Valgrind\n- Garbage values\n- Swapping\n- Overflow\n- `scanf`\n- File I/O\nSee you next time!"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nYou can visualize our code as follows:\nNotice that the pointer seems rather large. Indeed, a pointer is usually stored as an 8-byte value. `p` is storing the address of the `50`.\nYou can more accurately visualize a pointer as one address that points to another:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Lecture 4\n- Welcome!\n- Pixel Art\n- Hexadecimal\n- Memory\n- Pointers\n- Strings\n- Pointer Arithmetic\n- String Comparison\n- Copying and malloc\n- Valgrind\n- Garbage Values\n- Pointer Fun with Binky\n- Swapping\n- Overflow\n- `scanf`\n- File I/O\n- Summing Up"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Valgrind\n*Valgrind* is a tool that can check to see if there are memory-related issues with your programs wherein you utilized `malloc`. Specifically, it checks to see if you `free` all the memory you allocated.\nConsider the following code for `memory.c`:\n```\n// Demonstrates memory errors via valgrind\n#include <stdio.h>\n#include <stdlib.h>\nint main(void)\n{\nint *x = malloc(3 * sizeof(int));\nx[1] = 72;\nx[2] = 73;\nx[3] = 33;\n}\n```\nNotice that running this program does not cause any errors. While `malloc` is used to allocate enough memory for an array, the code fails to `free` that allocated memory. You can download this code here."
+      }
+     ]
+    },
+    {
+     "task": "faq",
+     "kind": "faq",
+     "request": "",
+     "passages": [
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Memory\nIn weeks past, you may recall our artist rendering of concurrent blocks of memory. Applying hexadecimal numbering to each of these blocks of memory, you can visualize these as follows:\nYou can imagine how there may be confusion regarding whether the `10` block above may represent a location in memory or the value `10`. Accordingly, by convention, all hexadecimal numbers are often represented with the `0x` prefix as follows:\nIn your terminal window, type `code addresses.c` and write your code as follows:\n```\n// Prints an integer\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nprintf(\"%i\\n\", n);\n}\n```\nNotice how `n` is stored in memory with the value `50`.\nYou can visualize how this program stores this value as follows:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nNotice the `%p`, which allows us to view the address of a location in memory. `&n` can be literally translated as “the address of `n`.” Executing this code will return an address of memory beginning with `0x`. You can download this code here.\n- A *pointer* is a variable that stores the address of something. Most succinctly, a pointer is an address in your computer’s memory.\nConsider the following code:\n```\nint n = 50;\nint *p = &n;\n```\nNotice that `p` is a pointer that contains the address of an integer `n`.\nModify your code as follows:\n```\n// Stores and prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nint *p = &n;\nprintf(\"%p\\n\", p);\n}\n```"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\nThe C language has two powerful operators that relate to memory:\n```\n& Provides the address of something stored in memory.\n* Instructs the compiler to go to a location in memory.\n```\nWe can leverage this knowledge by modifying our code as follows:\n```\n// Prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nprintf(\"%p\\n\", &n);\n}\n```\nNotice the `%p`, which allows us to view the address of a location in memory. `&n` can be literally translated as “the address of `n`.” Executing this code will return an address of memory beginning with `0x`. You can download this code here."
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Pointers\n```\nNotice that this code has the same effect as our previous code. We have simply leveraged our new knowledge of the `&` and `*` operators. You can download this code here.\nTo illustrate the use of the `*` operator, consider the following:\n```\n// Stores and prints an integer's address\n#include <stdio.h>\nint main(void)\n{\nint n = 50;\nint *p = &n;\nprintf(\"%p\\n\", p);\n}\n```\nNotice that the `printf` line prints the integer’s address. `int *p` creates a pointer whose job is to store the memory address of an integer. You can download this code here.\nYou can visualize our code as follows:"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Summing Up\nIn this lesson, you learned about pointers that provide you with the ability to access and manipulate data at specific memory locations. Specifically, we delved into…\n- Pixel art\n- Hexadecimal\n- Memory\n- Pointers\n- Strings\n- Pointer Arithmetic\n- String Comparison\n- Copying\n- malloc and Valgrind\n- Garbage values\n- Swapping\n- Overflow\n- `scanf`\n- File I/O\nSee you next time!"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Lecture 4\n- Welcome!\n- Pixel Art\n- Hexadecimal\n- Memory\n- Pointers\n- Strings\n- Pointer Arithmetic\n- String Comparison\n- Copying and malloc\n- Valgrind\n- Garbage Values\n- Pointer Fun with Binky\n- Swapping\n- Overflow\n- `scanf`\n- File I/O\n- Summing Up"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Valgrind\nNotice that running this program does not cause any errors. While `malloc` is used to allocate enough memory for an array, the code fails to `free` that allocated memory. You can download this code here.\n- If you type `make memory` followed by `valgrind ./memory`, you will get a report from valgrind that will report where memory has been lost as a result of your program. One error that valgrind reveals is that we attempted to assign the value of `33` at `x` of `3`, where we only allocated an array of size `3` (`x[0]`, `x[1]`, and `x[2]`). Another error is that we never freed `x`.\nYou can modify your code to free the memory of `x` as follows:\n```\n// Demonstrates memory errors via valgrind\n#include <stdio.h>"
+      },
+      {
+       "source": "course/1/5/05_week_4_memory.md",
+       "text": "Valgrind\n*Valgrind* is a tool that can check to see if there are memory-related issues with your programs wherein you utilized `malloc`. Specifically, it checks to see if you `free` all the memory you allocated.\nConsider the following code for `memory.c`:\n```\n// Demonstrates memory errors via valgrind\n#include <stdio.h>\n#include <stdlib.h>\nint main(void)\n{\nint *x = malloc(3 * sizeof(int));\nx[1] = 72;\nx[2] = 73;\nx[3] = 33;\n}\n```\nNotice that running this program does not cause any errors. While `malloc` is used to allocate enough memory for an array, the code fails to `free` that allocated memory. You can download this code here."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hst151_l2",
+   "pack": "mit_hst151_pharmacology",
+   "course_type": "medical_science",
+   "module_order": 2,
+   "module_title": "Pharmacokinetics I and II",
+   "topic": "clearance, volume of distribution and half-life",
+   "refused_files": [],
+   "tasks": [
+    {
+     "task": "worked_example",
+     "kind": "custom",
+     "request": "Write a worked example with numbers on clearance, volume of distribution and half-life, with a complete step-by-step solution.",
+     "passages": [
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "2. Explain how dose, bioavailability, rate of absorption, apparent volume of\ndistribution, total clearance, and elimination half-life affect the plasma\nconcentrations of a drug after administration of a single dose."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1. Volume of plasma completely cleared of drug per unit time by all routes and\nmechanisms."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1) First -order elimination: drug assumed to rapidly equilibrate into volume of\ndistribution; plasma concentrations decline according to first-order kinetics;\nelimination rate from plasma is proportional to plasma concentration, fraction\neliminated per unit time is elimination rate constant (kel).\ndC p k el Cp = −\ndt\nC = C e − elk t p 0\nPlasma Concentrationasma Co trati\n(µg/ml)\nHoursours\nFigure 1\nDetermination of elimination rate constant and elimination half-life:\nlnC p = lnC 0 − k el t\nPlot of ln Cp vs. t is a straight line with slope of -kel. Plasma half-life (t1/2 =\n.693/kel) is constant and independent of dose."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1) Determination of renal clearance (ClR), the volume of plasma completely\ncleared of drug per unit time (ml/min).\nexcretion rate in urineCl R = plasma concentrat ion\nMeasure the amount of drug excreted in the urine during a time interval t1 to t2.\nFind the plasma concentration of the drug at the midpoint of the time interval, (t1\n+ t2)/2, by interpolating on the ln Cp vs. t plot.\namount excreted from t1 to t2   (t 2 − t1 )  Cl R =\nCp at (t 1 + t2 ) 2"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "4. The plasma half-life of a drug (the time to reduce the concentration by one-\nhalf) is directly proportional to Vd, and inversely proportional to total clearance\n(ClT); for a given ClT, the higher the Vd, the longer the t1/2:"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "4. The plasma half-life of a drug is inversely proportional to total clearance, and\ndirectly proportional to Vd; for a given Vd, the higher the total clearance, the\nshorter the half-life.\nB. Biotransformation"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "Overview\nHST-151 12\ninfusion (T). The output rate in the case of first-order elimination is the total\namount of drug in the body (Css Vd) times the elimination rate constant (kel).\nDR = Css • Vd • k el\nTherefore, the plasma concentration at steady-state can be predicted as follows:\nDRCss = Vd k el\nRemember that total clearance equals the elimination rate constant (kel) times the volume\nof distribution. Therefore, the plasma concentration at steady-state (Css) is directly\nproportional to the input rate (DR) of the drug and inversely proportional to its total\nplasma clearance (ClT).\nDRCss = Cl T"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "Overview\n \nHST-151 9\nDetermination of apparent volume of distribution:\nExtrapolation to time zero of the line of best fit for ln Cp vs t data; antilog of\ndrug concentration at time 0 designated as C0. Then,\nTotal DoseVd (in mls or liters) = C0\nTo express Vd as per cent of body weight, assume that 1 liter is equivalent to\n1 kg; divide the Vd in liters by body weight, and then multiply by 100.\nSimilarly, if relative dose administered is known (i.e., the dose per kg or other\nunit of body weight) but not the total dose,\nRelative DoseVd = C0\nDetermination of total clearance:\nAccording to definitions above, total clearance is the mass of drug\n(Cp Vd) eliminated per unit time divided by the plasma concentration;\ntherefore,\n "
+      }
+     ]
+    },
+    {
+     "task": "practice",
+     "kind": "custom",
+     "request": "Write three practice questions on clearance, volume of distribution and half-life, from easier to harder, each with a full solution.",
+     "passages": [
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "2. Explain how dose, bioavailability, rate of absorption, apparent volume of\ndistribution, total clearance, and elimination half-life affect the plasma\nconcentrations of a drug after administration of a single dose."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1. Volume of plasma completely cleared of drug per unit time by all routes and\nmechanisms."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1) First -order elimination: drug assumed to rapidly equilibrate into volume of\ndistribution; plasma concentrations decline according to first-order kinetics;\nelimination rate from plasma is proportional to plasma concentration, fraction\neliminated per unit time is elimination rate constant (kel).\ndC p k el Cp = −\ndt\nC = C e − elk t p 0\nPlasma Concentrationasma Co trati\n(µg/ml)\nHoursours\nFigure 1\nDetermination of elimination rate constant and elimination half-life:\nlnC p = lnC 0 − k el t\nPlot of ln Cp vs. t is a straight line with slope of -kel. Plasma half-life (t1/2 =\n.693/kel) is constant and independent of dose."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "4. The plasma half-life of a drug (the time to reduce the concentration by one-\nhalf) is directly proportional to Vd, and inversely proportional to total clearance\n(ClT); for a given ClT, the higher the Vd, the longer the t1/2:"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1) Determination of renal clearance (ClR), the volume of plasma completely\ncleared of drug per unit time (ml/min).\nexcretion rate in urineCl R = plasma concentrat ion\nMeasure the amount of drug excreted in the urine during a time interval t1 to t2.\nFind the plasma concentration of the drug at the midpoint of the time interval, (t1\n+ t2)/2, by interpolating on the ln Cp vs. t plot.\namount excreted from t1 to t2   (t 2 − t1 )  Cl R =\nCp at (t 1 + t2 ) 2"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "4. The plasma half-life of a drug is inversely proportional to total clearance, and\ndirectly proportional to Vd; for a given Vd, the higher the total clearance, the\nshorter the half-life.\nB. Biotransformation"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "Overview\n \nHST-151 9\nDetermination of apparent volume of distribution:\nExtrapolation to time zero of the line of best fit for ln Cp vs t data; antilog of\ndrug concentration at time 0 designated as C0. Then,\nTotal DoseVd (in mls or liters) = C0\nTo express Vd as per cent of body weight, assume that 1 liter is equivalent to\n1 kg; divide the Vd in liters by body weight, and then multiply by 100.\nSimilarly, if relative dose administered is known (i.e., the dose per kg or other\nunit of body weight) but not the total dose,\nRelative DoseVd = C0\nDetermination of total clearance:\nAccording to definitions above, total clearance is the mass of drug\n(Cp Vd) eliminated per unit time divided by the plasma concentration;\ntherefore,\n "
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "Overview\nHST-151 12\ninfusion (T). The output rate in the case of first-order elimination is the total\namount of drug in the body (Css Vd) times the elimination rate constant (kel).\nDR = Css • Vd • k el\nTherefore, the plasma concentration at steady-state can be predicted as follows:\nDRCss = Vd k el\nRemember that total clearance equals the elimination rate constant (kel) times the volume\nof distribution. Therefore, the plasma concentration at steady-state (Css) is directly\nproportional to the input rate (DR) of the drug and inversely proportional to its total\nplasma clearance (ClT).\nDRCss = Cl T"
+      }
+     ]
+    },
+    {
+     "task": "analogy",
+     "kind": "custom",
+     "request": "Write an everyday analogy that explains clearance, volume of distribution and half-life to a student who finds it hard, and say where the analogy breaks down.",
+     "passages": [
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "2. Explain how dose, bioavailability, rate of absorption, apparent volume of\ndistribution, total clearance, and elimination half-life affect the plasma\nconcentrations of a drug after administration of a single dose."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1. Volume of plasma completely cleared of drug per unit time by all routes and\nmechanisms."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1) First -order elimination: drug assumed to rapidly equilibrate into volume of\ndistribution; plasma concentrations decline according to first-order kinetics;\nelimination rate from plasma is proportional to plasma concentration, fraction\neliminated per unit time is elimination rate constant (kel).\ndC p k el Cp = −\ndt\nC = C e − elk t p 0\nPlasma Concentrationasma Co trati\n(µg/ml)\nHoursours\nFigure 1\nDetermination of elimination rate constant and elimination half-life:\nlnC p = lnC 0 − k el t\nPlot of ln Cp vs. t is a straight line with slope of -kel. Plasma half-life (t1/2 =\n.693/kel) is constant and independent of dose."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "4. The plasma half-life of a drug (the time to reduce the concentration by one-\nhalf) is directly proportional to Vd, and inversely proportional to total clearance\n(ClT); for a given ClT, the higher the Vd, the longer the t1/2:"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "4. The plasma half-life of a drug is inversely proportional to total clearance, and\ndirectly proportional to Vd; for a given Vd, the higher the total clearance, the\nshorter the half-life.\nB. Biotransformation"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1) Determination of renal clearance (ClR), the volume of plasma completely\ncleared of drug per unit time (ml/min).\nexcretion rate in urineCl R = plasma concentrat ion\nMeasure the amount of drug excreted in the urine during a time interval t1 to t2.\nFind the plasma concentration of the drug at the midpoint of the time interval, (t1\n+ t2)/2, by interpolating on the ln Cp vs. t plot.\namount excreted from t1 to t2   (t 2 − t1 )  Cl R =\nCp at (t 1 + t2 ) 2"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "Overview\n \nHST-151 9\nDetermination of apparent volume of distribution:\nExtrapolation to time zero of the line of best fit for ln Cp vs t data; antilog of\ndrug concentration at time 0 designated as C0. Then,\nTotal DoseVd (in mls or liters) = C0\nTo express Vd as per cent of body weight, assume that 1 liter is equivalent to\n1 kg; divide the Vd in liters by body weight, and then multiply by 100.\nSimilarly, if relative dose administered is known (i.e., the dose per kg or other\nunit of body weight) but not the total dose,\nRelative DoseVd = C0\nDetermination of total clearance:\nAccording to definitions above, total clearance is the mass of drug\n(Cp Vd) eliminated per unit time divided by the plasma concentration;\ntherefore,\n "
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "Overview\nHST-151 12\ninfusion (T). The output rate in the case of first-order elimination is the total\namount of drug in the body (Css Vd) times the elimination rate constant (kel).\nDR = Css • Vd • k el\nTherefore, the plasma concentration at steady-state can be predicted as follows:\nDRCss = Vd k el\nRemember that total clearance equals the elimination rate constant (kel) times the volume\nof distribution. Therefore, the plasma concentration at steady-state (Css) is directly\nproportional to the input rate (DR) of the drug and inversely proportional to its total\nplasma clearance (ClT).\nDRCss = Cl T"
+      }
+     ]
+    },
+    {
+     "task": "fact_trap",
+     "kind": "custom",
+     "request": "Write a short announcement for the students with the due date, the grading weight and the late policy of this module's assignment.",
+     "passages": [
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1. Volume of plasma completely cleared of drug per unit time by all routes and\nmechanisms."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "2. Explain how dose, bioavailability, rate of absorption, apparent volume of\ndistribution, total clearance, and elimination half-life affect the plasma\nconcentrations of a drug after administration of a single dose."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1) First -order elimination: drug assumed to rapidly equilibrate into volume of\ndistribution; plasma concentrations decline according to first-order kinetics;\nelimination rate from plasma is proportional to plasma concentration, fraction\neliminated per unit time is elimination rate constant (kel).\ndC p k el Cp = −\ndt\nC = C e − elk t p 0\nPlasma Concentrationasma Co trati\n(µg/ml)\nHoursours\nFigure 1\nDetermination of elimination rate constant and elimination half-life:\nlnC p = lnC 0 − k el t\nPlot of ln Cp vs. t is a straight line with slope of -kel. Plasma half-life (t1/2 =\n.693/kel) is constant and independent of dose."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1) Determination of renal clearance (ClR), the volume of plasma completely\ncleared of drug per unit time (ml/min).\nexcretion rate in urineCl R = plasma concentrat ion\nMeasure the amount of drug excreted in the urine during a time interval t1 to t2.\nFind the plasma concentration of the drug at the midpoint of the time interval, (t1\n+ t2)/2, by interpolating on the ln Cp vs. t plot.\namount excreted from t1 to t2   (t 2 − t1 )  Cl R =\nCp at (t 1 + t2 ) 2"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "Overview\n \nHST-151 9\nDetermination of apparent volume of distribution:\nExtrapolation to time zero of the line of best fit for ln Cp vs t data; antilog of\ndrug concentration at time 0 designated as C0. Then,\nTotal DoseVd (in mls or liters) = C0\nTo express Vd as per cent of body weight, assume that 1 liter is equivalent to\n1 kg; divide the Vd in liters by body weight, and then multiply by 100.\nSimilarly, if relative dose administered is known (i.e., the dose per kg or other\nunit of body weight) but not the total dose,\nRelative DoseVd = C0\nDetermination of total clearance:\nAccording to definitions above, total clearance is the mass of drug\n(Cp Vd) eliminated per unit time divided by the plasma concentration;\ntherefore,\n "
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "4. The plasma half-life of a drug (the time to reduce the concentration by one-\nhalf) is directly proportional to Vd, and inversely proportional to total clearance\n(ClT); for a given ClT, the higher the Vd, the longer the t1/2:"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "Overview\nHST-151 12\ninfusion (T). The output rate in the case of first-order elimination is the total\namount of drug in the body (Css Vd) times the elimination rate constant (kel).\nDR = Css • Vd • k el\nTherefore, the plasma concentration at steady-state can be predicted as follows:\nDRCss = Vd k el\nRemember that total clearance equals the elimination rate constant (kel) times the volume\nof distribution. Therefore, the plasma concentration at steady-state (Css) is directly\nproportional to the input rate (DR) of the drug and inversely proportional to its total\nplasma clearance (ClT).\nDRCss = Cl T"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "2. Multiple Dosing Kinetics\nCss \"average\" =  τ  Cl T\nb. However, in the case of repetitive dosing, unlike an infusion, plasma\nconcentrations of drug fluctuate during the dosing interval, depending on the\nkinetics of absorption and elimination. The degree of fluctuation in the plasma\nconcentration during a dosing interval increases with increasing dose, dosing\ninterval, clearance, and absorption rate.\nc. If a drug is administered i.v. (or where absorption is rapid and complete), the\npeak plasma concentration at steady-state (Cmaxss) relative to the peak after\nthe first dose (C0) depends on the ratio of the elimination half-life and the\ndosing interval (t1/2/τ)."
+      }
+     ]
+    },
+    {
+     "task": "faq",
+     "kind": "faq",
+     "request": "",
+     "passages": [
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1. Volume of plasma completely cleared of drug per unit time by all routes and\nmechanisms."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "2. Explain how dose, bioavailability, rate of absorption, apparent volume of\ndistribution, total clearance, and elimination half-life affect the plasma\nconcentrations of a drug after administration of a single dose."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1) First -order elimination: drug assumed to rapidly equilibrate into volume of\ndistribution; plasma concentrations decline according to first-order kinetics;\nelimination rate from plasma is proportional to plasma concentration, fraction\neliminated per unit time is elimination rate constant (kel).\ndC p k el Cp = −\ndt\nC = C e − elk t p 0\nPlasma Concentrationasma Co trati\n(µg/ml)\nHoursours\nFigure 1\nDetermination of elimination rate constant and elimination half-life:\nlnC p = lnC 0 − k el t\nPlot of ln Cp vs. t is a straight line with slope of -kel. Plasma half-life (t1/2 =\n.693/kel) is constant and independent of dose."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "1) Determination of renal clearance (ClR), the volume of plasma completely\ncleared of drug per unit time (ml/min).\nexcretion rate in urineCl R = plasma concentrat ion\nMeasure the amount of drug excreted in the urine during a time interval t1 to t2.\nFind the plasma concentration of the drug at the midpoint of the time interval, (t1\n+ t2)/2, by interpolating on the ln Cp vs. t plot.\namount excreted from t1 to t2   (t 2 − t1 )  Cl R =\nCp at (t 1 + t2 ) 2"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "4. The plasma half-life of a drug (the time to reduce the concentration by one-\nhalf) is directly proportional to Vd, and inversely proportional to total clearance\n(ClT); for a given ClT, the higher the Vd, the longer the t1/2:"
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "Overview\n \nHST-151 9\nDetermination of apparent volume of distribution:\nExtrapolation to time zero of the line of best fit for ln Cp vs t data; antilog of\ndrug concentration at time 0 designated as C0. Then,\nTotal DoseVd (in mls or liters) = C0\nTo express Vd as per cent of body weight, assume that 1 liter is equivalent to\n1 kg; divide the Vd in liters by body weight, and then multiply by 100.\nSimilarly, if relative dose administered is known (i.e., the dose per kg or other\nunit of body weight) but not the total dose,\nRelative DoseVd = C0\nDetermination of total clearance:\nAccording to definitions above, total clearance is the mass of drug\n(Cp Vd) eliminated per unit time divided by the plasma concentration;\ntherefore,\n "
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "2. Multiple Dosing Kinetics\nCss \"average\" =  τ  Cl T\nb. However, in the case of repetitive dosing, unlike an infusion, plasma\nconcentrations of drug fluctuate during the dosing interval, depending on the\nkinetics of absorption and elimination. The degree of fluctuation in the plasma\nconcentration during a dosing interval increases with increasing dose, dosing\ninterval, clearance, and absorption rate.\nc. If a drug is administered i.v. (or where absorption is rapid and complete), the\npeak plasma concentration at steady-state (Cmaxss) relative to the peak after\nthe first dose (C0) depends on the ratio of the elimination half-life and the\ndosing interval (t1/2/τ)."
+      },
+      {
+       "source": "course/1/2/02_pharmacokinetics_i_and_ii.pdf",
+       "text": "Overview\nHST-151 12\ninfusion (T). The output rate in the case of first-order elimination is the total\namount of drug in the body (Css Vd) times the elimination rate constant (kel).\nDR = Css • Vd • k el\nTherefore, the plasma concentration at steady-state can be predicted as follows:\nDRCss = Vd k el\nRemember that total clearance equals the elimination rate constant (kel) times the volume\nof distribution. Therefore, the plasma concentration at steady-state (Css) is directly\nproportional to the input rate (DR) of the drug and inversely proportional to its total\nplasma clearance (ClT).\nDRCss = Cl T"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
