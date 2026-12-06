@@ -52,7 +52,7 @@ The difference is 1 question in 500 for LR and 3 for SVM, within the spread betw
 
 ## G1-99 (the 82.9% routing agreement)
 
-The 82.9% figure ("最终路由一致率", Sprint 3 TODO, 2026-10) is not reproduced by any evaluation in the
+The 82.9% figure ("final routing agreement", Sprint 3 TODO list) is not reproduced by any evaluation in the
 repository or its history. None of the measures above gives 82.9% with the heads before #189. The closest is
 the paraphrase-group consistency on the BME set (0.82, LR), and that set did not exist in Sprint 3. Without the
 original measurement its root cause cannot be confirmed. The largest source of routing disagreement that the
