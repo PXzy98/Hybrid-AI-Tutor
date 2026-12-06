@@ -1,15 +1,17 @@
-# To do (v4 and v5)
+# To do
 
-The task list is section 7 of [docs/v4-implementation-guide.md](docs/v4-implementation-guide.md) (owners, sprints,
-dependencies, "done when"); Jira project G1 tracks the same tasks. This page is the short status of 2026-11-15.
-The state of each area and the decisions taken are in [docs/HANDOVER.md](docs/HANDOVER.md).
+The open tasks after Design Day are in [docs/v7-plan.md](docs/v7-plan.md) (section 0: the state of each group;
+section 2: the items carried over from v6). The guide's section 7.0
+([docs/v4-implementation-guide.md](docs/v4-implementation-guide.md)) says how the v5, v6 and v7 plans fit together,
+and [docs/HANDOVER.md](docs/HANDOVER.md) where each area stands. Jira project G1 tracks the same IDs. This page
+keeps the v4 and v5 items with their state of 2026-12-06.
 
-v5 (from the meeting of 2026-11-17): tasks, their state on 2026-11-20 and the findings of the V17 browser
-test (W1 to W27) are in [docs/v5-plan.md](docs/v5-plan.md), sections 0 and 9; the decisions of 2026-11-20 and the next tasks (V18, Z22b, V19, Z22c) in section 10. V18 (edit the wording of KCs and check items): PR #138. V19 (a course type as one package, including routing): merged (#140, #141). V21 (quiz options that differ only in case, decided 2026-11-21): fixed, see section 10. V16 draft quality before and after: measured in `eval/v16-drafts/results/report.md`; its follow-ups (cloud structure drafts need the JSON schema, larger output limit for one-text drafts) are not tasks yet. V20 (course announcements, approved by Z on 2026-11-21): PR open. The table below keeps the v4 items.
+v5 (from the meeting of 2026-11-17): every task is merged except the production deployment (V10 to V12) and
+V19's report per course type; details in [docs/v5-plan.md](docs/v5-plan.md), sections 0, 9 and 10.
 
 ## Deadlines (syllabus)
 
-Reflection #2 (ethics, individual) 11/18 · video 11/25 · Design Day 12/3 · final report 12/13.
+Reflection #2 (ethics, individual) 11/18 · video 11/25 · Design Day 12/3 · final report and handover to the client about 12/20 (the date on Brightspace counts).
 
 ## Done
 
@@ -28,7 +30,7 @@ Reflection #2 (ethics, individual) 11/18 · video 11/25 · Design Day 12/3 · fi
 | ID | Task | Owner | Status |
 |---|---|---|---|
 | T13 | Web search evaluation (G1-106) | T | search built (#88: off / API / SearXNG); evaluation needs SearXNG or a key |
-| T10 | Video (11/25) | T | demo script merged (#116) |
+| T10 | Video (11/25) | T | done: video submitted on 11/25 (demo script #116) |
 | T11 | Renaming | T | done: ScholarMind AI (X9, 2026-11-25; PACT from 2026-11-17 and again for Design Day, X9r; back to ScholarMind AI with X9s, 2026-12-04) |
 | T12 | Routing, frontend and web search handover notes | T | manuals done |
 | — | `transformers` 5, `react-router` 7, `katex` done (Z27); `vite`/`vitest` (dev-only advisories) | T, Z | partly done |
@@ -39,21 +41,21 @@ Reflection #2 (ethics, individual) 11/18 · video 11/25 · Design Day 12/3 · fi
 | S14 | Review how retrieval passes course material to the local model, above all the syllabus: paraphrased questions must still be answered (paraphrase test set per pack); dev server 2026-11-17: "When does the course end?" and a misspelled question miss the CS50x syllabus | S | retrieval part merged (#136), accepted with small losses on 6.006, 7.03 and HST.151; circ-28, garbled questions and the evidence step left |
 | S15 | Demo courses get knowledge components, check items and a quiz (drafted by the instructor AI); a test that a quiz attempt moves the mastery estimate | S | done: `build_demo.py --learner-content`; test in `test_quizzes_v2.py` |
 | S16 | Course type of the CS50x pack (`ece` gives a CS course the ECE subject prompt) | S | done: `computer_science` profile (ece recognizers, computing prompt) for CS50x and 6.006 |
-| T15 | Routing by subject: the routing heads are trained on medical questions only; harder ECE questions get no sources | T | not started |
+| T15 | Routing by subject: the routing heads are trained on medical questions only; harder ECE questions get no sources | T | partly done: #189 adopted the T4 heads (seed + ECE/CS rows) as the shared heads; the before/after report per course type is v7 V19 (G1-178) |
 | T16 | Student chat: after opening a past conversation there is no way back to a new, empty conversation | T | done: New chat while the first answer was still streaming did nothing (`c` stays empty, no rebuild); it now carries a stamp in the router state and also closes the phone sheet; UI tests added |
 | T17 | Course-rule questions routed to the cloud skip retrieval ("Can I use ChatGPT for the problem sets?" gets no syllabus) | T | done: the capability gate no longer skips retrieval inside a course or for logistics questions; the passages reach the cloud only through the CloudRequest; end-to-end test added |
-| Z22 | Privacy filter tests: held-out ECE set, `life_science` and `general` sets, E6 scores for the v4 types, a fresh held-out medical set | Z | partly done: ECE, computer science, `life_science`, `general` sets and E6 re-run done; the medical set is open; rule fixes: low-risk part in PR #139 (Z22b), allow-list for course terms later (Z22c), v5-plan.md section 10 |
+| Z22 | Privacy filter tests: held-out ECE set, `life_science` and `general` sets, E6 scores for the v4 types, a fresh held-out medical set | Z | done: the ECE, computer science, `life_science` and `general` sets, Z22b (#139), Z22c (#179) and the fresh medical held-out set holdout6 (#184) |
 | — | Model behaviour from the browser tests of 2026-11-21 (M1 to M7: invented details in examples, general knowledge without material, web sources named as course material, slow web search, a cloud failure, long answers, unhelpful demo answers): evaluate and decide (docs/v5-plan.md section 10) | Z, S, T | open |
 | V10 | AWS deployment on Prof. Abbas's account with the domain (V11), monitoring and backups; then the browser test again on the production site | Z | waits for the AWS details |
 | V13 | GPU / local model cost report to Prof. Abbas (12/1), with the Z23 numbers and the token-limit research | Z | written: `docs/GPU_COST.md` (lab RTX 5060 Ti 16 GB, fp8 weights and fp8 KV: 45 to 49 answers a minute through the whole app at 32 students, none refused; one card for one class up to about 150; class sizes 30 to 200; other GPUs estimated by bandwidth); to send to Prof. Abbas |
-| E4 | End-to-end privacy audit on v5 (announcements in retrieval, web search, question KC codes, stored notes) | Z | open |
-| V19 | Routing heads per course type: train ECE (and CS) heads from their question sets with a before/after report; no type has its own heads yet | T | open |
+| E4 | End-to-end privacy audit on v5 (announcements in retrieval, web search, question KC codes, stored notes) | Z | done as v6 Q11 (#187): 288 questions through API v2, 0 leaks |
+| V19 | Routing heads per course type: train ECE (and CS) heads from their question sets with a before/after report; no type has its own heads yet | T | partly done: heads per course type (#141; biomedical engineering has its own, X10 #180), shared heads retrained in #189; the before/after report per course type is open (v7 section 2) |
 | — | The 30 revised diagnostic items: decide whether to apply the AI review's suggestions (harder advanced items, more plausible distractors) and confirm the audience (undergraduate or medical school) with the client; a person approves them (`docs/review/AI_REVIEW_2026-11-22.md`) | Z | to decide |
 | — | Web audit and UI check leftovers (screen-reader names for wide tables, page title while loading, KaTeX woff2, manual Safari Chinese input and screen reader checks) and admin page gaps (delete a misconception, edit `checkers` / `knowledge_model`, course types as a list, system model connections for instructors) (docs/v5-plan.md section 6) | T, Z | open |
-| — | Demo data: course titles with 2004, repeated first names, the unhelpful stored answer (M7); rebuild the demo questions after the fixes | Z | open |
+| — | Demo data: course titles with 2004, repeated first names, the unhelpful stored answer (M7); rebuild the demo questions after the fixes | Z | done as v6 Q7 (G1-194) |
 | — | M8: local AI drafts fail when the JSON is cut at 2048 tokens | Z | fixed in the M8 PR: the local model looped inside the JSON (spaces or passage numbers) in 17 of 24 runs; local tier 1 drafts now answer in Markdown (0 of 48 cut off); report `eval/load-test/M8_DRAFT_LOOPS.md` |
 | — | Research the 2048-token limit (output lengths per call kind, why drafts reach it, cost of a cut-off, GPU time and slots, cloud reasoning tokens) and re-audit the GPU choice and `llm.local.max_tokens` (now 2048, was 1024) together: answer length and time per answer at 2048, then GPU and `max_concurrent` (docs/v5-plan.md section 10, V22) | Z | measured (`eval/load-test/TOKEN_LIMIT_RESEARCH.md`): answers median 300, p95 868 tokens, none cut; detail answers with a table 1 of 64 cut (a long table, not a loop); tier 2 and quiz drafts never cut; a 2048-token call holds a slot 47 s alone, up to 127 s at 16 at once, against `timeout_s` 60. Options A to G for Z (model settings: Z decides); then V13. Z chose (V13 settings PR): local answers stay 2048 (3072 helped nothing in the app load test), local `timeout_s` 120, quiz drafts 4096, cloud `max_tokens` 8192 and `timeout_s` 60 (long questions: 9 of 12 cut at 2000), `max_concurrent` 8 |
-| Z23 | vLLM capacity: tokens per second in the load test, runs at 1 to 32 at a time, model limits set from them, step timing of one ask, GPU for more than 5 students at once | Z | needs the test host |
+| Z23 | vLLM capacity: tokens per second in the load test, runs at 1 to 32 at a time, model limits set from them, step timing of one ask, GPU for more than 5 students at once | Z | done: capacity measured (Z23) and again with the shipped limit 8 (V13b, #183, `docs/GPU_COST.md`) |
 | Z24 | The deployment's local model is its vLLM (`VLLM_BASE_URL`, `VLLM_KEY` replace `OLLAMA_URL`) | Z | done (#107) |
 | Z25 | Document scan refuses public course text (CS50x `pset_5.md` as `GRADE`); check all eight packs | Z | done: three allele exceptions never matched (a backspace instead of `\b`); 0 of 304 pack files refused |
 | Z25b | Web pages as draft sources refused as student data: the identifiers of a reference list (S2CID, arXiv, hdl, ProQuest, PMID, OCLC, …) looked like student numbers (5 of 7 Wikipedia pages refused, browser test of 2026-11-22) | Z | fixed in the Z25b PR (E6 identical); left: a journal volume and article number such as "150 104526" matches the SIN pattern on pages full of "sin" (Fourier transform) |
@@ -65,5 +67,5 @@ use the eight open course packs in `data/demo_courses/`.
 
 ## Waiting for others
 
-- Course server access: deployment, vLLM load test, Z2 local speed, monitoring.
-- The client: cloud provider and billing, alert receiver, project name.
+- Prof. Abbas: the AWS account and region (V10), the domain (V11), the alert receiver (V12), which handover items he wants.
+- Z: the production local model (V12), the Y19 decision, the cloud model after Y16.
