@@ -41,7 +41,10 @@ class IdNumberRecognizer(PatternRecognizer):
     def __init__(self) -> None:
         super().__init__(
             supported_entity="ID_NUMBER",
-            patterns=[Pattern("sin", r"(?<![\d-])\d{3}[ -]?\d{3}[ -]?\d{3}(?![\d-])", 0.2),
+            # a SIN is written 123 456 789, 123-456-789 or 123456789: one separator throughout or none. A
+            # journal volume and article number ("Signal Processing 150 104526") on a page full of "sin" is
+            # not one (Z25b)
+            patterns=[Pattern("sin", r"(?<![\d-])\d{3}(?:([ -])\d{3}\1\d{3}|\d{6})(?![\d-])", 0.2),
                       Pattern("mrn", r"(?i)\b(?:MRN|medical record|record number)\s*(?:number|no\.?|#|:)?"
                               r"\s*\d{5,10}\b", 0.7)],
             context=["sin", "social", "insurance", "nas"],  # single words: Presidio matches token lemmas
