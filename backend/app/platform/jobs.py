@@ -6,7 +6,8 @@ its `kind`. A handler gets the services and the job; it may report progress. An 
 failed with a short English message (the exception type and its first line, never course or student text
 beyond what the handler put in it).
 
-Handlers register with `@handler("<kind>")` in their own module, listed in HANDLER_MODULES.
+Handlers register with `@handler("<kind>")` in their own module, listed in HANDLER_MODULES. A handler that
+may run twice without harm (`replayable=True`) is run again after a worker restart cut it (Q6).
 """
 import asyncio
 import inspect
@@ -14,23 +15,32 @@ import logging
 from collections.abc import Callable
 from datetime import timedelta
 
-from sqlalchemy import text
-from sqlmodel import Session
+from sqlalchemy import bindparam, text
+from sqlmodel import Session, select
 
-from app.storage.models import Job, utcnow
+from app.storage.models import Job, ProcessStatus, utcnow
 
 log = logging.getLogger("app.jobs")
 
 HANDLERS: dict[str, Callable] = {}
+# kinds whose handler may run a second time after a restart cut it, for example after it saved its result
+# but before the job was marked done: a rebuild reads the files as they are, a draft saves only while it is
+# still generating. Others (a quiz draft appends questions) fail instead and the instructor starts them again.
+REPLAYABLE: set[str] = set()
 # imported before a job runs, so their handlers are known
 HANDLER_MODULES = ("app.instructor_ai.draft_jobs", "app.instructor_ai.eval", "app.instructor_ai.quiz_drafts",
                    "app.rag.index_jobs")
 STALE_AFTER = timedelta(hours=6)  # a running job without an end after this is failed (a worker was stopped)
+REQUEUED = "requeued: the worker restarted while it ran"  # marks the one second chance of an interrupted job
+RESTARTED = "interrupted twice by a worker restart"
+INTERRUPTED = "interrupted by a worker restart; start it again"
 
 
-def handler(kind: str):
+def handler(kind: str, *, replayable: bool = False):
     def register(fn: Callable) -> Callable:
         HANDLERS[kind] = fn
+        if replayable:
+            REPLAYABLE.add(kind)
         return fn
 
     return register
@@ -89,12 +99,16 @@ def _message(e: Exception) -> str:
     return f"{type(e).__name__}: {first}"[:300]
 
 
-def run_one(services) -> bool:
-    """Claim and run one queued job. Returns False when there was none."""
+def _load_handlers() -> None:
     import importlib
 
     for name in HANDLER_MODULES:
         importlib.import_module(name)
+
+
+def run_one(services) -> bool:
+    """Claim and run one queued job. Returns False when there was none."""
+    _load_handlers()
     job_id = _claim(services.engine)
     if job_id is None:
         return False
@@ -120,6 +134,37 @@ def run_pending(services, limit: int = 1000) -> int:
     while n < limit and run_one(services):
         n += 1
     return n
+
+
+def recover_interrupted(engine, process_id: str, live_seconds: float) -> int:
+    """Jobs left `running` by a worker that stopped (a restart, a crash), found as soon as the calling worker,
+    idle between jobs, is the only live one: no other worker's heartbeat is newer than `live_seconds`. A job
+    of a replayable kind is queued again once; a job interrupted a second time fails, as it may be what stops
+    the worker; a job of another kind fails at once, since it may have saved part of its result. With several
+    live workers a running job may be theirs, so only `fail_stale` applies (Q6: a rebuild cut by a restart
+    showed "Rebuilding" for six hours). Returns how many jobs changed."""
+    _load_handlers()
+    since = utcnow() - timedelta(seconds=live_seconds)
+    with Session(engine) as db:
+        other = db.exec(select(ProcessStatus.process_id).where(
+            ProcessStatus.kind == "worker", ProcessStatus.process_id != process_id,
+            ProcessStatus.last_seen >= since)).first()
+        if other is not None:
+            return 0
+        failed = db.exec(text("UPDATE job SET status = 'failed', error = :e, finished_at = now()"
+                              " WHERE status = 'running' AND error = :r RETURNING id")
+                         .bindparams(e=RESTARTED, r=REQUEUED)).all()
+        queued = db.exec(text("UPDATE job SET status = 'queued', started_at = NULL, progress = 0, error = :r"
+                              " WHERE status = 'running' AND kind IN :kinds RETURNING id")
+                         .bindparams(bindparam("kinds", expanding=True))
+                         .bindparams(r=REQUEUED, kinds=sorted(REPLAYABLE))).all()
+        failed += db.exec(text("UPDATE job SET status = 'failed', error = :e, finished_at = now()"
+                               " WHERE status = 'running' RETURNING id").bindparams(e=INTERRUPTED)).all()
+        db.commit()
+    if failed or queued:
+        log.warning("jobs left running by a stopped worker: %d queued again, %d failed",
+                    len(queued), len(failed))
+    return len(failed) + len(queued)
 
 
 def fail_stale(engine) -> int:

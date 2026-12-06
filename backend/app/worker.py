@@ -49,6 +49,8 @@ def run(stop: threading.Event | None = None) -> None:
                     end_of_term.maintenance(services.engine, services.settings.data_path(),
                                             services.settings.limits.courses.export_retention_hours)
                     draft_jobs.sweep_uploads(services.engine, services.settings.data_path())
+                # between jobs: what a stopped worker left running runs again once this is the only worker
+                jobs.recover_interrupted(services.engine, manager.process_id, 3 * poll)
                 # every round, not only at start: a job interrupted just before a restart becomes stale later
                 if jobs.fail_stale(services.engine):
                     log.warning("jobs left running by a stopped worker were marked failed")
@@ -58,6 +60,12 @@ def run(stop: threading.Event | None = None) -> None:
                 log.exception("job round failed")
                 stop.wait(poll)
 
+    # the first heartbeat before the first job: a worker starting at the same time must see this one as live
+    # before it looks for jobs left running (`jobs.recover_interrupted`)
+    try:
+        manager.sync()
+    except Exception:  # noqa: BLE001 - the loop below keeps trying
+        log.exception("first worker heartbeat failed")
     runner = threading.Thread(target=job_loop, name="jobs", daemon=True)
     runner.start()
     try:

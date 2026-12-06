@@ -261,7 +261,7 @@ def _check_cloud_text(request: str, focus: str, course_type: str, chunks: list[C
                          + "): not sent to the cloud model")
 
 
-@jobs.handler(GENERATE)
+@jobs.handler(GENERATE, replayable=True)  # `_save` only writes while the draft is generating
 async def generate(services, job) -> None:
     with Session(services.engine) as db:
         draft = db.get(AiDraft, job.ref_id)
