@@ -22,11 +22,13 @@ an answer or a password.
 
 import argparse
 import asyncio
+import itertools
 import json
 import math
 import random
 import statistics
 import time
+from collections.abc import Iterator
 from pathlib import Path
 
 import httpx
@@ -99,17 +101,19 @@ async def discover(base: str, accounts: list[dict], codes: dict[str, str], need:
     return found
 
 
-def workload(seed: int, level: int, i: int, pack: str, a) -> tuple[float, list[tuple[str, bool]]]:
-    """The start delay and the questions of one student, fixed before any request: the same seed gives every
-    configuration the same questions and the same long-answer flags, whatever the server's timing."""
-    rnd = random.Random(f"{seed}-{level}-{i}")
-    pool = questions(pack)
-    asks = []
-    count = a.per_student if not a.minutes else math.ceil(a.minutes * 60 / max(a.pause, 1)) + 1
-    for _ in range(count):
-        detailed = rnd.random() < a.detailed_share
-        asks.append((rnd.choice(pool) + (DETAILED_SUFFIX if detailed else ""), detailed))
-    return rnd.uniform(0, a.spread), asks
+def workload(seed: int, level: int, i: int, pack: str, a) -> tuple[float, Iterator[tuple[str, bool]]]:
+    """The start delay and the questions of one student, from the seed only: the same seed gives every
+    configuration the same questions and the same long-answer flags, whatever the server's timing.
+    A soak draws questions until its time is up, however fast the answers come (quick 503s too)."""
+    delay = random.Random(f"{seed}-{level}-{i}-start").uniform(0, a.spread)
+
+    def asks() -> Iterator[tuple[str, bool]]:
+        rnd, pool = random.Random(f"{seed}-{level}-{i}"), questions(pack)
+        for _ in itertools.count() if a.minutes else range(a.per_student):
+            detailed = rnd.random() < a.detailed_share
+            yield rnd.choice(pool) + (DETAILED_SUFFIX if detailed else ""), detailed
+
+    return delay, asks()
 
 
 async def student(i, acc, course_id, pack, a, plan, rows, level, t_start):
