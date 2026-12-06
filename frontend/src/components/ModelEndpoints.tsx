@@ -17,6 +17,13 @@ import { useFormat } from "@/lib/format";
 
 export const endpointsKey = (courseId: number | null) => ["model-endpoints", courseId] as const;
 
+const REASONING = ["default", "off", "low", "medium", "high"] as const;
+
+/** The reasoning setting is for hosted OpenAI-style models only; local models always answer with thinking off
+ * (the server refuses anything else, Y15). */
+const takesReasoning = (kind: ModelEndpoint["kind"], trust: ModelEndpoint["trust"]) =>
+  trust === "external" && kind !== "ollama";
+
 /** Model connections of the system (courseId null, administrators) or of one course (instructors). The stored API
  * key is never sent to the browser: only whether one is set and its last four characters. */
 export default function ModelEndpoints({ courseId }: { courseId: number | null }) {
@@ -53,7 +60,9 @@ export default function ModelEndpoints({ courseId }: { courseId: number | null }
               {list.data.map((e) => (
                 <TableRow key={e.id}>
                   <TableCell className="font-medium">{e.name}<br /><span className="text-xs font-normal text-muted-foreground">{e.base_url}</span></TableCell>
-                  <TableCell>{e.model} <span className="text-xs text-muted-foreground">({t(`models.kind.${e.kind}`)})</span></TableCell>
+                  <TableCell>{e.model} <span className="text-xs text-muted-foreground">({t(`models.kind.${e.kind}`)})</span>
+                    {e.reasoning && e.reasoning !== "default" && <><br /><span className="text-xs text-muted-foreground">
+                      {t("models.reasoningShown", { level: t(`models.reasoning.${e.reasoning}`) })}</span></>}</TableCell>
                   <TableCell>
                     <Badge variant={e.trust === "trusted_local" ? "success" : "warning"}>{t(`models.trust.${e.trust}`)}</Badge>
                   </TableCell>
@@ -85,14 +94,16 @@ export default function ModelEndpoints({ courseId }: { courseId: number | null }
 function EndpointDialog({ courseId, endpoint }: { courseId: number | null; endpoint?: ModelEndpoint }) {
   const { t } = useI18n();
   const qc = useQueryClient();
-  const blank = { name: "", kind: "openai_compat" as ModelEndpoint["kind"], base_url: "", model: "", trust: "external" as ModelEndpoint["trust"], api_key: "", confirm_controlled: false };
-  const initial = endpoint ? { ...blank, name: endpoint.name, kind: endpoint.kind, base_url: endpoint.base_url, model: endpoint.model, trust: endpoint.trust } : blank;
+  const blank = { name: "", kind: "openai_compat" as ModelEndpoint["kind"], base_url: "", model: "", trust: "external" as ModelEndpoint["trust"], api_key: "", confirm_controlled: false, reasoning: "default" as ModelEndpoint["reasoning"] };
+  const initial = endpoint ? { ...blank, name: endpoint.name, kind: endpoint.kind, base_url: endpoint.base_url, model: endpoint.model, trust: endpoint.trust, reasoning: endpoint.reasoning } : blank;
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(initial);
   const save = useMutation({
     mutationFn: () => {
       const { api_key, ...rest } = form;
-      const body = { ...rest, ...(api_key ? { api_key } : {}) };
+      // a local connection has no reasoning setting: switching to one resets it
+      const reasoning = takesReasoning(form.kind, form.trust) ? form.reasoning : "default";
+      const body = { ...rest, reasoning, ...(api_key ? { api_key } : {}) };
       return endpoint ? api.updateModelEndpoint(courseId, endpoint.id, body) : api.createModelEndpoint(courseId, body);
     },
     onSuccess: async () => {
@@ -123,16 +134,22 @@ function EndpointDialog({ courseId, endpoint }: { courseId: number | null; endpo
           <div className="grid gap-1.5"><Label htmlFor={`${p}-name`}>{t("models.name")}</Label>
             <Input id={`${p}-name`} value={form.name} onChange={set("name")} required maxLength={100} /></div>
           <div className="grid gap-1.5"><Label htmlFor={`${p}-kind`}>{t("models.kindLabel")}</Label>
-            <Select id={`${p}-kind`} value={form.kind} onChange={set("kind")}>
+            <Select id={`${p}-kind`} value={form.kind} onChange={(e) => {
+              const kind = e.target.value as ModelEndpoint["kind"];
+              // a Responses API connection is a hosted model: always external
+              setForm({ ...form, kind, ...(kind === "openai_responses" ? { trust: "external" as const, confirm_controlled: false } : {}) });
+            }}>
               <option value="openai_compat">{t("models.kind.openai_compat")}</option>
+              <option value="openai_responses">{t("models.kind.openai_responses")}</option>
               <option value="ollama">{t("models.kind.ollama")}</option>
-            </Select></div>
+            </Select>
+            {form.kind === "openai_responses" && <p className="text-xs text-muted-foreground">{t("models.responsesExternal")}</p>}</div>
           <div className="grid gap-1.5"><Label htmlFor={`${p}-url`}>{t("models.url")}</Label>
             <Input id={`${p}-url`} type="url" value={form.base_url} onChange={set("base_url")} required maxLength={300} /></div>
           <div className="grid gap-1.5"><Label htmlFor={`${p}-model`}>{t("models.model")}</Label>
             <Input id={`${p}-model`} value={form.model} onChange={set("model")} required maxLength={100} /></div>
           <div className="grid gap-1.5"><Label htmlFor={`${p}-trust`}>{t("models.trust")}</Label>
-            <Select id={`${p}-trust`} value={form.trust} onChange={set("trust")}>
+            <Select id={`${p}-trust`} value={form.trust} onChange={set("trust")} disabled={form.kind === "openai_responses"}>
               <option value="external">{t("models.trust.external")}</option>
               <option value="trusted_local">{t("models.trust.trusted_local")}</option>
             </Select>
@@ -144,6 +161,13 @@ function EndpointDialog({ courseId, endpoint }: { courseId: number | null; endpo
               <span>{t("models.confirmControlled")}</span>
             </label>
           )}
+          {takesReasoning(form.kind, form.trust)
+            ? <div className="grid gap-1.5"><Label htmlFor={`${p}-reasoning`}>{t("models.reasoning")}</Label>
+              <Select id={`${p}-reasoning`} value={form.reasoning} onChange={set("reasoning")}>
+                {REASONING.map((r) => <option key={r} value={r}>{t(`models.reasoning.${r}`)}</option>)}
+              </Select>
+              <p className="text-xs text-muted-foreground">{t("models.reasoningHint")}</p></div>
+            : <p className="text-xs text-muted-foreground">{t("models.reasoningLocal")}</p>}
           <div className="grid gap-1.5"><Label htmlFor={`${p}-key`}>{t("models.apiKey")}</Label>
             <Input id={`${p}-key`} type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={form.api_key} onChange={set("api_key")} maxLength={500} />
             <p className="text-xs text-muted-foreground">{t(endpoint ? "models.keyKeep" : "models.keyOptional")}</p></div>

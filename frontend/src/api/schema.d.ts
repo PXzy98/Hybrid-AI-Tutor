@@ -3316,6 +3316,12 @@ export interface components {
              * @default false
              */
             confirm_controlled?: boolean;
+            /**
+             * Reasoning
+             * @default default
+             * @enum {string}
+             */
+            reasoning?: "default" | "off" | "low" | "medium" | "high";
         };
         /** EndpointOut */
         EndpointOut: {
@@ -3343,6 +3349,11 @@ export interface components {
             api_key_last4?: string | null;
             /** Last Test Ok At */
             last_test_ok_at?: string | null;
+            /**
+             * Reasoning
+             * @enum {string}
+             */
+            reasoning: "default" | "off" | "low" | "medium" | "high";
         };
         /** EndpointPatch */
         EndpointPatch: {
@@ -3363,6 +3374,8 @@ export interface components {
              * @default false
              */
             confirm_controlled?: boolean;
+            /** Reasoning */
+            reasoning?: ("default" | "off" | "low" | "medium" | "high") | null;
         };
         /** ErrorBody */
         ErrorBody: {

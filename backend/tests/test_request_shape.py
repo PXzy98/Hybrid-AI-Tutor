@@ -237,4 +237,4 @@ def test_an_ollama_connection_keeps_no_shape(services, monkeypatch):
     monkeypatch.setattr("app.llm.ollama_client.OllamaClient.complete", ok)
     v = _create(services, kind="ollama", trust="trusted_local", base_url="http://10.0.0.5:11434",
                 api_key=None, confirm_controlled=True)
-    assert _options(services, v.id) == {}
+    assert "token_param" not in _options(services, v.id)  # no request shape: Ollama has its own API

@@ -15,6 +15,7 @@ from sqlalchemy import text
 from sqlmodel import Session, select
 
 from app.llm import secrets
+from app.llm.openai_compat import REASONING
 from app.llm.ssrf import check_endpoint_url
 from app.storage.models import AuditLog, ModelEndpoint, utcnow
 
@@ -40,11 +41,13 @@ class EndpointView:
     trust: str
     api_key_last4: str | None
     last_test_ok_at: object
+    reasoning: str  # REASONING (Y15, G1-110); `default` on a connection that has none
 
 
 def view(row: ModelEndpoint) -> EndpointView:
     return EndpointView(row.id, row.course_id, row.name, row.kind, row.base_url, row.model, row.trust,
-                        row.api_key_last4, row.last_test_ok_at)
+                        row.api_key_last4, row.last_test_ok_at,
+                        (row.options or {}).get("reasoning", "default"))
 
 
 def build_client(row: ModelEndpoint, encryption_key: str | None, *, timeout_s: float = 60,
@@ -91,6 +94,17 @@ async def default_tester(row: ModelEndpoint, encryption_key: str | None) -> None
         row.options = {**(row.options or {}), **client.request_options}
 
 
+def _check_reasoning(reasoning: str, *, kind: str, trust: str) -> str:
+    """The reasoning setting is for hosted models only: local connections (vLLM, Ollama) keep thinking off,
+    which the deployment measured as 5 to 7 times faster and free of thinking loops."""
+    if reasoning not in REASONING:
+        raise EndpointError("reasoning must be default, off, low, medium or high")
+    if reasoning != "default" and (trust != "external" or kind not in OPENAI_KINDS):
+        raise EndpointError("reasoning can only be set on an external OpenAI-compatible or Responses "
+                            "connection; local models always answer with thinking off")
+    return reasoning
+
+
 def _validated(*, name: str, kind: str, base_url: str, model: str, trust: str,
                confirm_controlled: bool) -> dict:
     if kind not in KINDS:
@@ -112,10 +126,13 @@ def _validated(*, name: str, kind: str, base_url: str, model: str, trust: str,
 
 async def create_endpoint(engine, *, course_id: int | None, name: str, kind: str, base_url: str, model: str,
                           trust: str, api_key: str | None, confirm_controlled: bool, account_id: int | None,
-                          encryption_key: str | None, tester: Tester = default_tester) -> EndpointView:
+                          encryption_key: str | None, reasoning: str = "default",
+                          tester: Tester = default_tester) -> EndpointView:
     fields = _validated(name=name, kind=kind, base_url=base_url, model=model, trust=trust,
                         confirm_controlled=confirm_controlled)
-    row = ModelEndpoint(course_id=course_id, updated_by=account_id, **fields)
+    reasoning = _check_reasoning(reasoning, kind=fields["kind"], trust=fields["trust"])
+    row = ModelEndpoint(course_id=course_id, updated_by=account_id, options={"reasoning": reasoning},
+                        **fields)
     if api_key:
         row.api_key_encrypted = secrets.encrypt(api_key, encryption_key)
         row.api_key_last4 = secrets.last4(api_key)
@@ -141,8 +158,12 @@ async def update_endpoint(engine, endpoint_id: int, *, course_id: int | None, ch
         merged = {k: changes.get(k, getattr(row, k)) for k in ("name", "kind", "base_url", "model", "trust")}
         fields = _validated(confirm_controlled=confirm_controlled or (row.trust == merged["trust"] ==
                                                                       "trusted_local"), **merged)
+        stored = (row.options or {}).get("reasoning", "default")
+        reasoning = _check_reasoning(changes.get("reasoning", stored), kind=fields["kind"],
+                                     trust=fields["trust"])
         for k, v in fields.items():
             setattr(row, k, v)
+        row.options = {**(row.options or {}), "reasoning": reasoning}  # a new dict: the JSON column is saved
         if changes.get("api_key"):
             row.api_key_encrypted = secrets.encrypt(changes["api_key"], encryption_key)
             row.api_key_last4 = secrets.last4(changes["api_key"])
