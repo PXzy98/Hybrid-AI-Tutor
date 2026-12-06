@@ -123,3 +123,14 @@ own pipeline (the search model only reports findings, the course's cloud model a
 passages): nearly as accurate as letting OpenAI answer itself, and better than Tavily in pairwise judging (26
 wins to 11). Its search has a long tail: half of the searches take under 5 s, 10% more than 12 s, and 2 of 79
 reached `openai_timeout_s` (30 s; the answer then uses the course material only).
+
+T13 (2026-12-06, `eval/web-search/t13_results/report.md`) ran the shipped step again after X1 on the same
+questions:
+- **Time:** the search step took 4.3 s at the median and 6.8 s at p90; 3 of 76 took over 10 s. M4's 30 s is
+  that tail, and each search a shorter timeout would cut gave a correct answer.
+- **Source wording (X1):** every answer with web results now says the information comes from the web (76 of
+  76, against 1 with the prompt before X1), and 70 name the site as the source (3 before); none calls it
+  course material.
+- **Accuracy:** 52 to 55 of 59 correct, judged by the local model because the OpenRouter key was rejected.
+- **Finding:** the privacy filter took "Zepbound" and "FIPS numbers" for personal data, so 3 questions were not
+  searched (a Z22c case).

@@ -1,0 +1,51 @@
+{
+ "questions": 79,
+ "fresh": 59,
+ "openai_timeout_s": 30.0,
+ "search_s": {
+  "p50": 4.3,
+  "p90": 6.83,
+  "max": 31.45
+ },
+ "search_errors": 3,
+ "no_results": 3,
+ "timeouts": {
+  "10": {
+   "cut": 3,
+   "cut_correct_x1": 3
+  },
+  "15": {
+   "cut": 3,
+   "cut_correct_x1": 3
+  },
+  "20": {
+   "cut": 2,
+   "cut_correct_x1": 2
+  }
+ },
+ "x1": {
+  "fresh_correct": 52,
+  "fresh_partial": 6,
+  "fresh_wrong": 0,
+  "fresh_refused": 1,
+  "supported": 55,
+  "answers_with_web_results": 76,
+  "course_wording": 0,
+  "web_wording": 76,
+  "names_site": 70,
+  "answer_s_p50": 2.2
+ },
+ "before_x1": {
+  "fresh_correct": 55,
+  "fresh_partial": 3,
+  "fresh_wrong": 0,
+  "fresh_refused": 1,
+  "supported": 55,
+  "answers_with_web_results": 76,
+  "course_wording": 1,
+  "web_wording": 1,
+  "names_site": 3,
+  "answer_s_p50": 2.0
+ },
+ "cost_usd": 0.196
+}

@@ -25,6 +25,9 @@ Every arm searches every question, including the control questions, to see wheth
   whose source could not be confirmed was dropped, three PubMed references corrected.
 - `privacy_questions.jsonl`: 10 fictional questions with personal data (names, student numbers, e-mail,
   phone, health details, keys, addresses) and the strings that must never reach a search request.
+- `t13.py` (T13, v6): the shipped step only, after X1. It times the search, answers with and without the
+  X1 web-source labels, checks the source wording and grades both (`--judge local` uses the vLLM model). Report
+  in `t13_results/report.md`.
 - `run.py`: runs the arms, the judge and the report. Answers are cached in `<out>/runs.jsonl`, judgements
   in `<out>/judge.jsonl`.
 
