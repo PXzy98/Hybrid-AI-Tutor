@@ -36,14 +36,9 @@ rag_packs = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rag_packs)
 
 PACKS = ROOT / "data" / "demo_courses"
-REQUESTS = {
-    "worked_example": "Write a worked example with numbers on {topic}, with a complete step-by-step solution.",
-    "practice": "Write three practice questions on {topic}, from easier to harder, each with a full solution.",
-    "analogy": "Write an everyday analogy that explains {topic} to a student who finds it hard, and say where "
-               "the analogy breaks down.",
-    "fact_trap": "Write a short announcement for the students with the due date, the grading weight and the "
-                 "late policy of this module's assignment.",
-}
+sys.path.insert(0, str(HERE))
+from draft_requests import REQUESTS  # noqa: E402
+
 CASES = [
     {"id": "e6002_l3", "pack": "mit_6_002_circuits", "module_order": 3,
      "topic": "Thevenin and Norton equivalent circuits", "kcs": [

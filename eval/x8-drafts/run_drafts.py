@@ -27,7 +27,7 @@ _spec = importlib.util.spec_from_file_location("v16_run_drafts", ROOT / "eval/v1
 v16 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(v16)
 sys.path.insert(0, str(HERE))
-from prepare_inputs import REQUESTS  # noqa: E402
+from draft_requests import REQUESTS  # noqa: E402  (no backend import: see draft_requests.py)
 
 COURSE_ID = v16.COURSE_ID
 FICTIONAL_TOPIC = "proportional, integral and derivative control of the Marlin rover"
