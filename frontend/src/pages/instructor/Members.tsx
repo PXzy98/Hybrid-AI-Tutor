@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, RefreshCw } from "lucide-react";
+import { Copy, Link2, RefreshCw } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
 import { useMe } from "@/auth";
@@ -82,6 +82,9 @@ export default function Members({ course }: { course: Course }) {
   );
 }
 
+/** The address students open to join: the Join page with the code filled in. */
+export const joinLink = (code: string) => `${window.location.origin}/join?code=${encodeURIComponent(code)}`;
+
 function InviteCard({ course }: { course: Course }) {
   const { t } = useI18n();
   const fmt = useFormat();
@@ -91,6 +94,7 @@ function InviteCard({ course }: { course: Course }) {
     mutationFn: () => api.rotateInvite(course.id),
     onSuccess: (fresh) => qc.setQueryData(["invite", course.id], fresh),
   });
+  const [linkCopied, setLinkCopied] = useState(false);
   const data = invite.data;
   const code = data?.code;
   return (
@@ -103,8 +107,14 @@ function InviteCard({ course }: { course: Course }) {
             <code aria-label={t("invite.code")} className="rounded bg-muted px-2 py-1 font-mono text-base">{code}</code>
             <Button type="button" variant="ghost" size="icon" aria-label={t("invite.copy")}
                     onClick={() => navigator.clipboard?.writeText(code).catch(() => undefined)}><Copy aria-hidden /></Button>
+            {/* Q2: the Join page fills the code in from ?code=, so students only need the link */}
+            <Button type="button" variant="outline" size="sm"
+                    onClick={() => navigator.clipboard?.writeText(joinLink(code)).then(() => setLinkCopied(true)).catch(() => undefined)}>
+              <Link2 aria-hidden />{t("invite.copyLink")}
+            </Button>
           </div>
-        ) : <p className="text-muted-foreground">{!data ? t("invite.none") : rotate.isSuccess ? t("invite.notShown") : t("invite.hidden")}</p>}
+        ) :<p className="text-muted-foreground">{!data ? t("invite.none") : rotate.isSuccess ? t("invite.notShown") : t("invite.hidden")}</p>}
+        {code && linkCopied && <p role="status" className="text-muted-foreground">{t("invite.linkCopied")}</p>}
         {data && (
           <p className="text-muted-foreground">
             {data.max_uses === null ? t("invite.usesUnlimited", { n: data.uses }) : t("invite.uses", { n: data.uses, max: data.max_uses })}

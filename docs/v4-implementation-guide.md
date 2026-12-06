@@ -450,6 +450,21 @@ data); users build against the fakes without waiting for the real implementation
 The v5 tasks (`V1`... and the v4 tasks still open) are in [v5-plan.md](v5-plan.md); they follow the rules of
 this guide.
 
+### 7.0 After v4: the v5, v6 and v7 plans (state of 2026-12-06)
+
+The task lists after v4 are plans next to this guide. They add tasks, never rules: section 2 applies to every
+one of them. Task IDs keep their prefix across plans (a v5 `V10` is still `V10` in v7).
+
+| Plan | Written | IDs | What it covers | State on 2026-12-06 |
+|---|---|---|---|---|
+| [v5-plan.md](v5-plan.md) | 2026-11-17 (meeting with Prof. Abbas and Prof. Ismaeel) | `V1`... | statistics-only instructor view, privacy notice, drafts from a free request, web pages as material, closed loop, accounts from term to term, announcements, routing per course type | all merged except V10 to V12 (production) and V19's per-type report |
+| [v6-plan.md](v6-plan.md) | 2026-11-24 (browser test) | `X1`..., `Q1`..., `M1`... | rename to ScholarMind AI, biomedical engineering course type, model behaviour fixes, the quality phase Q1 to Q16 before and after Design Day | X1 to X7, X9 to X10b, X12 and Q1, Q3 to Q8, Q11 to Q16 merged; X8, Q10 and the first-use part of Q2 in review; Q9, X11, S13, T13 open |
+| [v7-plan.md](v7-plan.md) | 2026-11-30 | `Y1`... | interface redesign, newer OpenAI models, questions about the student's own learning, course questions answered from the course documents | Y1 to Y7, Y17, Y18, Y20, Y24, Y25 merged; Y19 proposal merged (decision open); Y8 to Y12 cancelled; Y13 to Y16, Y21 to Y23 open |
+
+**v7 is the one open list** after Design Day: its section 0 has the state of every group and section 2 the
+items carried over from v6. Jira project G1 tracks the same IDs. [HANDOVER.md](HANDOVER.md) says where each area
+stands.
+
 ### 7.1 Zhenyan Xing (Z)
 
 | ID | Task | Sprint | Depends on | Main files | Done when |
@@ -719,10 +734,15 @@ reported by the CI scans.
 | Web search | owned by T, following rule 6 |
 | Language | Chinese only in functional code and test data that handle Chinese input, without changing English behaviour; never in comments or in Markdown outside `docs/`; `*_zh.md` companions allowed in `docs/` (rule 14) |
 | Future maintainers | the student team that takes over the project |
+| Product name (2026-11-25, 2026-12-04) | ScholarMind AI (v6 X9); PACT only for the Design Day registration (X9r), back to ScholarMind AI after it (X9s, #191) |
+| Instructor view (2026-11-17) | class statistics only by default (v5 V1): the individual view (mode B) stays in the code, switched off by `learner.instructor_individual_view`; turning it on needs Prof. Abbas's agreement (v7 V23) |
+| Deployment (2026-12-01) | the Compose stack and one container for plain `docker run` (#185); production on Prof. Abbas's AWS when he gives the details (V10 to V12) |
+| Phone pages (2026-12-05) | cancelled (v7 Y8 to Y12); the current narrow layout stays |
+| Cloud model (2026-11-30) | the current connection stays until Y16 has measured a newer OpenAI model; Z decides the switch |
 
 **Open**:
-- project name: candidates HALO (Hybrid Adaptive Learning Orchestrator), COMPASS, CAIRN, MAPLE;
-- whether the vLLM machine runs all the time or only during class hours;
-- scope for this term (to confirm with Prof. Ismaeel and Prof. Abbas).
+- whether the production local model runs all the time or only during class hours (V12);
+- Y19: how the route may change within one conversation (proposal merged in #201, Z decides).
 
-**Not now**: a Chinese interface, ethics approval, backups and disk encryption, comparing cloud providers.
+**Not now**: a Chinese interface, ethics approval, disk encryption outside the AWS volume (V10), comparing cloud
+providers. Daily backups and a tested restore are done (Q15).
