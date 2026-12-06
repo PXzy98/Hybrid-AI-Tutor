@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { BookX, FileQuestion } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext, useParams } from "react-router-dom";
 
 import type { Course } from "@/api/endpoints";
 import { roleIn, useCourses, useMe } from "@/auth";
@@ -77,6 +77,7 @@ function sectionNode(course: Course, student: boolean, id: string): ReactNode {
 
 function Dashboard({ course, student, tab }: { course: Course; student: boolean; tab?: string }) {
   const { t } = useI18n();
+  const onChatMessagesChange = useOutletContext<(hasMessages: boolean) => void>();
   const active = activeSection(student, tab, course.individual_view);
   const headingId = useId();
   const unknown = !isKnownSection(student, tab);
@@ -89,7 +90,7 @@ function Dashboard({ course, student, tab }: { course: Course; student: boolean;
       {student && (
         <section aria-labelledby={chatActive ? headingId : undefined} hidden={!chatActive}>
           {chatActive && <h2 id={headingId} className="sr-only">{t("tab.chat")}</h2>}
-          <Chat course={course} />
+          <Chat course={course} onMessagesChange={onChatMessagesChange} />
         </section>
       )}
       {/* a mistyped section: the chat above stays mounted, hidden, so a running answer is not lost */}

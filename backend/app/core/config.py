@@ -350,6 +350,10 @@ class Settings(BaseSettings):
     site_address: str | None = None
     cloud_base_url: str = "https://api.openai.com/v1"
     cloud_api_key: SecretStr | None = None
+    # the .env cloud model's API (v7 Y13): Chat Completions (`openai_compat`: OpenAI, DeepSeek, Kimi, ...) or
+    # OpenAI's Responses API; and its reasoning setting (`default` sends none; see app/llm/openai_compat.py)
+    cloud_kind: Literal["openai_compat", "openai_responses"] = "openai_compat"
+    cloud_reasoning: Literal["default", "off", "low", "medium", "high"] = "default"
     # web search keys, one per provider: TAVILY_API_KEY for `api`, OPENAI_API_KEY for `openai`
     tavily_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None

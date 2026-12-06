@@ -6,6 +6,7 @@ from app.pipeline.base import BaseStep
 from app.pipeline.settings_view import router_of, routing_threshold
 from app.pipeline.steps.analyze_route import route_input
 from app.platform import course_scope
+from app.routing.course_question import is_course_question, referenced_module, unit_reference
 
 
 @steps.register("retrieve")
@@ -40,12 +41,13 @@ class RetrieveStep(BaseStep):
 
         t0 = perf_counter()
         await ctx.report("retrieval", "running", "Retrieving course material.")
+        topic, kind = lecture_scope(ctx)
         try:
-            with course_scope.question_kind(ctx.question_type):  # logistics: course-level files first
+            with course_scope.question_kind(kind):  # logistics: course-level files first
                 ctx.passages = await asyncio.to_thread(
                     self.services.retriever.retrieve,
                     route_input(ctx).contextual_question,
-                    ctx.request.topic,
+                    topic,
                     cfg.rag.k,
                     ctx.understanding.kc_ids if ctx.understanding and ctx.understanding.kc_ids else None,
                     learner.focus_level if learner else None,
@@ -64,3 +66,19 @@ class RetrieveStep(BaseStep):
                 "retrieval", "failed", "Retrieval failed; no evidence assumed.", (perf_counter() - t0) * 1000
             )
         return ctx
+
+
+def lecture_scope(ctx: RequestContext) -> tuple[str, str]:
+    """The module and question kind to retrieve with. Y21: a question about a lecture of the course ("what is
+    lecture 3 about?", "I missed week 5") is answered from that module's material, whichever module page it is
+    asked on; as a concept question, so its module's text comes before the syllabus. A lecture no module title
+    numbers is looked up as a logistics question: the calendar and syllabus first."""
+    scope = course_scope.current()
+    question = route_input(ctx).sanitized_question
+    if scope is not None and is_course_question(question) and ctx.question_type != "own_learning":
+        code = referenced_module(question, scope.module_titles)
+        if code is not None:
+            return code, "concept"
+        if unit_reference(question) is not None:
+            return ctx.request.topic, "logistics"
+    return ctx.request.topic, ctx.question_type

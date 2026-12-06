@@ -3298,7 +3298,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ollama" | "openai_compat";
+            kind: "ollama" | "openai_compat" | "openai_responses";
             /** Base Url */
             base_url: string;
             /** Model */
@@ -3329,7 +3329,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ollama" | "openai_compat";
+            kind: "ollama" | "openai_compat" | "openai_responses";
             /** Base Url */
             base_url: string;
             /** Model */
@@ -3349,7 +3349,7 @@ export interface components {
             /** Name */
             name?: string | null;
             /** Kind */
-            kind?: ("ollama" | "openai_compat") | null;
+            kind?: ("ollama" | "openai_compat" | "openai_responses") | null;
             /** Base Url */
             base_url?: string | null;
             /** Model */

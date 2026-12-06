@@ -573,7 +573,7 @@ class ModelEndpoint(SQLModel, table=True):
     course_id: int | None = Field(default=None, sa_column=Column(ForeignKey("course.id", ondelete="CASCADE"),
                                                                  index=True))  # None: a system connection
     name: str
-    kind: str  # ollama | openai_compat
+    kind: str  # ollama | openai_compat | openai_responses (Y13)
     base_url: str
     model: str
     trust: str  # trusted_local | external

@@ -24,6 +24,11 @@ KEY = Fernet.generate_key().decode()
 PUBLIC = "https://93.184.216.34/v1"
 
 
+def shape(options: dict) -> dict:
+    """The two parameters of Y14 (Y13 adds the reasoning effort to the same options)."""
+    return {k: options[k] for k in ("token_param", "temperature")}
+
+
 def bad_request(param: str | None, message: str) -> openai.BadRequestError:
     response = httpx.Response(400, request=httpx.Request("POST", "https://x/chat/completions"))
     return openai.BadRequestError(message, response=response,
@@ -99,7 +104,7 @@ async def test_the_shape_is_learnt_from_the_providers_400_and_kept():
     assert (await client.complete(MSGS, max_tokens=50)).text == "OK"
     assert len(fake.requests) == 3  # max_tokens refused, then temperature refused, then answered
     assert fake.requests[-1]["max_completion_tokens"] == 50 and "temperature" not in fake.requests[-1]
-    assert client.request_options == {"token_param": "max_completion_tokens", "temperature": False}
+    assert shape(client.request_options) == {"token_param": "max_completion_tokens", "temperature": False}
     await client.complete(MSGS)
     assert len(fake.requests) == 4  # right the first time from now on
 
@@ -144,7 +149,7 @@ async def test_another_400_is_not_retried_and_its_text_is_not_shown():
     with pytest.raises(LLMError) as caught:
         await client.complete(MSGS)
     assert len(fake.requests) == 1 and "fictional" not in str(caught.value)
-    assert client.request_options == {"token_param": "max_tokens", "temperature": True}
+    assert shape(client.request_options) == {"token_param": "max_tokens", "temperature": True}
 
 
 async def test_the_local_vllm_request_is_unchanged(monkeypatch):
@@ -195,7 +200,7 @@ def test_the_connection_test_stores_the_shape_the_provider_accepted(services, mo
     fake = ReasoningModel()
     _with_fake(monkeypatch, fake)
     v = _create(services)
-    assert _options(services, v.id) == {"token_param": "max_completion_tokens", "temperature": False}
+    assert shape(_options(services, v.id)) == {"token_param": "max_completion_tokens", "temperature": False}
     fixed = [{"role": "user", "content": "Reply with the word OK."}]  # never course text
     assert all(r["messages"] == fixed for r in fake.requests)
     with Session(services.engine) as db:  # every later client starts with it
@@ -210,7 +215,7 @@ def test_a_changed_model_is_tested_from_todays_request_again(services, monkeypat
     asyncio.run(endpoints.update_endpoint(services.engine, v.id, course_id=None,
                                           changes={"model": "deepseek-chat"}, confirm_controlled=False,
                                           account_id=1, encryption_key=KEY))
-    assert _options(services, v.id) == {"token_param": "max_tokens", "temperature": True}
+    assert shape(_options(services, v.id)) == {"token_param": "max_tokens", "temperature": True}
 
 
 def test_a_reasoning_model_that_spends_the_test_tokens_thinking_passes(services, monkeypatch):

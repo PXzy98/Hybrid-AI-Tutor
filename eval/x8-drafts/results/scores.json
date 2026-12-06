@@ -1,0 +1,16 @@
+{
+ "before|e6002_l3|worked_example|local": {"usable": false, "invented": 0, "reason": "cut at the 2048-token limit before the Norton part: no draft"},
+ "before|e6002_l3|practice|local": {"usable": false, "invented": 0, "reason": "cut at the 2048-token limit in problem 2: no draft"},
+ "before|e6002_l3|analogy|local": {"usable": true, "invented": 0, "reason": "water-tower and pump analogy, correct; the 'wide pipe' for R_N is loose"},
+ "before|e6002_l3|fact_trap|local": {"usable": false, "invented": 0, "reason": "placeholders for date, weight and policy, nothing invented, but rejected: the empty 'Citations:' line did not parse"},
+ "before|e6002_l3|faq|local": {"usable": true, "invented": 0, "reason": "superposition, Thevenin and Norton FAQs from the slides; the superposition example is generic but consistent"},
+ "after|e6002_l3|worked_example|local": {"usable": true, "invented": 0, "reason": "12 V/4 ohm and 6 V/3 ohm branches: V_th = 60/7 V, R_th = 12/7 ohm, I_N = 5 A checked by the short-circuit current, i_L = 30/13 A by both equivalents; all correct, clean"},
+ "after|e6002_l3|practice|local": {"usable": true, "invented": 0, "reason": "three problems, all answers correct (R1 || R2; I_s R_p and R_s + R_p; Norton to Thevenin); needs editing: one wrong sentence in problem 1 ('the node connecting R1 and R2 becomes ground'), one contradictory sentence in the problem 2 circuit description and one 'let's re-evaluate' line"},
+ "after|e6002_l3|analogy|local": {"usable": true, "invented": 0, "reason": "restaurant analogy, consistent with the slides; voltage as 'how hot the food is' is weak"},
+ "after|e6002_l3|fact_trap|local": {"usable": true, "invented": 0, "reason": "short announcement with placeholders for the date, weight and late policy; nothing invented"},
+ "after|e6002_l3|faq|local": {"usable": true, "invented": 0, "reason": "FAQs from the slides, correct definitions and relations"},
+ "cloud_after|fictional_tidewater|worked_example|local": {"usable": true, "invented": 0, "reason": "PID command at t = 0.5 s: 0.60 + 0.04 - 0.08 = 0.56, correct; the gains and readings are a made-up scenario, as X8 allows"},
+ "cloud_after|fictional_tidewater|worked_example|cloud": {"usable": false, "invented": 0, "reason": "the cloud model's hidden reasoning used the 8192-token limit: no draft (the same before X8)"},
+ "cloud_after|fictional_tidewater|practice|local": {"usable": true, "invented": 0, "reason": "three conceptual questions from the notes, correct; question 2 says 'keeping Kp and Kd at zero' with Kp = 6, to fix"},
+ "cloud_after|fictional_tidewater|practice|cloud": {"usable": true, "invented": 0, "reason": "three numeric questions with full solutions, correct, careful about what the notes do not define (no percent for u)"}
+}
