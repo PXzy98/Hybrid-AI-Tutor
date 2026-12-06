@@ -102,7 +102,7 @@ def index_version(engine, course_id: int) -> int:
 LOCK_NAMESPACE = 7301  # pg_advisory_lock(namespace, course_id): one index build per course at a time
 
 
-@jobs.handler(REBUILD)
+@jobs.handler(REBUILD, replayable=True)  # reads the files as they are now
 async def rebuild(services, job) -> None:
     """The whole read, build and publish sequence holds a per-course database lock, so two workers never
     build the same course at once: a later build always starts after an earlier one published, and so

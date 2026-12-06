@@ -60,6 +60,12 @@ def run(stop: threading.Event | None = None) -> None:
                 log.exception("job round failed")
                 stop.wait(poll)
 
+    # the first heartbeat before the first job: a worker starting at the same time must see this one as live
+    # before it looks for jobs left running (`jobs.recover_interrupted`)
+    try:
+        manager.sync()
+    except Exception:  # noqa: BLE001 - the loop below keeps trying
+        log.exception("first worker heartbeat failed")
     runner = threading.Thread(target=job_loop, name="jobs", daemon=True)
     runner.start()
     try:

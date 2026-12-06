@@ -1,5 +1,5 @@
 """Q6: jobs a stopped worker left running are queued again once, when the calling worker is the only live
-one."""
+one and the job may run twice; other jobs fail."""
 from datetime import timedelta
 
 from sqlmodel import Session
@@ -10,9 +10,12 @@ from app.storage.models import Job, ProcessStatus, utcnow
 ME = "worker-me"
 
 
-def _running(engine, error: str | None = None) -> int:
+REPLAY = "q6.replayable"
+
+
+def _running(engine, error: str | None = None, kind: str = REPLAY) -> int:
     with Session(engine) as db:
-        job = Job(kind="q6.test", status="running", started_at=utcnow(), progress=40, error=error)
+        job = Job(kind=kind, status="running", started_at=utcnow(), progress=40, error=error)
         db.add(job)
         db.commit()
         return job.id
@@ -37,15 +40,16 @@ def test_a_job_interrupted_by_a_restart_runs_again_once(make_client):
         _worker(engine, "worker-before-the-restart", seconds_ago=120)  # its heartbeat stopped
         _worker(engine, ME, seconds_ago=0)
         cut = _running(engine)
-        assert jobs.recover_interrupted(engine, ME, live_seconds=15) == 1
-        row = _job(engine, cut)
-        assert (row.status, row.started_at, row.progress) == ("queued", None, 0)
         ran = []
-        jobs.HANDLERS["q6.test"] = lambda services, job: ran.append(job.id)
+        jobs.handler(REPLAY, replayable=True)(lambda services, job: ran.append(job.id))
         try:
+            assert jobs.recover_interrupted(engine, ME, live_seconds=15) == 1
+            row = _job(engine, cut)
+            assert (row.status, row.started_at, row.progress) == ("queued", None, 0)
             jobs.run_pending(services)
         finally:
-            del jobs.HANDLERS["q6.test"]
+            del jobs.HANDLERS[REPLAY]
+            jobs.REPLAYABLE.discard(REPLAY)
         assert ran == [cut]
         row = _job(engine, cut)
         assert (row.status, row.error) == ("done", None)
@@ -67,3 +71,19 @@ def test_another_live_worker_keeps_its_running_jobs(make_client):
         theirs = _running(engine)
         assert jobs.recover_interrupted(engine, ME, live_seconds=15) == 0
         assert _job(engine, theirs).status == "running"
+
+
+def test_a_job_that_may_not_run_twice_fails_instead(make_client):
+    """A quiz draft appends its questions: run again after it saved them, it would add them twice."""
+    with make_client() as client:
+        engine = client.app.state.services.engine
+        cut = _running(engine, kind="quiz.draft")
+        assert jobs.recover_interrupted(engine, ME, live_seconds=15) == 1
+        row = _job(engine, cut)
+        assert row.status == "failed" and row.error == jobs.INTERRUPTED and row.finished_at is not None
+
+
+def test_the_rebuild_and_the_tier1_draft_are_replayable():
+    jobs._load_handlers()
+    assert {"index.rebuild", "ai_draft.generate"} <= jobs.REPLAYABLE
+    assert "quiz.draft" not in jobs.REPLAYABLE
