@@ -54,7 +54,7 @@ class RoutingConfig(Section):
     ood_similarity_threshold: float = Field(0.25, ge=0, le=1)
     relevance_model: str = "cross-encoder/ms-marco-MiniLM-L6-v2"
     answerability_model: str = "cross-encoder/qnli-electra-base"
-    relevance_threshold: float = Field(0.6, ge=0, le=1)
+    relevance_threshold: float = Field(0.1, ge=0, le=1)  # Y22, see config.yaml
     answerability_threshold: float = Field(0.8, ge=0, le=1)
     current_source_max_age_days: int = Field(30, ge=1)
     max_evidence_windows: int = Field(32, ge=1, le=128)
