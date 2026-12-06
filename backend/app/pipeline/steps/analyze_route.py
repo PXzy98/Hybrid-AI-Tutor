@@ -7,7 +7,25 @@ from app.core.registry import steps
 from app.core.schemas import RequestContext, RouteInput, SemanticAnalysis
 from app.pipeline.base import BaseStep
 from app.pipeline.settings_view import course_type, default_routing_method, router_of
+from app.routing.follow_up import about_conversation, is_follow_up
 from app.routing.question_type import own_learning
+
+
+def earlier_questions(ctx: RequestContext) -> list[str]:
+    """The last student questions of the conversation (sanitized, as stored)."""
+    return [t.text for t in ctx.history[-4:] if t.role == "student"]
+
+
+def follows_up(ctx: RequestContext) -> bool:
+    """Y19/Y23: the current question needs the earlier turns to be understood."""
+    sanitized = ctx.pii.sanitized_text if ctx.pii else ctx.request.question
+    return is_follow_up(sanitized, earlier_questions(ctx))
+
+
+def asks_about_conversation(ctx: RequestContext) -> bool:
+    """Y19: "summarize what we discussed": needs the earlier answers, which only the local model sees."""
+    sanitized = ctx.pii.sanitized_text if ctx.pii else ctx.request.question
+    return bool(earlier_questions(ctx)) and about_conversation(sanitized)
 
 
 def route_input(ctx: RequestContext) -> RouteInput:
@@ -19,7 +37,9 @@ def route_input(ctx: RequestContext) -> RouteInput:
         passages=ctx.passages,
         method=ctx.request.routing_method,
         retrieval_status=ctx.retrieval_status,
-        conversation_context="\n".join(t.text for t in ctx.history[-4:] if t.role == "student"),
+        # Y23: the earlier questions help to read a follow-up ("explain it again"), but a self-contained
+        # question is routed, retrieved and evidence-checked on its own words
+        conversation_context="\n".join(earlier_questions(ctx)) if follows_up(ctx) else "",
         level=ctx.learner.focus_level if ctx.learner and ctx.learner.personalized else None,
         kc_ids=ctx.understanding.kc_ids if ctx.understanding else [],
         course_type=course_type(ctx),

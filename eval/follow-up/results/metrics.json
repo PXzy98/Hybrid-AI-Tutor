@@ -1,0 +1,38 @@
+{
+ "seed.jsonl": {
+  "questions": 500,
+  "read_as_follow_up": 0,
+  "flips_before": 133,
+  "flips_after": 0,
+  "gate_matches_label_alone": 494,
+  "gate_matches_label_before": 365,
+  "gate_matches_label_after": 494
+ },
+ "ece_cs_questions.jsonl": {
+  "questions": 160,
+  "read_as_follow_up": 0,
+  "flips_before": 49,
+  "flips_after": 0,
+  "gate_matches_label_alone": 156,
+  "gate_matches_label_before": 113,
+  "gate_matches_label_after": 156
+ },
+ "bme_questions.jsonl": {
+  "questions": 154,
+  "read_as_follow_up": 0,
+  "flips_before": 24,
+  "flips_after": 0,
+  "gate_matches_label_alone": 138,
+  "gate_matches_label_before": 118,
+  "gate_matches_label_after": 138
+ },
+ "all": {
+  "flips_after": 0,
+  "flips_before": 206,
+  "gate_matches_label_after": 788,
+  "gate_matches_label_alone": 788,
+  "gate_matches_label_before": 596,
+  "questions": 814,
+  "read_as_follow_up": 0
+ }
+}

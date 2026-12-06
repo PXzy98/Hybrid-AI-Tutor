@@ -6,6 +6,7 @@ from app.llm.base import LLMError
 from app.llm.cloud_guard import build_cloud_request
 from app.pipeline.base import BaseStep
 from app.pipeline.settings_view import health_detail_policy, local_only
+from app.pipeline.steps.analyze_route import follows_up
 from app.pipeline.steps.understand import local_helper
 from app.privacy.analyzer import PIIAnalyzer
 from app.privacy.generalize import generalize
@@ -26,6 +27,9 @@ GENERALIZED_NOTE = ("For privacy, the cloud model received a general version of 
 ANSWER_CUT_OFF_NOTE = "This answer reached the length limit and stops early; ask a follow-up for the rest."
 LOCAL_CAPABILITY_NOTE = ("This question may be beyond what the local model does well; "
                          "please check the answer against the sources below.")
+CLOUD_NO_HISTORY_NOTE = ("The cloud model answered this follow-up without seeing the earlier turns of this "
+                         "conversation. If the answer misses what you meant, repeat the details in your "
+                         "question.")
 
 
 def mark_cut_off(ctx: RequestContext, cut_off: bool) -> None:
@@ -60,6 +64,9 @@ class GenerateStep(BaseStep):
         mark_cut_off(ctx, result.cut_off)
         if ctx.generalized_question and result.backend == "cloud" and GENERALIZED_NOTE not in ctx.warnings:
             ctx.warnings.append(GENERALIZED_NOTE)  # tell the student what the cloud actually saw
+        if result.backend == "cloud" and CLOUD_NO_HISTORY_NOTE not in ctx.warnings and follows_up(ctx):
+            # Y19 (c): the cloud gets no earlier turns (CloudRequest has no history), so say so
+            ctx.warnings.append(CLOUD_NO_HISTORY_NOTE)
         return ctx
 
     async def produce(self, ctx: RequestContext, *, safety_retry: bool = False) -> LLMResult:

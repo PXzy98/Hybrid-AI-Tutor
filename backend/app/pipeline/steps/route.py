@@ -11,7 +11,7 @@ from app.pipeline.settings_view import (
     router_of,
     routing_threshold,
 )
-from app.pipeline.steps.analyze_route import asks_own_learning, route_input
+from app.pipeline.steps.analyze_route import asks_about_conversation, asks_own_learning, route_input
 from app.routing.course_info import with_course_info
 from app.routing.evidence import assess_evidence, select_passages
 
@@ -22,6 +22,13 @@ UNCONFIRMED_SOURCES_NOTE = ("The course sources below were found by search, but 
                             "not confirm that they answer this question.")
 
 OWN_LEARNING_REASON = "Local: the question is about the student's own learning record."
+CONVERSATION_REASON = "Local: the question is about this conversation, which only the local model sees."
+
+
+def keep_local(ctx: RequestContext, reason: str) -> None:
+    ctx.target = "local"
+    if ctx.route is not None:
+        ctx.route = ctx.route.model_copy(update={"target": "local", "reasons": [*ctx.route.reasons, reason]})
 
 
 def sources_note(passages, evidence_ran: bool, checked: bool) -> str | None:
@@ -52,10 +59,10 @@ class RouteStep(BaseStep):
         if ctx.target == "cloud" and asks_own_learning(ctx):
             # Y17: the answer is in the student's learning record, which only the local model may see; the
             # same rule for every router and course type, before the cloud gate of the generate step
-            ctx.target = "local"
-            if ctx.route is not None:
-                ctx.route = ctx.route.model_copy(update={
-                    "target": "local", "reasons": [*ctx.route.reasons, OWN_LEARNING_REASON]})
+            keep_local(ctx, OWN_LEARNING_REASON)
+        elif ctx.target == "cloud" and asks_about_conversation(ctx):
+            # Y19: "summarize what we discussed" needs the earlier answers, which never go to the cloud
+            keep_local(ctx, CONVERSATION_REASON)
         return ctx
 
     async def _decide(self, ctx: RequestContext) -> RequestContext:

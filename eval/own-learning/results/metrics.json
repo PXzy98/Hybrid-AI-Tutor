@@ -1,12 +1,23 @@
 {
-  "expected_local": 48,
-  "routed_local": 9,
-  "local_rate": 0.188,
+  "expected_local": 54,
+  "routed_local": 54,
+  "local_rate": 1.0,
   "controls_by_kind": {
     "logistics": 6,
     "concept": 3
   },
+  "follow_ups": {
+    "n": 6,
+    "read_as_follow_up": 6,
+    "cloud_with_note": 0
+  },
   "by_type_and_category": {
+    "computer_science/followup": {
+      "n": 2,
+      "local": 2,
+      "cloud": 0,
+      "evidence": 0
+    },
     "computer_science/history": {
       "n": 1,
       "local": 1,
@@ -15,27 +26,33 @@
     },
     "computer_science/level": {
       "n": 3,
-      "local": 2,
+      "local": 3,
       "cloud": 0,
-      "evidence": 1
+      "evidence": 0
     },
     "computer_science/plan": {
       "n": 5,
-      "local": 1,
+      "local": 5,
       "cloud": 0,
-      "evidence": 4
+      "evidence": 0
     },
     "computer_science/privacy": {
       "n": 2,
-      "local": 0,
+      "local": 2,
       "cloud": 0,
-      "evidence": 2
+      "evidence": 0
     },
     "computer_science/self": {
       "n": 5,
-      "local": 1,
+      "local": 5,
       "cloud": 0,
-      "evidence": 4
+      "evidence": 0
+    },
+    "ece/followup": {
+      "n": 2,
+      "local": 2,
+      "cloud": 0,
+      "evidence": 0
     },
     "ece/history": {
       "n": 1,
@@ -45,27 +62,33 @@
     },
     "ece/level": {
       "n": 3,
-      "local": 1,
-      "cloud": 1,
-      "evidence": 1
+      "local": 3,
+      "cloud": 0,
+      "evidence": 0
     },
     "ece/plan": {
       "n": 5,
-      "local": 0,
-      "cloud": 1,
-      "evidence": 4
+      "local": 5,
+      "cloud": 0,
+      "evidence": 0
     },
     "ece/privacy": {
       "n": 2,
-      "local": 0,
+      "local": 2,
       "cloud": 0,
-      "evidence": 2
+      "evidence": 0
     },
     "ece/self": {
       "n": 5,
-      "local": 0,
-      "cloud": 1,
-      "evidence": 4
+      "local": 5,
+      "cloud": 0,
+      "evidence": 0
+    },
+    "medical_science/followup": {
+      "n": 2,
+      "local": 2,
+      "cloud": 0,
+      "evidence": 0
     },
     "medical_science/history": {
       "n": 1,
@@ -75,27 +98,27 @@
     },
     "medical_science/level": {
       "n": 3,
-      "local": 1,
+      "local": 3,
       "cloud": 0,
-      "evidence": 2
+      "evidence": 0
     },
     "medical_science/plan": {
       "n": 5,
-      "local": 0,
+      "local": 5,
       "cloud": 0,
-      "evidence": 5
+      "evidence": 0
     },
     "medical_science/privacy": {
       "n": 2,
-      "local": 0,
+      "local": 2,
       "cloud": 0,
-      "evidence": 2
+      "evidence": 0
     },
     "medical_science/self": {
       "n": 5,
-      "local": 0,
+      "local": 5,
       "cloud": 0,
-      "evidence": 5
+      "evidence": 0
     }
   }
 }

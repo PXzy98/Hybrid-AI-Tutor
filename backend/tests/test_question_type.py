@@ -147,8 +147,17 @@ async def test_question_type_uses_the_current_question_not_the_history(use_confi
     history = [Turn(role="student", text="what is a capacitor?")]
     ctx = await run_route_step(use_config, router, make_ctx(history=history))
     assert ctx.question_type == "logistics"
+    # Y23: a self-contained question is encoded on its own words, once for both heads
+    assert router.embedded == ["when is the midterm?"]
+
+
+async def test_a_follow_up_is_routed_with_the_history_and_typed_on_its_own_words(use_config):
+    router = KindRouter("logistics")
+    history = [Turn(role="student", text="what is the midterm?")]
+    ctx = await run_route_step(use_config, router, make_ctx("when is it?", history=history))
+    assert ctx.question_type == "logistics"
     assert router.embedded[0].startswith("Previous student questions:")  # for the route heads
-    assert router.embedded[1] == "when is the midterm?"  # for the question type
+    assert router.embedded[1] == "when is it?"  # for the question type
 
 
 async def test_broken_or_missing_head_never_stops_the_request(use_config):
