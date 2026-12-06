@@ -60,6 +60,7 @@ export const fr: Messages = {
   "error.reload": "Recharger",
   "error.modelFailed": "Le modèle choisi n’a pas pu répondre.",
   "error.modelBusy": "Beaucoup d’étudiants posaient des questions en même temps et le tuteur n’a pas pu prendre la vôtre à temps. Utilisez Réessayer pour la renvoyer.",
+  "error.tooLarge": "Le fichier est trop volumineux pour être envoyé.",
   "error.usageLimit": "Vous avez atteint la limite de questions pour le moment. Réessayez dans {s} secondes.",
   "error.settingsApplying": "Les paramètres sont en cours d’application. Réessayez dans un instant.",
   "error.unavailable": "Le service est brièvement indisponible. Veuillez réessayer dans une minute.",
