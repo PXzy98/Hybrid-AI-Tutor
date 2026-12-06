@@ -123,7 +123,8 @@ export default function CourseNav({ course, student, tab, chatHasMessages }: { c
       {student && <nav aria-label={t("nav.modules")}>
         <GroupLabel>{t("nav.modules")}</GroupLabel>
         <div className="space-y-0.5">
-          <button type="button" className={itemClass(!activeModule)} onClick={() => open({ module: null })}>
+          <button type="button" className={itemClass(!activeModule)} aria-current={!activeModule ? "true" : undefined}
+                  onClick={() => open({ module: null })}>
             <span className="truncate">{t("nav.wholeCourse")}</span>
           </button>
           {modules.data?.map((m) => (

@@ -164,6 +164,10 @@ export const en = {
   "band.not_assessed": "not assessed",
 
   "chat.scope": "Asking about:",
+  "chat.scopePicker": "Scope",
+  "chat.scopeHint": "This question names a lecture. Ask within one module for answers from its material.",
+  "chat.scopeHintChoose": "Choose a module",
+  "chat.scopeHintTerms": "lecture week module chapter unit",
   "chat.levelLabel": "Explained at level",
   "chat.notPersonalized": "Answers are not adapted to you yet.",
   "chat.personalizeLink": "Personalize your tutor",

@@ -1,10 +1,12 @@
 import { ArrowUp, Cloud, Square } from "lucide-react";
 import { useLayoutEffect, useRef, type FormEvent, type Ref } from "react";
 
-import { Badge } from "@/components/ui/badge";
+import type { Module } from "@/api/endpoints";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useI18n } from "@/i18n";
+import { scopeHint } from "./scopeHint";
 
 const MAX_HEIGHT = 240;  // about 8 lines, then the field scrolls
 // browsers with `field-sizing: content` grow the field in CSS; the others are measured in JS
@@ -17,15 +19,19 @@ type Props = {
   onSubmit: (e: FormEvent | { preventDefault: () => void }) => void;
   onStop: () => void;
   pending: boolean;
-  scopeLabel: string;
+  modules: readonly Pick<Module, "id" | "title">[];
+  moduleId: number | null;
+  onScopeChange: (moduleId: number | null) => void;
   localOnly: boolean;
 };
 
 /** The floating question box. Enter sends, Shift+Enter makes a new line; nothing is sent during an IME composition (keyCode 229 covers Safari).
  *  While an answer runs the send button becomes Stop. */
-export default function Composer({ ref, value, onChange, onSubmit, onStop, pending, scopeLabel, localOnly }: Props) {
+export default function Composer({ ref, value, onChange, onSubmit, onStop, pending, modules, moduleId, onScopeChange, localOnly }: Props) {
   const { t } = useI18n();
   const field = useRef<HTMLTextAreaElement | null>(null);
+  const picker = useRef<HTMLSelectElement>(null);
+  const hint = moduleId === null ? scopeHint(value, modules) : null;
 
   // grow with the text (no dependency): measure the content height after each change
   useLayoutEffect(() => {
@@ -53,8 +59,14 @@ export default function Composer({ ref, value, onChange, onSubmit, onStop, pendi
                   style={{ maxHeight: MAX_HEIGHT }}
                   className="block w-full resize-none overflow-y-auto [field-sizing:content] bg-transparent px-4 pt-3.5 pb-1 text-[0.9375rem] leading-7 outline-hidden placeholder:text-muted-foreground" />
         <div className="flex items-center gap-2 px-3 pt-1 pb-2.5">
-          <Badge variant="secondary" className="max-w-[60%] truncate bg-tint-teal font-medium text-tint-teal-foreground">{scopeLabel}</Badge>
-          <div className="ml-auto">
+          <label htmlFor="chat-scope" className="sr-only">{t("chat.scopePicker")}</label>
+          <Select id="chat-scope" ref={picker} value={moduleId ?? ""}
+                  onChange={(e) => onScopeChange(e.target.value ? Number(e.target.value) : null)}
+                  className="w-auto min-w-0 max-w-[75%] truncate">
+            <option value="">{t("nav.wholeCourse")}</option>
+            {modules.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+          </Select>
+          <div className="ml-auto shrink-0">
             {pending ? (
               <Tooltip content={t("chat.stop")} side="top">
                 <Button type="button" size="icon" className="rounded-full" aria-label={t("chat.stop")} onClick={onStop}>
@@ -71,6 +83,24 @@ export default function Composer({ ref, value, onChange, onSubmit, onStop, pendi
           </div>
         </div>
       </form>
+      <p aria-live="polite" className={hint ? "mt-2 px-2 text-xs text-muted-foreground" : "sr-only"}>
+        {hint && t("chat.scopeHint")}
+      </p>
+      {hint && (
+        <div className="mt-1 flex flex-wrap gap-1.5 px-2">
+          {hint.length ? hint.map((m) => (
+            <Button key={m.id} type="button" variant="outline" size="sm"
+                    className="h-auto min-h-8 max-w-full wrap-anywhere whitespace-normal text-start text-xs"
+                    onClick={() => { onScopeChange(m.id); field.current?.focus(); }}>
+              {m.title}
+            </Button>
+          )) : (
+            <Button type="button" variant="outline" size="sm" onClick={() => picker.current?.focus()}>
+              {t("chat.scopeHintChoose")}
+            </Button>
+          )}
+        </div>
+      )}
       {!localOnly && <CloudNotice />}
     </>
   );
