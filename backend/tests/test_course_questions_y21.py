@@ -54,7 +54,7 @@ def router(use_config):
 @pytest.mark.parametrize("question", [
     "What is lecture 3 about?", "I missed week 5, what did it go over?",
     "Can you give me a recap of lecture 10?", "Summarize lecture 8 for me.", "What topics are in session 5?",
-    "What did we cover in the third recitation?",
+    "What did we cover in the third recitation?", "What did we learn in lecture 3?",
     "Can you summarize the syllabus?", "What is this course about?", "Give me an overview of the course.",
 ])
 def test_questions_about_the_course_itself(question):
@@ -64,6 +64,7 @@ def test_questions_about_the_course_itself(question):
 @pytest.mark.parametrize("question", [
     "Explain how a gear train changes torque.", "Is the derivation in lecture 3 correct for negative x?",
     "What does lecture 6 say about the measurement setup?", "What does the course material say about gears?",
+    "Explain the gear ratio from lecture 3.", "Can you explain why the derivation in lecture 3 is wrong?",
     "Solve problem 2 of week 4 for me.", "What is a Thevenin equivalent?", "What is a widget about?",
 ])
 def test_concept_questions_are_not_course_questions(question):
@@ -78,6 +79,13 @@ def test_a_lecture_number_names_only_a_module_titled_with_that_number():
     assert referenced_module("What is session 2 about?", BY_TOPIC) is None
     assert referenced_module("What is session 9 about?", BY_TOPIC) is None
     assert referenced_module("What is this course about?", BY_TOPIC) is None
+
+
+def test_a_week_is_never_taken_for_a_lecture_of_the_same_number():
+    mixed = [("l2", "Lecture 2: Gears", 1), ("w2", "Week 2: Levers", 2)]
+    assert referenced_module("What is week 2 about?", mixed) == "w2"
+    assert referenced_module("What is session 2 about?", mixed) == "l2"  # a session is a lecture
+    assert referenced_module("What is week 2 about?", NUMBERED) is None  # no week 2: calendar first
 
 
 # ------------------------------------------------------------------ routing
