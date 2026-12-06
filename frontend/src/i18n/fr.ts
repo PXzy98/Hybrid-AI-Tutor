@@ -46,6 +46,7 @@ export const fr: Messages = {
   "nav.noModules": "Ce cours n’a pas encore de module.",
   "nav.conversations": "Conversations",
   "nav.newChat": "Nouvelle conversation",
+  "nav.courseHome": "Accueil du cours",
   "nav.turns": "{n} messages",
   "nav.showAll": "Afficher toutes les conversations ({n})",
   "nav.showFewer": "Afficher les récentes seulement",

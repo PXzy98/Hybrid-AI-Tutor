@@ -46,6 +46,7 @@ export const en = {
   "nav.noModules": "This course has no modules yet.",
   "nav.conversations": "Conversations",
   "nav.newChat": "New chat",
+  "nav.courseHome": "Course home",
   "nav.turns": "{n} messages",
   "nav.showAll": "Show all conversations ({n})",
   "nav.showFewer": "Show recent only",

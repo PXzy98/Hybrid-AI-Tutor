@@ -51,6 +51,13 @@ export function activeSection(student: boolean, tab: string | undefined, individ
   return all.find((s) => s.id === tab) ?? all[0];
 }
 
+export function courseHomeLink(courseId: number, student: boolean) {
+  return {
+    to: `/courses/${courseId}/${activeSection(student, undefined).id}`,
+    state: student ? { courseHome: true } : undefined,
+  };
+}
+
 /** Whether a URL segment names a page of the course for this role. A missing segment is the first section. The
  *  instructor sections are known with individual views off too (a link kept from before still opens the fallback),
  *  and `chat` is known for instructors (an old link). Anything else is a page that does not exist. */

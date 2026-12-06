@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { api, type AskResponse, type Course, type CourseProfile } from "@/api/endpoints";
@@ -19,7 +19,7 @@ type SendInput = { question: string; traceId: string };
 
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 
-export default function Chat({ course }: { course: Course }) {
+export default function Chat({ course, onMessagesChange }: { course: Course; onMessagesChange: (hasMessages: boolean) => void }) {
   const [params, setParams] = useSearchParams();
   const conversationId = params.get("c");
   const moduleParam = params.get("module");
@@ -30,18 +30,25 @@ export default function Chat({ course }: { course: Course }) {
   // New chat also while `c` is already empty (the first answer of a conversation is still streaming): the sidebar
   // sends a new stamp in the router state
   const location = useLocation();
-  const newChat = (location.state as { newChat?: number } | null)?.newChat;
+  const state = location.state as { newChat?: number; courseHome?: boolean; ask?: string } | null;
+  const newChat = state?.newChat;
   const newChatSeen = useRef(newChat);
   const asked = newChat !== undefined && newChat !== newChatSeen.current;
   newChatSeen.current = newChat ?? newChatSeen.current;
-  if (conversationId !== shown.current || asked) {
+  // C1: following a home link also clears the first question before a conversation ID has been assigned.
+  const navigationType = useNavigationType();
+  const homeKey = state?.courseHome && navigationType !== "POP" ? location.key : undefined;
+  const homeKeySeen = useRef(homeKey);
+  const openedHome = homeKey !== undefined && homeKey !== homeKeySeen.current;
+  homeKeySeen.current = homeKey;
+  if (conversationId !== shown.current || asked || openedHome) {
     shown.current = conversationId;
     setEpoch((e) => e + 1);
   }
   // V8: "Explain it another way" on My progress hands over a prepared request (router state, never the URL);
   // it fills the input of a new conversation, the student still decides to send it
   const navigate = useNavigate();
-  const ask = (location.state as { ask?: string } | null)?.ask;
+  const ask = state?.ask;
   const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(null);
   const prefillUsed = useCallback(() => setPrefill(null), []);  // once in the composer, not again in a new pane
   useEffect(() => {
@@ -55,10 +62,10 @@ export default function Chat({ course }: { course: Course }) {
   };
   return <ChatPane key={`${course.id}:${epoch}`} course={course} initialConversation={shown.current}
                    moduleId={moduleParam ? Number(moduleParam) : null} onStarted={started} prefill={prefill}
-                   onPrefillUsed={prefillUsed} />;
+                   onPrefillUsed={prefillUsed} onMessagesChange={onMessagesChange} />;
 }
 
-function ChatPane({ course, initialConversation: initial, moduleId, onStarted, prefill, onPrefillUsed }: { course: Course; initialConversation: string | null; moduleId: number | null; onStarted: (id: string) => void; prefill?: { text: string; n: number } | null; onPrefillUsed?: () => void }) {
+function ChatPane({ course, initialConversation: initial, moduleId, onStarted, prefill, onPrefillUsed, onMessagesChange }: { course: Course; initialConversation: string | null; moduleId: number | null; onStarted: (id: string) => void; prefill?: { text: string; n: number } | null; onPrefillUsed?: () => void; onMessagesChange: (hasMessages: boolean) => void }) {
   const [initialConversation] = useState(initial); // fixed for the life of the pane
   const { t, lang } = useI18n();
   const qc = useQueryClient();
@@ -75,7 +82,10 @@ function ChatPane({ course, initialConversation: initial, moduleId, onStarted, p
   const controller = useRef<AbortController | null>(null);
   const traceSequence = useRef(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => () => {
+    controller.current?.abort();
+    onMessagesChange(false);
+  }, [onMessagesChange]);
 
   const modules = useQuery({ queryKey: ["modules", course.id], queryFn: () => api.modules(course.id) });
   const profile = useQuery({ queryKey: ["profile", course.id], queryFn: () => api.profile(course.id) });
@@ -144,6 +154,7 @@ function ChatPane({ course, initialConversation: initial, moduleId, onStarted, p
 
   function submitQuestion(q: string) {
     const traceId = `routing-${++traceSequence.current}`;
+    onMessagesChange(true);
     setMessages((prev) => [...prev, { role: "student", text: q },
       { role: "routing", trace: { id: traceId, method: "", visible: true, events: [], running: true, startedAt: Date.now() } }]);
     ask.mutate({ question: q, traceId });

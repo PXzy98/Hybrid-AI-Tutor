@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { COURSE, instructorRoutes, mockApi, reply, renderApp } from "./helpers";
+import { COURSE, ME_INSTRUCTOR, instructorRoutes, mockApi, reply, renderApp } from "./helpers";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -215,6 +215,25 @@ describe("export before the end of term", () => {
 });
 
 describe("class overview", () => {
+  it.each(["instructor", "admin"] as const)("opens class overview from Quizzes for an %s", async (role) => {
+    mockApi(instructorRoutes({
+      "GET /auth/me": { ...ME_INSTRUCTOR, system_role: role },
+      "GET /courses": [{ ...COURSE, my_role: role === "admin" ? null : "instructor" }],
+      "GET /courses/1/quizzes": [],
+      "GET /courses/1/class-summary": { topic: "t", min_group: 5, suppressed: true },
+    }));
+    renderApp("/courses/1/quizzes");
+    const user = userEvent.setup();
+    const sections = await screen.findByRole("navigation", { name: "Instructor dashboard" });
+    const home = within(sections).getByRole("link", { name: "Course home" });
+    expect(within(sections).getAllByRole("link")[0]).toBe(home);
+    expect(home).toHaveAttribute("href", "/courses/1/overview");
+    expect(home).not.toHaveAttribute("aria-current");
+    await user.click(home);
+    expect(await screen.findByText(/Fewer than 5 students have a learning profile/)).toBeInTheDocument();
+    expect(home).toHaveAttribute("aria-current", "page");
+  });
+
   it("shows suppression returned by the API instead of numbers", async () => {
     mockApi(instructorRoutes({ "GET /courses/1/class-summary": { topic: "t", min_group: 5, suppressed: true } }));
     renderApp("/courses/1/overview");
