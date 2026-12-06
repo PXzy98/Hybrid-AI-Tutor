@@ -60,6 +60,7 @@ export const en = {
   "error.reload": "Reload",
   "error.modelFailed": "The selected model could not answer.",
   "error.modelBusy": "Many students were asking at the same time, and the tutor could not take your question in time. Use Try again to send it again.",
+  "error.tooLarge": "The file is too large to upload.",
   "error.usageLimit": "You reached the question limit for now. Try again in {s} seconds.",
   "error.settingsApplying": "The settings are being applied. Try again in a moment.",
   "error.unavailable": "The service is briefly unavailable. Please try again in a minute.",
