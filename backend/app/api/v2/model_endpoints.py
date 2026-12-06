@@ -20,6 +20,9 @@ Admin = Annotated[CurrentUser, Depends(require_system_role("admin"))]
 CourseInstructor = Annotated[CourseAccess, Depends(require_course_role("instructor"))]
 
 
+Reasoning = Literal["default", "off", "low", "medium", "high"]
+
+
 class EndpointOut(BaseModel):
     id: int
     course_id: int | None
@@ -30,6 +33,8 @@ class EndpointOut(BaseModel):
     trust: Literal["trusted_local", "external"]
     api_key_last4: str | None = None
     last_test_ok_at: datetime | None = None
+    # the neutral reasoning setting (Y15, G1-110): external OpenAI-compatible and Responses connections only
+    reasoning: Reasoning
 
 
 class EndpointIn(BaseModel):
@@ -40,6 +45,7 @@ class EndpointIn(BaseModel):
     trust: Literal["trusted_local", "external"] = "external"
     api_key: str | None = Field(None, max_length=500)
     confirm_controlled: bool = False  # "I control this service": required for trusted_local
+    reasoning: Reasoning = "default"
 
 
 class EndpointPatch(BaseModel):
@@ -50,6 +56,7 @@ class EndpointPatch(BaseModel):
     trust: Literal["trusted_local", "external"] | None = None
     api_key: str | None = Field(None, max_length=500)
     confirm_controlled: bool = False
+    reasoning: Reasoning | None = None
 
 
 def _key(request: Request) -> str | None:

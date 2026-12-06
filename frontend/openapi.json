@@ -9695,6 +9695,18 @@
             "type": "boolean",
             "title": "Confirm Controlled",
             "default": false
+          },
+          "reasoning": {
+            "type": "string",
+            "enum": [
+              "default",
+              "off",
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Reasoning",
+            "default": "default"
           }
         },
         "type": "object",
@@ -9774,6 +9786,17 @@
               }
             ],
             "title": "Last Test Ok At"
+          },
+          "reasoning": {
+            "type": "string",
+            "enum": [
+              "default",
+              "off",
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Reasoning"
           }
         },
         "type": "object",
@@ -9784,7 +9807,8 @@
           "kind",
           "base_url",
           "model",
-          "trust"
+          "trust",
+          "reasoning"
         ],
         "title": "EndpointOut"
       },
@@ -9875,6 +9899,24 @@
             "type": "boolean",
             "title": "Confirm Controlled",
             "default": false
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "off",
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning"
           }
         },
         "type": "object",

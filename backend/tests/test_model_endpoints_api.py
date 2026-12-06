@@ -105,3 +105,53 @@ def test_testing_a_connection_whose_address_is_now_refused_gives_422(client, mon
                         {**endpoints.test_endpoint.__kwdefaults__, "tester": unsafe})
     r = admin.post(f"/api/v2/admin/model-endpoints/{created['id']}/test")
     assert r.status_code == 422 and "private network" in r.text
+
+
+def test_the_reasoning_setting_is_stored_and_shown_for_hosted_connections_only(client):
+    """Y15, G1-110: administrators set it on system connections, instructors on their course's connections;
+    local connections keep thinking off (the server refuses any other setting)."""
+    admin = _as(client, _user("admin"))
+    r = admin.post("/api/v2/admin/model-endpoints",
+                   json={**BODY, "kind": "openai_responses", "reasoning": "high"})
+    assert r.status_code == 201, r.text
+    created = r.json()
+    assert (created["kind"], created["reasoning"]) == ("openai_responses", "high")
+    url = f"/api/v2/admin/model-endpoints/{created['id']}"
+    assert admin.patch(url, json={"reasoning": "off"}).json()["reasoning"] == "off"
+    assert admin.patch(url, json={"model": "gpt-z"}).json()["reasoning"] == "off"  # kept by other changes
+    plain = admin.post("/api/v2/admin/model-endpoints", json=BODY).json()
+    assert plain["reasoning"] == "default"
+    local = {**BODY, "trust": "trusted_local", "confirm_controlled": True, "base_url": "http://10.0.0.5:8000/v1",
+             "api_key": None}
+    refused = admin.post("/api/v2/admin/model-endpoints", json={**local, "reasoning": "medium"})
+    assert refused.status_code == 422 and "thinking off" in refused.text
+    ollama = admin.post("/api/v2/admin/model-endpoints", json={**BODY, "kind": "ollama", "reasoning": "low"})
+    assert ollama.status_code == 422
+    responses_local = admin.post("/api/v2/admin/model-endpoints", json={**local, "kind": "openai_responses"})
+    assert responses_local.status_code == 422 and "external" in responses_local.text
+    # making a hosted connection local needs the setting back to default
+    to_local = admin.patch(url, json={"trust": "trusted_local", "confirm_controlled": True,
+                                      "base_url": "http://10.0.0.5:8000/v1", "kind": "openai_compat"})
+    assert to_local.status_code == 422
+    ok = admin.patch(url, json={"trust": "trusted_local", "confirm_controlled": True, "reasoning": "default",
+                                "base_url": "http://10.0.0.5:8000/v1", "kind": "openai_compat"})
+    assert ok.status_code == 200 and ok.json()["reasoning"] == "default"
+    bad = admin.post("/api/v2/admin/model-endpoints", json={**BODY, "reasoning": "maximum"})
+    assert bad.status_code == 422
+
+
+def test_an_instructor_sets_reasoning_on_the_course_connection_only(client):
+    course = CourseRef(id=client.app.state.services.content.course_id, code="MED 0000", title="Demo",
+                       course_type="medical_science")
+    directory = FakeCourseDirectory()
+    directory.add(CourseAccess(course=course, account_id=2, role="instructor", student_id=None))
+    directory.add(CourseAccess(course=course, account_id=3, role="student", student_id="sid-3"))
+    client.app.state.course_directory = directory
+    url = f"/api/v2/courses/{course.id}/model-endpoints"
+    r = _as(client, _user("instructor", 2)).post(url, json={**BODY, "reasoning": "medium"})
+    assert r.status_code == 201 and r.json()["reasoning"] == "medium"
+    one = f"{url}/{r.json()['id']}"
+    assert _as(client, _user("student", 3)).patch(one, json={"reasoning": "high"}).status_code == 404
+    assert _as(client, _user("instructor", 9)).patch(one, json={"reasoning": "high"}).status_code == 404
+    changed = _as(client, _user("instructor", 2)).patch(one, json={"reasoning": "high"})
+    assert changed.json()["reasoning"] == "high"
