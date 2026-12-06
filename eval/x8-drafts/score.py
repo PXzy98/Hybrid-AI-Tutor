@@ -15,6 +15,7 @@ Usage (repository root): python eval/x8-drafts/score.py   -> results/report_tabl
 import importlib.util
 import json
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -90,4 +91,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # questions and reports are not ASCII: a Windows console that is not UTF-8 must not crash (G1-64)
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     main()
