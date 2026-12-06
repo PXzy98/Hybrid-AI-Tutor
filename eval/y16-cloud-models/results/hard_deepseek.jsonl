@@ -1,0 +1,13 @@
+{"meta": {"label": "deepseek", "model": "deepseek-flash", "kind": "openai_compat", "reasoning": "default", "limit": 8192, "in_rate": 0.14, "out_rate": 0.28}}
+{"id": "h0", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 433, "completion_tokens": 1890, "reasoning_tokens": null, "visible_chars": 4752, "seconds": 13.2, "cost_usd": 0.00059}
+{"id": "h1", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 452, "completion_tokens": 3255, "reasoning_tokens": null, "visible_chars": 5908, "seconds": 16.4, "cost_usd": 0.00097}
+{"id": "h2", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 443, "completion_tokens": 2735, "reasoning_tokens": null, "visible_chars": 5272, "seconds": 15.5, "cost_usd": 0.00083}
+{"id": "h3", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 440, "completion_tokens": 1377, "reasoning_tokens": null, "visible_chars": 3639, "seconds": 9.9, "cost_usd": 0.00045}
+{"id": "h4", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 449, "completion_tokens": 3087, "reasoning_tokens": null, "visible_chars": 4774, "seconds": 13.8, "cost_usd": 0.00093}
+{"id": "h5", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 437, "completion_tokens": 5526, "reasoning_tokens": null, "visible_chars": 3396, "seconds": 23.2, "cost_usd": 0.00161}
+{"id": "h6", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 439, "completion_tokens": 3738, "reasoning_tokens": null, "visible_chars": 5604, "seconds": 20.3, "cost_usd": 0.00111}
+{"id": "h7", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 444, "completion_tokens": 2734, "reasoning_tokens": null, "visible_chars": 5568, "seconds": 13.5, "cost_usd": 0.00083}
+{"id": "h8", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 440, "completion_tokens": 2064, "reasoning_tokens": null, "visible_chars": 5671, "seconds": 13.3, "cost_usd": 0.00064}
+{"id": "h9", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 438, "completion_tokens": 1900, "reasoning_tokens": null, "visible_chars": 4421, "seconds": 10.9, "cost_usd": 0.00059}
+{"id": "h10", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 434, "completion_tokens": 3629, "reasoning_tokens": null, "visible_chars": 4332, "seconds": 17.1, "cost_usd": 0.00108}
+{"id": "h11", "ok": true, "cut_off": false, "limit": 8192, "prompt_tokens": 441, "completion_tokens": 2624, "reasoning_tokens": null, "visible_chars": 4075, "seconds": 10.8, "cost_usd": 0.0008}
