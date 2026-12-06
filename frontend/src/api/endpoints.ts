@@ -102,6 +102,7 @@ export const api = {
   createMisconception: (id: number, input: MisconceptionBody) => request<Misconception>("POST", `${c(id)}/misconceptions`, input),
   updateMisconception: (id: number, mcId: number, changes: MisconceptionPatch) =>
     request<Misconception>("PATCH", `${c(id)}/misconceptions/${mcId}`, changes),
+  deleteMisconception: (id: number, mcId: number) => request<void>("DELETE", `${c(id)}/misconceptions/${mcId}`),
   exportContent: (id: number) => download(`${c(id)}/content/export`),
   importContent: (id: number, file: File) => {
     const form = new FormData();

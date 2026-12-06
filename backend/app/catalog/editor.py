@@ -349,6 +349,31 @@ class CatalogEditor:
             self._commit(db, course_id)
             return row
 
+    def delete_misconception(self, course_id: int, misconception_id: int,
+                             actor_id: int | None = None) -> None:
+        """Only a misconception nothing refers to can be deleted: no check item option is tagged with it
+        and no student has a record of it (those keep counting under its code); otherwise retire it."""
+        from app.storage.models import EvidenceLog, LearnerMisconception
+
+        with self._db() as db:
+            row = _get(db, CatalogMisconception, course_id, misconception_id, "misconception")
+            items = db.exec(select(CheckItem.options).where(CheckItem.course_id == course_id)).all()
+            if any(o.get("misconception") == row.code for options in items for o in (options or {}).values()
+                   if isinstance(o, dict)):
+                raise CatalogConflict(
+                    "a check item option is tagged with this misconception; retire it instead")
+            for table in (LearnerMisconception, EvidenceLog):
+                used = db.exec(select(table.id).where(table.course_id == course_id,
+                                                      table.misconception_id == row.code)).first()
+                if used is not None:
+                    raise CatalogConflict("students have records of this misconception; retire it instead")
+            db.delete(row)
+            _audit(db, actor_id, "content.misconception.delete", course_id,
+                   {"misconception_id": misconception_id})
+            _bump(db, course_id)
+            db.commit()
+        self._changed()
+
     # ------------------------------------------------------------ accepted AI drafts (api-v2.md 3.7)
     # One transaction and one content check for a whole draft: either every row is created or none.
     # Codes are generated (`<module>.<n>`, `<kc>-q<n>`, `<kc>.MC<n>`); the rows are `active`.

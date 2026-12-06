@@ -1,20 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { ApiError } from "@/api/client";
 import { api, type Course, type Misconception } from "@/api/endpoints";
 import { ErrorNote } from "@/components/common";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
 
-/** Misconceptions: the wrong ideas the tutor watches for, each with the correction it gives. Retire one instead of deleting it. */
+/** Misconceptions: the wrong ideas the tutor watches for, each with the correction it gives. One that a check item or a
+ *  student's record refers to is retired; the server refuses to delete it (409). */
 export default function Misconceptions({ course }: { course: Course }) {
   const { t } = useI18n();
   const qc = useQueryClient();
@@ -24,6 +27,12 @@ export default function Misconceptions({ course }: { course: Course }) {
     mutationFn: (id: number) => api.updateMisconception(course.id, id, { status: "retired" }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["misconceptions", course.id] }),
   });
+  const [pendingDelete, setPendingDelete] = useState<Misconception | null>(null);
+  const remove = useMutation({
+    mutationFn: (m: Misconception) => api.deleteMisconception(course.id, m.id),
+    onSuccess: () => { setPendingDelete(null); void qc.invalidateQueries({ queryKey: ["misconceptions", course.id] }); },
+  });
+  const inUse = remove.error instanceof ApiError && remove.error.status === 409;
   const kcName = (id: number) => kcs.data?.find((k) => k.id === id)?.name ?? "";
   return (
     <Card>
@@ -44,12 +53,29 @@ export default function Misconceptions({ course }: { course: Course }) {
                   <Button type="button" size="sm" variant="outline" aria-label={t("content.retireFor", { name: m.code })}
                           onClick={() => retire.mutate(m.id)}>{t("content.retire")}</Button>
                 )}
+                <Button type="button" size="icon-sm" variant="ghost" className="text-muted-foreground hover:text-destructive"
+                        aria-label={t("misc.deleteFor", { name: m.code })} title={t("misc.deleteFor", { name: m.code })}
+                        onClick={() => { remove.reset(); setPendingDelete(m); }}><Trash2 aria-hidden /></Button>
               </span>
             </li>
           ))}
           {list.data?.length === 0 && <li className="py-2 text-muted-foreground">{t("misc.none")}</li>}
         </ul>
         <MisconceptionDialog course={course} />
+        <Dialog open={!!pendingDelete} onOpenChange={(o) => { if (!o) setPendingDelete(null); }}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t("misc.deleteTitle")}</DialogTitle>
+              <DialogDescription>{t("misc.deleteBody", { name: pendingDelete?.code ?? "" })}</DialogDescription>
+            </DialogHeader>
+            {inUse ? <Alert variant="destructive" role="alert" icon>{t("misc.deleteInUse")}</Alert> : <ErrorNote error={remove.error} />}
+            <DialogFooter>
+              <DialogClose asChild><Button type="button" variant="outline">{t("end.cancel")}</Button></DialogClose>
+              <Button type="button" variant="destructive" loading={remove.isPending} disabled={inUse}
+                      onClick={() => pendingDelete && remove.mutate(pendingDelete)}>{t("misc.delete")}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );

@@ -6,7 +6,7 @@ import zipfile
 import pytest
 import yaml
 from fastapi.testclient import TestClient
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.catalog import course_topics, load_course_content
 from app.storage.models import CourseMember
@@ -206,6 +206,7 @@ def test_every_content_endpoint_refuses_other_instructors_students_and_anonymous
         ("post", "misconceptions", {"json": {"kc_id": kc, "code": "Z.MC", "statement": "s",
                                              "correction": "c"}}),
         ("patch", f"misconceptions/{mc}", {"json": {"statement": "changed"}}),
+        ("delete", f"misconceptions/{mc}", {}),
         ("post", "content/import", {"files": zip_file}),
         ("get", "content/export", {}),
     ]
@@ -323,3 +324,33 @@ def test_wording_edits_keep_the_identity_and_are_audited_without_the_text(world)
     assert {r["target"] for r in audit} == {f"course:{world['course']}"}
     logged = str([r["details"] for r in audit])
     assert "fields" in logged and "Taking a reading" not in logged and "Once a year" not in logged
+
+
+def test_a_misconception_is_deleted_only_when_nothing_refers_to_it(world):
+    from app.storage.models import AuditLog, LearnerMisconception
+
+    prof, url, services = world["prof"], world["url"], world["services"]
+    built = _build(prof, url)
+    mc = built["mc"]["id"]
+    tagged = prof.delete(f"{url}/misconceptions/{mc}")
+    assert tagged.status_code == 409 and "retire it instead" in tagged.json()["detail"]
+    options = {k: {"text": v["text"]} for k, v in OPTIONS.items()}  # remove the tag
+    item_url = f"{url}/check-items/{built['item']['id']}"
+    assert prof.patch(item_url, json={"options": options}).status_code == 200
+    with Session(services.engine) as db:
+        record = LearnerMisconception(student_id="sid-fictional", course_id=world["course"],
+                                      misconception_id="BP.MC1", kc_id="BP.2", status="suspected")
+        db.add(record)
+        db.commit()
+        record_id = record.id
+    assert prof.delete(f"{url}/misconceptions/{mc}").status_code == 409  # a student's record keeps it
+    with Session(services.engine) as db:
+        db.delete(db.get(LearnerMisconception, record_id))
+        db.commit()
+    assert prof.delete(f"{url}/misconceptions/{mc}").status_code == 204
+    assert prof.get(f"{url}/misconceptions/{mc}").status_code == 404
+    assert prof.delete(f"{url}/misconceptions/{mc}").status_code == 404
+    with Session(services.engine) as db:
+        logged = db.exec(select(AuditLog).where(AuditLog.action == "content.misconception.delete")).all()
+    assert [e.details for e in logged] == [{"misconception_id": mc}]  # IDs only, never the text
+
