@@ -97,8 +97,9 @@ class SemanticAnalysis(BaseModel):
     reliable: bool = False
     label_origin: str = "unavailable"
     reason: str = "semantic models unavailable"
-    # v4 (task T5): course logistics (deadlines, grading) skip personalization and prefer the syllabus
-    question_kind: Literal["concept", "logistics"] = "concept"
+    # v4 (task T5): course logistics (deadlines, grading) skip personalization and prefer the syllabus;
+    # own_learning (Y17): about the student's own learning record, kept local
+    question_kind: Literal["concept", "logistics", "own_learning"] = "concept"
 
 
 class EvidenceAssessment(BaseModel):
@@ -414,8 +415,9 @@ class RequestContext(BaseModel):
     _request_started: float = PrivateAttr(default_factory=perf_counter)
 
     @property
-    def question_type(self) -> Literal["concept", "logistics"]:
-        """Course logistics or concept (T5), set by the analyze_route step; concept until it ran."""
+    def question_type(self) -> Literal["concept", "logistics", "own_learning"]:
+        """Course logistics, the student's own learning (Y17) or concept (T5), set by the analyze_route step;
+        concept until it ran."""
         return self.semantic_analysis.question_kind if self.semantic_analysis else "concept"
 
     def set_progress_sink(self, sink) -> None:

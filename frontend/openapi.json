@@ -14048,7 +14048,8 @@
             "type": "string",
             "enum": [
               "concept",
-              "logistics"
+              "logistics",
+              "own_learning"
             ],
             "title": "Question Kind",
             "default": "concept"

@@ -11,7 +11,7 @@ from app.pipeline.settings_view import (
     router_of,
     routing_threshold,
 )
-from app.pipeline.steps.analyze_route import route_input
+from app.pipeline.steps.analyze_route import asks_own_learning, route_input
 from app.routing.course_info import with_course_info
 from app.routing.evidence import assess_evidence, select_passages
 
@@ -20,6 +20,8 @@ UNVERIFIED_SOURCES_NOTE = "The course sources below were found by search but not
 # does not say "not checked" under a routing panel that says the material was checked (Q1-02)
 UNCONFIRMED_SOURCES_NOTE = ("The course sources below were found by search, but the relevance check could "
                             "not confirm that they answer this question.")
+
+OWN_LEARNING_REASON = "Local: the question is about the student's own learning record."
 
 
 def sources_note(passages, evidence_ran: bool, checked: bool) -> str | None:
@@ -47,6 +49,13 @@ class RouteStep(BaseStep):
         ctx = await self._decide(ctx)
         if local_only(ctx) and ctx.target == "cloud":  # course setting: never the cloud model
             ctx.target = "local"
+        if ctx.target == "cloud" and asks_own_learning(ctx):
+            # Y17: the answer is in the student's learning record, which only the local model may see; the
+            # same rule for every router and course type, before the cloud gate of the generate step
+            ctx.target = "local"
+            if ctx.route is not None:
+                ctx.route = ctx.route.model_copy(update={
+                    "target": "local", "reasons": [*ctx.route.reasons, OWN_LEARNING_REASON]})
         return ctx
 
     async def _decide(self, ctx: RequestContext) -> RequestContext:
