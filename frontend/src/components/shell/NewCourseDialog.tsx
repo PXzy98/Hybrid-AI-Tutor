@@ -10,7 +10,14 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { useI18n } from "@/i18n";
+import { useI18n, type T } from "@/i18n";
+import { en, type MessageKey } from "@/i18n/en";
+
+/** Q2: the name of a course type; a type added on the server without a text keeps its id. */
+export function courseTypeLabel(t: T, id: string): string {
+  const key = `courseType.${id}`;
+  return key in en ? t(key as MessageKey) : id;
+}
 
 /** Create a course: the creator becomes its instructor. */
 export default function NewCourseDialog() {
@@ -52,9 +59,10 @@ export default function NewCourseDialog() {
           <div className="grid gap-1.5"><Label htmlFor="nc-title">{t("course.title")}</Label>
             <Input id="nc-title" value={form.title} onChange={set("title")} required /></div>
           <div className="grid gap-1.5"><Label htmlFor="nc-type">{t("course.type")}</Label>
-            <Select id="nc-type" value={courseType} onChange={set("course_type")}>
-              {(types.data ?? []).map((c) => <option key={c} value={c}>{c}</option>)}
-            </Select></div>
+            <Select id="nc-type" value={courseType} onChange={set("course_type")} aria-describedby="nc-type-hint">
+              {(types.data ?? []).map((c) => <option key={c} value={c}>{courseTypeLabel(t, c)}</option>)}
+            </Select>
+            <p id="nc-type-hint" className="text-xs text-muted-foreground">{t("course.typeHint")}</p></div>
           <div className="grid gap-1.5"><Label htmlFor="nc-term">{t("course.term")}</Label>
             <Input id="nc-term" value={form.term_label} onChange={set("term_label")} /></div>
           <ErrorNote error={create.error} />

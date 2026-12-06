@@ -114,5 +114,7 @@ example Trivy) is part of the V10 deploy checklist.
 2. Done (M3): the same file sets `AUTH__COOKIE_SECURE=true` and requires a domain in `SITE_ADDRESS`.
 3. Runbook done (M4), to be followed at deployment: vLLM on RunPod or forwarded: `--api-key` set and equal to `VLLM_KEY`, HTTPS in front, only the API port open,
    `VLLM_BASE_URL` pointing at it (M4).
-4. Run a container scan of the built images.
+4. Done (Q12, 2026-12-05): container scan of the built images (Trivy in CI); the proxy and api findings with a fix are
+   fixed, the official PostgreSQL image is accepted with its reason ([eval/security/q12-2026-12-05.md](../eval/security/q12-2026-12-05.md)).
+   The re-runnable check of a deployment is `scripts/check_deployment.py` with OPERATIONS.md section 3.
 5. Re-run this review's route inventory after the last v5 merge.

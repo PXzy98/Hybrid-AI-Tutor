@@ -74,6 +74,28 @@ outside the host's network without `https` or without `VLLM_KEY`, check `docker 
 - [ ] The vLLM runs with `--api-key` equal to `VLLM_KEY`, `VLLM_BASE_URL` starts with `https://`, and only the API port is open ([DEMO_VLLM.md](DEMO_VLLM.md)).
 - [ ] `docker compose logs api | grep deployment` prints nothing.
 
+**Security check** (task Q12; after the first deployment and after every upgrade). From any machine:
+
+```bash
+CHECK_USERNAME=<a test student> CHECK_PASSWORD=<its password>   python scripts/check_deployment.py https://<domain> --lockout <a throwaway account>
+```
+
+It checks the HTTP to HTTPS redirect, the security headers (HSTS, CSP, frame and type options), API v1 off and
+its health check on, `/metrics` not reachable, CSRF before and after login, the session cookie (`Secure`,
+`HttpOnly`, `SameSite`), the login limit, and that no database, api, metrics or model port answers. Every line
+must say PASS (the throwaway account is locked for 15 minutes afterwards). Then on the server:
+
+- [ ] Only ports 80 and 443 are open to the internet (AWS security group; SSH only from the admins' addresses):
+  `sudo ss -tlnp` shows nothing else on a public address (Grafana stays on `127.0.0.1:3000`).
+- [ ] `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps` shows ports only on `proxy`.
+- [ ] No initial password is left: `grep -E '^INSTRUCTOR_(USERNAME|INITIAL_PASSWORD)=.' .env` prints nothing
+  after the first login; `GRAFANA_ADMIN_PASSWORD` is set (Grafana refuses to start without it).
+- [ ] Keys only in `.env`: `chmod 600 .env`, owned by the deploying user; `git status --ignored .env` lists it as
+  ignored.
+- [ ] Images: the Trivy step of the last CI run on `main` lists no HIGH or CRITICAL finding with a fix in
+  `scholarmind-api` and `scholarmind-proxy`; run `docker compose pull db` at every upgrade (the official
+  PostgreSQL image).
+
 **First login**: sign in with `INSTRUCTOR_USERNAME` and the initial password, change the password, then remove
 both variables from `.env`. This admin then:
 1. creates instructor accounts (`POST /api/v2/admin/instructors`; each gets a one-time temporary password);
@@ -87,7 +109,7 @@ and share it with the class. The code is shown once; rotating it again makes a n
 ## 4. Upgrade
 
 ```bash
-docker compose exec -T db pg_dump -U tutor -d tutor -Fc > backup-$(date +%F).dump   # section 5
+scripts/backup.sh   # section 5
 git pull
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 ```
@@ -98,18 +120,41 @@ overwritten by a deploy: a new `config.yaml` default applies only where nothing 
 
 ## 5. Backup and restore
 
-- **Database**: the command in section 4, daily (cron) and before every upgrade. Keep copies off the host.
-- **Restore** into a stopped stack:
+`scripts/backup.sh` (task Q15) writes two files: the database (`db-<time>.dump`, `pg_dump` custom format, checked
+with `pg_restore --list`) and the `tutor-data` volume (`files-<time>.tar.gz`: materials and indexes, checked with
+`gzip -t`). Both are readable by their owner only, and copies older than `BACKUP_KEEP_DAYS` (14) are removed.
+Both are taken while the api and the worker are paused (about 8 s locally with 23 MB of files; requests
+wait, nothing fails, and the containers may show `unhealthy` for up to 30 s afterwards), so the database
+and the files belong together. One run at a time (a `.lock` folder in `BACKUP_DIR`; a run killed with
+SIGKILL leaves it behind). Run it daily from the repository folder, and before every upgrade:
+
+```bash
+# crontab -e of the deploying user
+15 3 * * *  cd /opt/tutor && BACKUP_DIR=/var/backups/tutor scripts/backup.sh >> /var/log/tutor-backup.log 2>&1
+```
+
+- **Off the host**: copy `BACKUP_DIR` to storage the course controls, encrypted (for example an S3 bucket with
+  server-side encryption and a lifecycle rule of 30 days). The files hold course material and pseudonymous learner
+  data (no question text in logs, but conversations keep the sanitized question).
+- **Restore** (replaces everything; asks first unless `RESTORE_YES=1`):
 
   ```bash
-  docker compose -f docker-compose.yml stop api worker
-  docker compose exec -T db pg_restore -U tutor -d tutor --clean --if-exists < backup-YYYY-MM-DD.dump
-  docker compose -f docker-compose.yml start api worker
+  scripts/restore.sh /var/backups/tutor/db-<time>.dump /var/backups/tutor/files-<time>.tar.gz
   ```
 
-- **Files**: the `tutor-data` volume (materials and indexes; indexes can be rebuilt from the materials).
+  It stops the api and the worker, restores the database in one transaction (`--clean --single-transaction`:
+  a failed restore leaves the database as it was), replaces the volume's files when an archive is given, starts
+  both again and waits until the api is healthy. Tested on 2026-12-06 (local production config, 40 tables, 23 MB
+  of files): a marker announcement and a marker file made after the backup were gone, and a second restore of the
+  same dump into a scratch database matched the live one table by table (except `process_status`, where the
+  restarted api and worker register themselves).
 - **`.env`**: keep `SETTINGS_ENCRYPTION_KEY` and `POSTGRES_PASSWORD` in the course's password manager. A
   database backup without the encryption key has unreadable API keys (connections must be re-entered).
+- **At rest**: the server's volumes (Docker's data, `BACKUP_DIR`) on an encrypted disk (AWS: an encrypted EBS
+  volume, the default of the account set before the instance is made).
+- **Retention**: backups 14 days on the host (off the host as set above); end-of-term exports 72 hours
+  (`limits.courses.export_retention_hours`, section 7); container logs at most 5 files of 10 MB per container
+  (`x-logging` in `docker-compose.yml`); request logs and conversations until the end of term (section 7).
 
 ## 6. Monitoring
 
@@ -150,6 +195,7 @@ Prometheus, alert rules and Grafana are ready to start (`--profile monitoring`, 
 | Missing | Effect for operations | Task |
 |---|---|---|
 | Deployment on the test host; an alert receiver; the vLLM address for scraping | the monitoring stack is ready but not started anywhere yet | Z13 part 2 |
+| A database role without superuser rights | the app connects as `tutor`, which the official PostgreSQL image makes a superuser (it could create roles or run commands in the database container through `COPY ... PROGRAM`); the migrations need no superuser right, so a deployment should bootstrap a separate superuser and give the app an owner role only. To do before V10 (Q15 finding, 2026-12-06) | Q15 follow-up |
 | The app under load on the real servers | the vLLM server was measured on 2026-11-20 (section 10); one full ask through the app (accounts needed) and the app's own queue under load were not | Z23 |
 
 ## 10. Capacity of the local model (Z23, measured 2026-11-20)

@@ -15,6 +15,7 @@ or example domains). Same record format as ece_cases.jsonl.
     .venv\\Scripts\\python eval\\privacy-filter\\make_course_sets.py
 """
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -253,6 +254,9 @@ SETS = {"ece_holdout": (ECE, "EH"), "cs_holdout": (CS, "CH"), "life_holdout": (L
         "general_holdout": (GENERAL, "GH")}
 
 if __name__ == "__main__":
+    # questions and reports are not ASCII: a Windows console that is not UTF-8 must not crash (G1-64)
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     for name, (rows, prefix) in SETS.items():
         cases = build(rows, prefix)
         (HERE / f"{name}.jsonl").write_text(
