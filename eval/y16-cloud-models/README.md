@@ -38,7 +38,8 @@ The drafts are in `eval/v16-drafts/results/drafts_y16_*.jsonl`, as for V16.
     are 4 times shorter. At 12 / 60 it would be 0.047 USD, about 50 times.
   - A draft costs 0.0076 USD against 0.0008 USD.
 - **Whole run**: gpt-6.2-sol 0.14 USD at the listed rate (at most 0.85 USD at 12 / 60), DeepSeek 0.015 USD, the
-  OpenAI judge a few tenths of a dollar. All within Z's limit of 5 USD.
+  OpenAI judge a few tenths of a dollar (asked twice), the Sonnet judge 0.21 USD. All within Z's limit of
+  5 USD.
 
 ## Quality
 
@@ -55,41 +56,62 @@ The same rule decides, for both models, which items are judged:
 
 | Judge | Long questions: DeepSeek / gpt-6.2-sol / tie | Drafts: DeepSeek / gpt-6.2-sol / tie |
 |---|---|---|
+| Claude Sonnet 5.5 (OpenRouter, independent of both vendors) | 11 / 1 / 0 | 1 / 5 / 0 |
 | `gpt-6.1-terra` (OpenAI API) | 2 / 10 / 0 | 0 / 6 / 0 |
 | Qwen3.5-9B (lab vLLM) | 10 / 2 / 0 | 3 / 3 / 0 |
 
-The two judges agree on 4 of 12 questions and 3 of 6 drafts, so the vote alone does not settle it.
+How often two judges chose the same answer:
 
-- **`gpt-6.1-terra`** gives a factual error in the losing answer as its reason in most pairs.
-- **Qwen's reasons** are mostly about "more comprehensive", "more rigorous" and "more detail", and DeepSeek's
-  answers are four times longer.
-- **One case checked by hand (h5, Fourier series / Gibbs phenomenon)**: DeepSeek's answer says the maximum error
-  "stays near 0.179 no matter how many terms you take". That is wrong: beside the jump the partial sums pass
-  through 0, so the maximum error stays near 1. The overshoot (about 0.179, 9 % of the jump) is what stays.
-  `gpt-6.1-terra` named this error; Qwen called the other answer incorrect.
-- **Not plain self-preference**: `gpt-6.1-terra` also chose DeepSeek twice (h8, h10, for a more complete
-  answer).
+| | Long questions | Drafts |
+|---|---|---|
+| Sonnet and `gpt-6.1-terra` | 3 / 12 | 5 / 6 |
+| Sonnet and Qwen | 9 / 12 | 4 / 6 |
+| `gpt-6.1-terra` and Qwen | 4 / 12 | 3 / 6 |
 
-Reading of the evidence: gpt-6.2-sol answers hard questions more accurately and more concisely, and is faster.
-But the stronger judge comes from the same vendor as the candidate. The planned independent judge (Claude
-Sonnet 5.5 through OpenRouter) could not run: **the OpenRouter key in `.env` has expired**. With a new key:
+The runs behind these numbers:
+- The Sonnet verdicts were added on 2026-12-06, once the OpenRouter key was renewed. Every judge saw the same
+  pairs in the same A/B order (seed 16).
+- The Qwen verdicts are from the first run. The lab's vLLM no longer serves Qwen3.5-9B, so the second run could
+  not ask it again.
+- `gpt-6.1-terra` was asked in both runs and gave the same verdict on 10 of 12 questions and 6 of 6 drafts.
 
-```
-python eval/y16-cloud-models/compare.py judge --env-file <main checkout>/.env --raw-dir <main checkout>/var/y16 \
-  --judges "openrouter:anthropic/claude-sonnet-5.5,openai:gpt-6.1-terra"
-python eval/y16-cloud-models/compare.py summary
-```
+### Long questions
 
-## For Z to decide
+The judges split by what they weigh:
+- **Sonnet** calls both answers correct in 11 of 12 pairs and chooses the fuller one, with more derivations,
+  tables and worked checks. That is mostly DeepSeek, whose answers are four times longer. Qwen's reasons point
+  the same way ("more comprehensive", "more detail").
+- **`gpt-6.1-terra`** gives a factual error or an overstatement in the losing answer as its reason in most pairs,
+  and mostly chooses gpt-6.2-sol. It also chose DeepSeek twice (h8, h11), so its choices are not simple
+  self-preference.
 
-- **Keep DeepSeek**: a tenth of the cost, slower, long answers, more factual slips on hard questions (by the
-  OpenAI judge and the case checked by hand).
-- **Switch the cloud model to gpt-6.2-sol** (reasoning `medium`): faster and more accurate on this set, about
-  9 times the cost per answer. Either a system model connection of kind `openai_responses` with reasoning
-  `medium`, or in `.env`: `CLOUD_BASE_URL=https://api.openai.com/v1`, `CLOUD_MODEL=gpt-6.2-sol`,
+Not every error `gpt-6.1-terra` names is serious. Several are stricter readings of a caveat (h1, h9). One case was
+checked by hand:
+- In h5 (Fourier series / Gibbs phenomenon), DeepSeek's answer says the maximum error "stays near 0.179 no
+  matter how many terms you take". That is wrong. Beside the jump the partial sums pass through 0, so the
+  maximum error stays near 1; what stays near 0.179 (9 % of the jump) is the overshoot.
+- `gpt-6.1-terra` named this error. Sonnet called both answers correct and chose DeepSeek's for its derivation.
+
+### Drafts
+
+All three judges prefer gpt-6.2-sol's drafts or are split on them: Sonnet 5 of 6, `gpt-6.1-terra` 6 of 6, Qwen
+3 of 6.
+
+### Reading
+
+- Neither model is clearly better on the long questions. DeepSeek writes fuller explanations that two of three
+  judges prefer. gpt-6.2-sol writes shorter, more careful answers, and the judge that checks facts prefers them.
+- On drafts, gpt-6.2-sol is ahead.
+
+## Decision (Z, 2026-12-06)
+
+The deployment keeps `deepseek-flash` for now; the cloud model will be set when the system is actually deployed.
+To switch to gpt-6.2-sol (reasoning `medium`), do one of these:
+- add a system model connection of kind `openai_responses` with reasoning `medium`;
+- or set in `.env`: `CLOUD_BASE_URL=https://api.openai.com/v1`, `CLOUD_MODEL=gpt-6.2-sol`,
   `CLOUD_KIND=openai_responses`, `CLOUD_REASONING=medium`, and the key.
-- Before deciding: renew the OpenRouter key and run the Sonnet judge (above), and confirm the price on OpenAI's
-  own pricing page.
+
+Before switching, confirm the price on OpenAI's own pricing page.
 
 ## Re-run
 
@@ -104,7 +126,7 @@ CLOUD_BASE_URL=https://api.openai.com/v1 CLOUD_MODEL=gpt-6.2-sol CLOUD_KIND=open
 python eval/v16-drafts/run_drafts.py --backend backend --label y16_deepseek --cloud --cloud-only
 (the same CLOUD_* as above) python eval/v16-drafts/run_drafts.py --backend backend --label y16_gpt62sol \
   --cloud --cloud-only
-python eval/y16-cloud-models/compare.py judge --judges "openai:gpt-6.1-terra,vllm:Qwen3.5-9B"
+python eval/y16-cloud-models/compare.py judge \n  --judges "openrouter:anthropic/claude-sonnet-5.5,openai:gpt-6.1-terra,vllm:<the lab model>"
 python eval/y16-cloud-models/compare.py summary
 ```
 

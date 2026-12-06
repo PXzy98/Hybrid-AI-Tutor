@@ -331,10 +331,11 @@ def phase_summary(a) -> None:
             votes = [r[judge]["better"] for r in rows]
             lines.append(f"| {judge} | {votes.count(a.a)} | {votes.count(a.b)} | {votes.count('tie')} | "
                          f"{votes.count(None)} |")
-        if len(names) == 2:  # agreement over the pairs both judges decided
-            both = [r for r in rows if r[names[0]]["better"] and r[names[1]]["better"]]
-            agree = sum(r[names[0]]["better"] == r[names[1]]["better"] for r in both)
-            lines.append(f"| judges agree | {agree} / {len(both)} | | | |")
+        for x, j1 in enumerate(names):  # agreement of each two judges, over the pairs both decided
+            for j2 in names[x + 1:]:
+                both = [r for r in rows if r[j1]["better"] and r[j2]["better"]]
+                agree = sum(r[j1]["better"] == r[j2]["better"] for r in both)
+                lines.append(f"| {j1} and {j2} agree | {agree} / {len(both)} | | | |")
         if left_out:  # not complete on one side or both: left out for both models (see pair_up)
             failed = {lab: sum(lab in r["excluded"] for r in left_out) for lab in (a.a, a.b)}
             lines.append(f"| left out (not complete on both sides) | {len(left_out)}: {a.a} failed "
