@@ -164,6 +164,10 @@ export const fr: Messages = {
   "band.not_assessed": "non évalué",
 
   "chat.scope": "Sujet de la question :",
+  "chat.scopePicker": "Portée",
+  "chat.scopeHint": "Cette question mentionne une séance. Posez-la dans un module pour obtenir une réponse fondée sur son contenu.",
+  "chat.scopeHintChoose": "Choisir un module",
+  "chat.scopeHintTerms": "cours semaine module chapitre",
   "chat.levelLabel": "Expliqué au niveau",
   "chat.notPersonalized": "Les réponses ne sont pas encore adaptées à vous.",
   "chat.personalizeLink": "Personnalisez votre tuteur",

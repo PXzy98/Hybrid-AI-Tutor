@@ -60,12 +60,32 @@ export default function Chat({ course, onMessagesChange }: { course: Course; onM
     shown.current = id;
     setParams((prev) => { const next = new URLSearchParams(prev); next.set("c", id); return next; }, { replace: true });
   };
+  function changeScope(moduleId: number | null) {
+    // C2: keep the conversation ID when changing scope, as the sidebar does.
+    const search = new URLSearchParams(params);
+    if (moduleId === null) search.delete("module");
+    else search.set("module", String(moduleId));
+    navigate({ pathname: `/courses/${course.id}/chat`, search: search.toString() });
+  }
   return <ChatPane key={`${course.id}:${epoch}`} course={course} initialConversation={shown.current}
-                   moduleId={moduleParam ? Number(moduleParam) : null} onStarted={started} prefill={prefill}
+                   moduleId={moduleParam ? Number(moduleParam) : null} onScopeChange={changeScope}
+                   onStarted={started} prefill={prefill}
                    onPrefillUsed={prefillUsed} onMessagesChange={onMessagesChange} />;
 }
 
-function ChatPane({ course, initialConversation: initial, moduleId, onStarted, prefill, onPrefillUsed, onMessagesChange }: { course: Course; initialConversation: string | null; moduleId: number | null; onStarted: (id: string) => void; prefill?: { text: string; n: number } | null; onPrefillUsed?: () => void; onMessagesChange: (hasMessages: boolean) => void }) {
+type ChatPaneProps = {
+  course: Course;
+  initialConversation: string | null;
+  moduleId: number | null;
+  onScopeChange: (id: number | null) => void;
+  onStarted: (id: string) => void;
+  prefill: { text: string; n: number } | null;
+  onPrefillUsed: () => void;
+  onMessagesChange: (hasMessages: boolean) => void;
+};
+
+function ChatPane({ course, initialConversation: initial, moduleId, onScopeChange, onStarted,
+                    prefill, onPrefillUsed, onMessagesChange }: ChatPaneProps) {
   const [initialConversation] = useState(initial); // fixed for the life of the pane
   const { t, lang } = useI18n();
   const qc = useQueryClient();
@@ -77,7 +97,7 @@ function ChatPane({ course, initialConversation: initial, moduleId, onStarted, p
   useEffect(() => {
     if (!prefill) return;
     setQuestion(prefill.text);
-    onPrefillUsed?.();
+    onPrefillUsed();
   }, [prefill, onPrefillUsed]);
   const controller = useRef<AbortController | null>(null);
   const traceSequence = useRef(0);
@@ -202,7 +222,8 @@ function ChatPane({ course, initialConversation: initial, moduleId, onStarted, p
       <MessageList courseId={course.id} messages={messages} partial={partial} queued={queued} pending={ask.isPending}
                    loadingHistory={history.isLoading} historyError={history.error} onSuggest={suggest} onRetry={retry}>
         <Composer ref={inputRef} value={question} onChange={setQuestion} onSubmit={send} pending={ask.isPending}
-                  onStop={() => controller.current?.abort()} scopeLabel={scopeLabel} localOnly={!!course.local_only} />
+                  onStop={() => controller.current?.abort()} modules={modules.data ?? []} moduleId={moduleId}
+                  onScopeChange={onScopeChange} localOnly={!!course.local_only} />
       </MessageList>
     </div>
   );
