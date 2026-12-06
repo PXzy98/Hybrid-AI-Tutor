@@ -27,7 +27,7 @@ routing:
   relevance_model: cross-encoder/ms-marco-MiniLM-L6-v2
   answerability_model: cross-encoder/qnli-electra-base
   # Y22: measured on course passages (eval/evidence-check/report.md): 0.1 keeps the relevance precision
-  # (0.94) and raises the questions with supported material from 55% to 67% found
+  # (0.94) and raises the questions with supported material from 48% to 60% found
   relevance_threshold: 0.1
   answerability_threshold: 0.8
   # V19: another router for the courses of one type ({course_type: router name}); empty: impl for all.

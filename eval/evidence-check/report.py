@@ -2,10 +2,11 @@
 
 Passage level:
 - relevance: "passes relevance" (best window at the threshold or more) against the label `relevant`;
-- support: "the check accepts the passage" (a window passes relevance and its answerability reaches the
-  answerability threshold) against the label `answers == yes`.
-Question level (what decides the route): "the check finds support" (some passage accepted) against "some
-passage answers" (label). A false "supported" lets the answer claim course support it does not have; a missed
+- support: "the check accepts the passage" (for some question unit, a window passes relevance and its
+  answerability reaches the answerability threshold) against the label `answers == yes`.
+Question level (what decides the route): "the check finds support", as `assess_evidence` decides it: every
+question unit has a window, in any passage, that passes relevance and reaches the answerability threshold;
+against "some passage answers" (label). A false "supported" lets the answer claim course support it does not have; a missed
 one sends a question the course covers to the cloud.
 
 Usage (repository root): python eval/evidence-check/report.py [--bmg <pairs file>]
@@ -21,8 +22,20 @@ RELEVANCE = (0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
 ANSWERABILITY = (0.5, 0.6, 0.7, 0.8, 0.9)
 
 
+def unit_support(row: dict, t_rel: float, t_ans: float) -> list[bool]:
+    """Per question unit: a window of this passage passes relevance and answerability."""
+    return [any(r >= t_rel and a >= t_ans for r, a in zip(rs, as_))
+            for rs, as_ in zip(row["relevance_units"], row["answerability_units"])]
+
+
 def accepted(row: dict, t_rel: float, t_ans: float) -> bool:
-    return any(r >= t_rel and a >= t_ans for r, a in zip(row["relevance_all"], row["answerability_all"]))
+    return any(unit_support(row, t_rel, t_ans))
+
+
+def supported(passages: list[dict], t_rel: float, t_ans: float) -> bool:
+    """assess_evidence: every unit is supported by some passage (not necessarily the same one)."""
+    per = [unit_support(p, t_rel, t_ans) for p in passages]
+    return all(any(u) for u in zip(*per))
 
 
 def pr(pred: list[bool], gold: list[bool]) -> dict:
@@ -54,7 +67,7 @@ def measure(rows: list[dict]) -> dict:
         for ta in ANSWERABILITY:
             key = f"{tr}/{ta}"
             out["support"][key] = pr([accepted(r, tr, ta) for r in rows], ans_gold)
-            out["questions"][key] = pr([any(accepted(p, tr, ta) for p in ps) for ps in by_q.values()], q_gold)
+            out["questions"][key] = pr([supported(ps, tr, ta) for ps in by_q.values()], q_gold)
     return out
 
 

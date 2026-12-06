@@ -12,9 +12,9 @@ a capable course question goes local without this check.
 
 For each question: the k passages the product retrieves (the question's module, concept kind), and for each
 passage
-- the scores: best relevance over its windows, best answerability over the windows that pass relevance (as the
-  check computes them), and the retriever's own score; with `--alt-relevance MODEL` also another relevance
-  model (best window);
+- the scores: relevance and answerability of each window for each question unit (`question_units()`: a
+  compound question is checked unit by unit, as the check does), and the retriever's own score; with
+  `--alt-relevance MODEL` also another relevance model (best window, whole question);
 - the label, by the trusted local vLLM (thinking off) reading the question and the whole passage: `relevant`
   (it is about what the question asks) and `answers` (it gives the answer, alone or with general knowledge
   that a course would assume).
@@ -25,6 +25,7 @@ Then `report.py` computes precision and recall per course type and threshold.
 Usage (repository root):
     python eval/evidence-check/run.py --packs <unpacked demo courses> [--bmg DIR] --env-file .env
         [--alt-relevance BAAI/bge-reranker-base]
+    python eval/evidence-check/run.py --packs ... [--bmg DIR] --rescore   # new scores, the labels kept
 """
 import argparse
 import asyncio
@@ -44,7 +45,7 @@ import answer_quality as aq  # noqa: E402  (vLLM helpers of S11)
 import run as rag  # noqa: E402  (the S11 indexing harness)
 
 from app.core.config import get_settings  # noqa: E402
-from app.routing.evidence import windows  # noqa: E402
+from app.routing.evidence import question_units, windows  # noqa: E402
 from app.routing.models import pair_scores  # noqa: E402
 
 # BMG5109 content questions, written from its lecture notes (module = lecture note number); none about a person
@@ -95,17 +96,19 @@ def bmg_pack(folder: Path, tmp: Path) -> Path:
 
 
 def score_passage(question: str, text: str, cfg, alt: str | None) -> dict:
-    """The check's own numbers for one passage: best relevance, best answerability among the windows that pass
-    relevance, best answerability over all windows (for threshold sweeps), and the alternative model's best."""
+    """The check's own numbers for one passage: for each question unit (as `assess_evidence` splits the
+    question) and each window, relevance and answerability; the best relevance over units and windows; and the
+    alternative model's best."""
     wins = windows(text) or [text]
-    pairs = [(question, w) for w in wins]
-    rel = pair_scores(cfg.relevance_model, pairs, cfg)
-    ans = pair_scores(cfg.answerability_model, pairs, cfg)
-    out = {"windows": len(wins), "relevance": round(float(rel.max()), 4),
-           "answerability_all": [round(float(a), 4) for a in ans],
-           "relevance_all": [round(float(r), 4) for r in rel]}
+    units = question_units(question)
+    pairs = [(u, w) for u in units for w in wins]
+    rel = pair_scores(cfg.relevance_model, pairs, cfg).reshape(len(units), -1)
+    ans = pair_scores(cfg.answerability_model, pairs, cfg).reshape(len(units), -1)
+    out = {"windows": len(wins), "units": len(units), "relevance": round(float(rel.max()), 4),
+           "relevance_units": [[round(float(x), 4) for x in r] for r in rel],
+           "answerability_units": [[round(float(x), 4) for x in a] for a in ans]}
     if alt:
-        out["alt_relevance"] = round(float(pair_scores(alt, pairs, cfg).max()), 4)
+        out["alt_relevance"] = round(float(pair_scores(alt, [(question, w) for w in wins], cfg).max()), 4)
     return out
 
 
@@ -137,6 +140,21 @@ async def label_all(rows: list[dict], env: dict) -> None:
             r["label_model"] = model
 
 
+def keep_labels(rows: list[dict], files: list[Path]) -> None:
+    """--rescore: the labels of the earlier run for the same passage (pack, question, rank and source)."""
+    old = {}
+    for f in files:
+        for line in f.read_text(encoding="utf-8").splitlines() if f.exists() else []:
+            r = json.loads(line)
+            old[(r["pack"], r["id"], r["rank"])] = r
+    for r in rows:
+        r.pop("_text")
+        o = old.get((r["pack"], r["id"], r["rank"]))
+        if o is None or o["source"] != r["source"]:
+            raise SystemExit(f"{r['pack']} {r['id']} rank {r['rank']}: not the passage of the earlier run")
+        r.update({k: v for k, v in o.items() if k.startswith("label")})
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--packs", type=Path, default=rag.PACKS_DIR)
@@ -144,6 +162,8 @@ def main() -> None:
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env")
     parser.add_argument("--alt-relevance", default=None)
     parser.add_argument("--k", type=int, default=None)
+    parser.add_argument("--rescore", action="store_true",
+                        help="score the same passages again and keep the labels of the earlier run")
     args = parser.parse_args()
     settings = get_settings()
     cfg, k = settings.routing, args.k or settings.rag.k
@@ -172,13 +192,17 @@ def main() -> None:
                                  "question": question, "source": source, "gold_file": source in gold,
                                  "retriever_score": round(float(h.score), 4),
                                  **score_passage(question, h.text, cfg, args.alt_relevance), "_text": h.text})
-    asyncio.run(label_all(rows, aq.read_env(args.env_file)))
     out = HERE / "results"
+    bmg_file = Path(tempfile.gettempdir()) / "y22_bmg_pairs.jsonl"
+    if args.rescore:
+        keep_labels(rows, [out / "pairs.jsonl", bmg_file])
+    else:
+        asyncio.run(label_all(rows, aq.read_env(args.env_file)))
     out.mkdir(exist_ok=True)
     public = [r for r in rows if r["pack"] != "bmg5109"]
     (out / "pairs.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in public),
                                      encoding="utf-8")
-    (Path(tempfile.gettempdir()) / "y22_bmg_pairs.jsonl").write_text(
+    bmg_file.write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows if r["pack"] == "bmg5109"), encoding="utf-8")
     print(len(rows), "passages;", sum("label_error" in r for r in rows), "unlabelled")
 
