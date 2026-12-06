@@ -5,15 +5,21 @@
 
 | Judge (hard, 12 pairs) | deepseek better | gpt62sol better | tie | failed |
 |---|---|---|---|---|
+| openrouter:anthropic/claude-sonnet-5.5 | 11 | 1 | 0 | 0 |
 | openai:gpt-6.1-terra | 2 | 10 | 0 | 0 |
 | vllm:Qwen3.5-9B | 10 | 2 | 0 | 0 |
-| judges agree | 4 / 12 | | | |
+| openrouter:anthropic/claude-sonnet-5.5 and openai:gpt-6.1-terra agree | 3 / 12 | | | |
+| openrouter:anthropic/claude-sonnet-5.5 and vllm:Qwen3.5-9B agree | 9 / 12 | | | |
+| openai:gpt-6.1-terra and vllm:Qwen3.5-9B agree | 4 / 12 | | | |
 
 | Judge (drafts, 6 pairs) | deepseek better | gpt62sol better | tie | failed |
 |---|---|---|---|---|
+| openrouter:anthropic/claude-sonnet-5.5 | 1 | 5 | 0 | 0 |
 | openai:gpt-6.1-terra | 0 | 6 | 0 | 0 |
 | vllm:Qwen3.5-9B | 3 | 3 | 0 | 0 |
-| judges agree | 3 / 6 | | | |
+| openrouter:anthropic/claude-sonnet-5.5 and openai:gpt-6.1-terra agree | 5 / 6 | | | |
+| openrouter:anthropic/claude-sonnet-5.5 and vllm:Qwen3.5-9B agree | 4 / 6 | | | |
+| openai:gpt-6.1-terra and vllm:Qwen3.5-9B agree | 3 / 6 | | | |
 
 Drafts y16_deepseek: 6 / 6 valid, median 8.9 s, 0 cut off
 
