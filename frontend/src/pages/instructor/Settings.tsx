@@ -139,7 +139,24 @@ function SettingsForm({ course, initial, justSaved, onSaved }:
   const qc = useQueryClient();
   const [values, setValues] = useState<CourseValues>(initial.values);
   const endpoints = useQuery({ queryKey: endpointsKey(course.id), queryFn: () => api.modelEndpoints(course.id) });
+  const system = useQuery({ queryKey: ["system-endpoints", course.id], queryFn: () => api.systemEndpointsForCourse(course.id) });
   const pick = (trust: "trusted_local" | "external") => (endpoints.data ?? []).filter((e) => e.trust === trust);
+  const pickSystem = (trust: "trusted_local" | "external") => (system.data ?? []).filter((e) => e.trust === trust);
+  // the course's own connections first, then the system's (the course settings accept both)
+  const endpointOptions = (trust: "trusted_local" | "external") => (
+    <>
+      {pick(trust).length > 0 && (
+        <optgroup label={t("settings.endpointsCourse")}>
+          {pick(trust).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+        </optgroup>
+      )}
+      {pickSystem(trust).length > 0 && (
+        <optgroup label={t("settings.endpointsSystem")}>
+          {pickSystem(trust).map((e) => <option key={e.id} value={e.id}>{e.name} ({e.model})</option>)}
+        </optgroup>
+      )}
+    </>
+  );
   const save = useMutation({
     mutationFn: () => api.saveCourseSettings(course.id, values, initial.version),
     onSuccess: (fresh) => {
@@ -193,7 +210,7 @@ function SettingsForm({ course, initial, justSaved, onSaved }:
           <Select id="set-local-endpoint" value={values.local_endpoint_id ?? ""}
                   onChange={(e) => setValues({ ...values, local_endpoint_id: e.target.value === "" ? null : Number(e.target.value) })}>
             <option value="">{t("settings.useDefault")}</option>
-            {pick("trusted_local").map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+            {endpointOptions("trusted_local")}
           </Select>
           <p className="text-xs text-muted-foreground">{t("settings.localEndpointHint")}</p>
         </div>
@@ -202,7 +219,7 @@ function SettingsForm({ course, initial, justSaved, onSaved }:
           <Select id="set-cloud-endpoint" value={values.cloud_endpoint_id ?? ""}
                   onChange={(e) => setValues({ ...values, cloud_endpoint_id: e.target.value === "" ? null : Number(e.target.value) })}>
             <option value="">{t("settings.useDefault")}</option>
-            {pick("external").map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+            {endpointOptions("external")}
           </Select>
           <p className="text-xs text-muted-foreground">{t("settings.cloudEndpointHint")}</p>
         </div>

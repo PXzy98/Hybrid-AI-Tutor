@@ -16,6 +16,7 @@ export type SystemValues = Schemas["SystemValues"];
 export type ModelEndpoint = Schemas["EndpointOut"];
 export type ModelEndpointBody = Schemas["EndpointIn"];
 export type ModelEndpointPatch = Schemas["EndpointPatch"];
+export type SystemEndpointBrief = Schemas["SystemEndpointBrief"];
 export type CheckItemFull = Schemas["ItemOut"];
 export type Member = Schemas["MemberOut"];
 export type ImportReport = Schemas["ImportReportOut"];
@@ -263,6 +264,7 @@ export const api = {
   saveSystemSettings: (values: SystemValues, version: number) => request<SystemSettings>("PUT", "/admin/settings", { values, version }),
   // model connections: system scope (courseId null, admin) or one course (instructors)
   modelEndpoints: (courseId: number | null) => request<ModelEndpoint[]>("GET", endpoints(courseId)),
+  systemEndpointsForCourse: (courseId: number) => request<SystemEndpointBrief[]>("GET", `/courses/${courseId}/model-endpoints/system`),
   createModelEndpoint: (courseId: number | null, input: ModelEndpointBody) => request<ModelEndpoint>("POST", endpoints(courseId), input),
   updateModelEndpoint: (courseId: number | null, id: number, changes: ModelEndpointPatch) =>
     request<ModelEndpoint>("PATCH", `${endpoints(courseId)}/${id}`, changes),
