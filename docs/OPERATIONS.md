@@ -101,7 +101,10 @@ overwritten by a deploy: a new `config.yaml` default applies only where nothing 
 `scripts/backup.sh` (task Q15) writes two files: the database (`db-<time>.dump`, `pg_dump` custom format, checked
 with `pg_restore --list`) and the `tutor-data` volume (`files-<time>.tar.gz`: materials and indexes, checked with
 `gzip -t`). Both are readable by their owner only, and copies older than `BACKUP_KEEP_DAYS` (14) are removed.
-Run it daily from the repository folder, and before every upgrade:
+Both are taken while the api and the worker are paused (about 8 s locally with 23 MB of files; requests
+wait, nothing fails, and the containers may show `unhealthy` for up to 30 s afterwards), so the database
+and the files belong together. One run at a time (a `.lock` folder in `BACKUP_DIR`; a run killed with
+SIGKILL leaves it behind). Run it daily from the repository folder, and before every upgrade:
 
 ```bash
 # crontab -e of the deploying user
