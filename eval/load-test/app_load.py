@@ -12,6 +12,10 @@ so that no course text leaves and the demo's statistics do not change.
     python eval/load-test/app_load.py --base http://127.0.0.1:8001 --accounts var/demo_build/accounts.json \\
         --levels 4,8,16,24,32 --per-student 3 --label 2048-c4
 
+Soak (Q8): `--minutes 60 --pause 20 --levels 3` keeps 3 students asking for an hour, each waiting 20 s
+between an answer and the next question; the summary adds one row per 10 minutes, so a slow drift shows.
+Run eval/load-test/soak_monitor.py next to it for memory and database connections.
+
 Only counts, durations and status codes are written (results/app_load_<label>.jsonl); never a question,
 an answer or a password.
 """
@@ -101,7 +105,8 @@ def workload(seed: int, level: int, i: int, pack: str, a) -> tuple[float, list[t
     rnd = random.Random(f"{seed}-{level}-{i}")
     pool = questions(pack)
     asks = []
-    for _ in range(a.per_student):
+    count = a.per_student if not a.minutes else math.ceil(a.minutes * 60 / max(a.pause, 1)) + 1
+    for _ in range(count):
         detailed = rnd.random() < a.detailed_share
         asks.append((rnd.choice(pool) + (DETAILED_SUFFIX if detailed else ""), detailed))
     return rnd.uniform(0, a.spread), asks
@@ -113,6 +118,10 @@ async def student(i, acc, course_id, pack, a, plan, rows, level, t_start):
         await login(client, a.base, acc)
         await asyncio.sleep(delay)  # students do not press Enter in the same millisecond
         for k, (q, detailed) in enumerate(asks):
+            if a.minutes and time.perf_counter() - t_start >= a.minutes * 60:
+                break
+            if k and a.pause:
+                await asyncio.sleep(a.pause)
             t0 = time.perf_counter()
             try:
                 r = await client.post(
@@ -167,6 +176,17 @@ def summary(rows: list[dict], level: int, wall: float) -> dict:
     }
 
 
+def windows(rows: list[dict], wall: float, size: int = 10) -> list[dict]:
+    """The soak's summary per `size` minutes, by the time each question was sent."""
+    out = []
+    for w in range(math.ceil(wall / 60 / size)):
+        part = [r for r in rows if w * size * 60 <= r["started_s"] < (w + 1) * size * 60]
+        if part:
+            span = min(size * 60, wall - w * size * 60)
+            out.append({"from_min": w * size, **summary(part, part[0]["level"], span)})
+    return out
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default="http://127.0.0.1:8001")
@@ -183,6 +203,8 @@ async def main() -> None:
     ap.add_argument("--client-timeout", type=float, default=300)
     ap.add_argument("--label", required=True)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--minutes", type=float, default=0, help="soak: keep asking so many minutes")
+    ap.add_argument("--pause", type=float, default=0, help="seconds a student waits before the next question")
     a = ap.parse_args()
     levels = [int(x) for x in a.levels.split(",")]
     accounts = json.loads(a.accounts.read_text(encoding="utf-8"))["students"]
@@ -209,6 +231,10 @@ async def main() -> None:
         s = summary(rows, level, wall)
         table.append(s)
         print(json.dumps(s), flush=True)
+        if a.minutes:
+            for w in windows(rows, wall):
+                table.append(w)
+                print(json.dumps(w), flush=True)
     (RESULTS / f"app_load_{a.label}_summary.json").write_text(json.dumps(table, indent=1), encoding="utf-8")
 
 
