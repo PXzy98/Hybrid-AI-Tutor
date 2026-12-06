@@ -4,6 +4,7 @@ No persistence, student release, or publication. Z4/Z6 must provide authorized
 course content, an enforced local gateway and draft/accepted database transitions.
 """
 import json
+import logging
 import random
 from collections.abc import Sequence
 from typing import Literal
@@ -30,6 +31,8 @@ from app.instructor_ai.drafts import (
     trust_for,
 )
 from app.llm.cloud_guard import build_draft_cloud_request
+
+log = logging.getLogger(__name__)
 
 StructureKind = Literal["kcs", "check_items", "misconceptions"]
 # Up to 12 items with explanations: about 2,000 tokens on the test host's Qwen3.5 (check items were cut off
@@ -164,6 +167,13 @@ async def generate_structure_draft(
             model, structure_messages(kind, materials, known_kc_names), settings=settings,
             trust_required=trust_for(model), json_schema=response_schema(kind, known_kc_names), stream=False,
             max_tokens=STRUCTURE_MAX_TOKENS)
+    # counts only (never text), to see why a structure draft fails (as for tier 1 drafts, M8)
+    log.info("structure draft: model=%s kind=%s passages=%d passage_chars=%d completion_tokens=%s cut_off=%s",
+             model, kind, len(materials), sum(len(m["text"]) for m in materials),
+             getattr(response, "completion_tokens", None), getattr(response, "cut_off", False))
+    if getattr(response, "cut_off", False):  # a cut JSON object cannot be parsed: say why instead
+        raise DraftError("The draft reached the model's length limit before it was complete. "
+                         "Draft from fewer files or one module at a time.")
     schema = TypeAdapter(list[_ITEM_TYPES[kind]])
     try:
         payload = parse_model_json(response.text)
@@ -173,7 +183,8 @@ async def generate_structure_draft(
         if not 1 <= len(items) <= 12:
             raise ValueError("Unexpected number of items")
     except (ValidationError, ValueError, TypeError, KeyError) as exc:
-        raise DraftError("The model returned an invalid structure draft.") from exc
+        raise DraftError("The model returned an invalid structure draft. Start the draft again; if it "
+                         "fails again, draft from fewer files.") from exc
     cited = set()
     for item in items:
         for number in item.citations:
@@ -218,7 +229,8 @@ def _check_kc_references(kind: str, items: list, known: Sequence[str]) -> list:
             if item.name.casefold() not in known_names:
                 first.setdefault(item.name.casefold(), item)
         if not first:
-            raise DraftError("The draft only repeats knowledge components the course already has.")
+            raise DraftError("The draft only repeats knowledge components the course already has. "
+                             "Choose material the accepted KCs do not cover yet (another module or file).")
         items = list(first.values())
         drafted = {item.name.casefold() for item in items}
         # A prerequisite link is a suggestion the instructor reviews: one to the item itself or to a KC that
