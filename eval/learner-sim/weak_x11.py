@@ -75,7 +75,7 @@ def main() -> int:
     a = ap.parse_args()
     base = get_settings()
     content, types = pack_content() if a.content == "packs" else (sim.load_content(base), {})
-    name = "weak_x11" if a.content == "packs" else "weak_x11_legacy"
+    stem = "weak_x11" if a.content == "packs" else "weak_x11_legacy"
     configs = [
         (sim.RunConfig("course", knowledge="course"), NOISE_AFTER),
         (sim.RunConfig("course+weak, before X11", knowledge="course", weak_evidence=True), NOISE_BEFORE),
@@ -111,8 +111,8 @@ def main() -> int:
         lines.append("")
         print("\n".join(lines[-len(results) - 4:]), flush=True)
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / f"{name}.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
-    (a.out / f"{name}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (a.out / f"{stem}.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    (a.out / f"{stem}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return 0
 
 
