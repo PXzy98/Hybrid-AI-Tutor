@@ -54,6 +54,9 @@ class FakeResponses:
         if self.errors:
             raise self.errors.pop(0)
         effort = (kwargs.get("reasoning") or {}).get("effort")
+        if kwargs["max_output_tokens"] < 16:
+            raise error(openai.BadRequestError, 400, "max_output_tokens",
+                        "Invalid 'max_output_tokens': integer below minimum value. Expected a value >= 16.")
         if "temperature" in kwargs and "temperature" in self.refuse:
             raise error(openai.BadRequestError, 400, "temperature",
                         "Unsupported parameter: 'temperature' is not supported with this model.")
@@ -254,6 +257,13 @@ def test_the_connection_test_learns_the_shape_and_keeps_the_reasoning_setting(se
     assert options["temperature"] is False
     assert all(r["input"] == [{"role": "user", "content": "Reply with the word OK."}] and r["store"] is False
                for r in fake.requests)
+    assert all(r["max_output_tokens"] == 16 for r in fake.requests)  # the API's minimum, not the test's 5
+
+
+async def test_a_limit_below_the_apis_minimum_is_raised_to_it():
+    fake = FakeResponses()
+    r = await client(fake).complete(MSGS, max_tokens=5)
+    assert r.text and fake.requests[0]["max_output_tokens"] == 16 and len(fake.requests) == 1
 
 
 def test_the_env_cloud_model_uses_cloud_kind_and_cloud_reasoning(monkeypatch):

@@ -21,6 +21,8 @@ from app.llm.openai_compat import OpenAICompatClient, _status
 
 log = logging.getLogger("app.llm")
 
+MIN_OUTPUT_TOKENS = 16  # the Responses API refuses a smaller max_output_tokens (the connection test: 5)
+
 
 class OpenAIResponsesClient(OpenAICompatClient):
     def __init__(self, base_url: str, api_key: str, model: str, *, timeout_s: float = 30,
@@ -42,7 +44,8 @@ class OpenAIResponsesClient(OpenAICompatClient):
         return (kwargs.get("reasoning") or {}).get("effort")
 
     def _shape(self, max_tokens: int) -> dict:
-        shape = {"max_output_tokens": max_tokens}  # one name on this API, reasoning model or not
+        # one name on this API, reasoning model or not
+        shape = {"max_output_tokens": max(max_tokens, MIN_OUTPUT_TOKENS)}
         if self.request_options["temperature"]:
             shape["temperature"] = self.temperature
         self._set_effort(shape, self._effort())
