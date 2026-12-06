@@ -158,7 +158,7 @@ def assess_evidence(x: RouteInput, analysis: SemanticAnalysis, cfg: RoutingConfi
 
 
 def select_passages(x: RouteInput, evidence: EvidenceAssessment | None, cfg: RoutingConfig,
-                    *, logistics: bool = False, fresh: bool = False) -> list[Chunk]:
+                    *, logistics: bool = False, fresh: bool = False, course: bool = False) -> list[Chunk]:
     """The passages the answer may use. Separate from the routing decision (`accepted_indices`).
 
     - Evidence models ran and judged some passage relevant: every passage judged relevant to the question.
@@ -172,7 +172,17 @@ def select_passages(x: RouteInput, evidence: EvidenceAssessment | None, cfg: Rou
       material at all. The routing panel has already told the learner that these passages were found, and the
       answer notes that they are unverified. This fallback keeps the freshness check of the question
       (`fresh`): a passage the evidence step rejected as not verified current never comes back through it.
+    - `course` (Y21, a question about the course itself): every retrieved course passage, the ones not judged
+      relevant marked unverified.
     """
+    if course and evidence is not None and evidence.checked:
+        # Y21: a question about the course itself is answered from all of its retrieved course passages (a
+        # summary or a calendar row is rarely judged relevant on its own); those the relevance model did not
+        # accept are marked unverified, as in the fallback below
+        relevant = set(evidence.relevant_indices)
+        return [c if i in relevant else c.model_copy(update={"metadata": {**c.metadata,
+                                                                           "evidence_check": "unverified"}})
+                for i, c in enumerate(x.passages) if same_topic(c, x) and source_usable(c, fresh, cfg)]
     if evidence is not None and evidence.checked and evidence.relevant_indices:
         keep = set(evidence.relevant_indices)
         if logistics:
