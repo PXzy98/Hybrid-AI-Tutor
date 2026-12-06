@@ -93,13 +93,13 @@ def test_a_week_is_never_taken_for_a_lecture_of_the_same_number():
 
 def test_a_capable_lecture_question_goes_local_without_qa_support(router, monkeypatch):
     # no passage is judged relevant and none answers it: the summary is still in the course's own files
-    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.1, 0.1))
+    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.01, 0.01))
     r = router.decide(input_for("What is lecture 3 about?", [course_chunk()]), analysis(), 0.6)
     assert r.target == "local" and "course itself" in r.reasons[-1]
 
 
 def test_a_capable_logistics_question_goes_local_without_qa_support(router, monkeypatch):
-    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.1, 0.1))
+    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.01, 0.01))
     a = analysis(question_kind="logistics")
     r = router.decide(input_for("Is there a required textbook?", [course_chunk()]), a, 0.6)
     assert r.target == "local"
@@ -108,19 +108,19 @@ def test_a_capable_logistics_question_goes_local_without_qa_support(router, monk
 @pytest.mark.parametrize("change", [{"reliable": False}, {"cloud_probability": 0.9},
                                     {"requires_fresh_evidence": True}])
 def test_a_course_question_keeps_the_capability_gate_and_the_freshness_check(router, monkeypatch, change):
-    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.1, 0.1))
+    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.01, 0.01))
     a = analysis(**change)
     assert router.decide(input_for("What is lecture 3 about?", [course_chunk()]), a, 0.6).target == "cloud"
 
 
 def test_a_concept_question_still_needs_supported_evidence(router, monkeypatch):
-    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.1, 0.1))
+    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.01, 0.01))
     x = input_for("Explain how a gear train changes torque.", [course_chunk()])
     assert router.decide(x, analysis(), 0.6).target == "cloud"
 
 
 def test_the_course_path_follows_the_logistics_switch(router, monkeypatch):
-    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.1, 0.1))
+    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.01, 0.01))
     monkeypatch.setattr(semantic, "LOGISTICS_LOCAL", False)
     assert router.decide(input_for("What is lecture 3 about?", [course_chunk()]), analysis(), 0.6).target \
         == "cloud"
@@ -129,7 +129,7 @@ def test_the_course_path_follows_the_logistics_switch(router, monkeypatch):
 def test_a_course_question_is_answered_from_every_retrieved_passage_marked_unverified(router, monkeypatch):
     from app.core.config import get_settings
 
-    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.1, 0.1))
+    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.01, 0.01))
     x = input_for("What is lecture 3 about?", [course_chunk(), course_chunk("Gears mesh.", module_id=None)])
     r = router.decide(x, analysis(), 0.6)
     chosen = select_passages(x, r.evidence, get_settings().routing, course=True)
