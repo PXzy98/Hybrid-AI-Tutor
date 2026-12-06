@@ -15078,6 +15078,47 @@
         ],
         "title": "SurveyTopicSummary"
       },
+      "SystemChoices": {
+        "properties": {
+          "checkers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Checkers"
+          },
+          "required_checkers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Checkers"
+          },
+          "knowledge_models": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Knowledge Models"
+          },
+          "course_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Course Types"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checkers",
+          "required_checkers",
+          "knowledge_models",
+          "course_types"
+        ],
+        "title": "SystemChoices",
+        "description": "What the admin page may offer: the registered checkers (the required ones cannot be switched off), the\nregistered knowledge models and every course type (privacy profile) of this deployment."
+      },
       "SystemSettingsIn": {
         "properties": {
           "values": {
@@ -15117,6 +15158,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SystemValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "choices": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SystemChoices"
               },
               {
                 "type": "null"

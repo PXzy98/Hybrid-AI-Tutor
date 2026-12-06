@@ -5229,6 +5229,21 @@ export interface components {
             /** Mean Source Confidence */
             mean_source_confidence?: number | null;
         };
+        /**
+         * SystemChoices
+         * @description What the admin page may offer: the registered checkers (the required ones cannot be switched off), the
+         *     registered knowledge models and every course type (privacy profile) of this deployment.
+         */
+        SystemChoices: {
+            /** Checkers */
+            checkers: string[];
+            /** Required Checkers */
+            required_checkers: string[];
+            /** Knowledge Models */
+            knowledge_models: string[];
+            /** Course Types */
+            course_types: string[];
+        };
         /** SystemSettingsIn */
         SystemSettingsIn: {
             values: components["schemas"]["SystemValues"];
@@ -5246,6 +5261,7 @@ export interface components {
              */
             apply_state: "applied" | "applying" | "failed";
             defaults?: components["schemas"]["SystemValues"] | null;
+            choices?: components["schemas"]["SystemChoices"] | null;
         };
         /**
          * SystemStatisticsOut

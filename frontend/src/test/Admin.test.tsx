@@ -408,3 +408,65 @@ describe("follow-up fixes", () => {
     expect((calls.find((c) => c.method === "PUT")!.body as { values: { enabled_course_types: unknown } }).values.enabled_course_types).toEqual([]);
   });
 });
+
+describe("system settings with the lists of the deployment", () => {
+  const choices = { checkers: ["citation", "medical_safety", "pii_leak", "profile_leak"], required_checkers: ["medical_safety", "pii_leak", "profile_leak"],
+    knowledge_models: ["bkt", "elo"], course_types: ["ece", "general", "medical_science"] };
+  const withChoices = { ...settings, values: { ...settings.values, checkers: null, knowledge_model: null, enabled_course_types: null },
+    defaults: { ...settings.values, checkers: ["citation", "medical_safety", "pii_leak", "profile_leak"], knowledge_model: "bkt", enabled_course_types: null }, choices };
+  const routes = () => mockApi(adminRoutes({ "GET /admin/settings": withChoices,
+    "PUT /admin/settings": (c: { body: { values: unknown } }) => ({ ...withChoices, values: c.body.values, version: 4 }) }));
+  const sent = (calls: ReturnType<typeof mockApi>) => (calls.find((c) => c.method === "PUT")!.body as { values: Record<string, unknown> }).values;
+
+  it("lists the course types as named check boxes and sends the ticked ones", async () => {
+    const calls = routes();
+    renderApp("/admin");
+    const user = userEvent.setup();
+    const group = await screen.findByRole("group", { name: "Enabled course types" });
+    const boxes = within(group).getAllByRole("checkbox");
+    expect(boxes).toHaveLength(3);
+    expect(boxes.every((b) => (b as HTMLInputElement).checked)).toBe(true);
+    await user.click(within(group).getByRole("checkbox", { name: /Medical science/ }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
+    expect(sent(calls).enabled_course_types).toEqual(["ece", "general"]);
+  });
+
+  it("sends null when every type is ticked again, and warns when none is", async () => {
+    const calls = routes();
+    renderApp("/admin");
+    const user = userEvent.setup();
+    const group = await screen.findByRole("group", { name: "Enabled course types" });
+    for (const box of within(group).getAllByRole("checkbox")) await user.click(box);
+    expect(screen.getByText(/Tick the types to enable/)).toBeInTheDocument();
+    await user.click(within(group).getAllByRole("checkbox")[0]);
+    await user.click(within(group).getAllByRole("checkbox")[1]);
+    await user.click(within(group).getAllByRole("checkbox")[2]);
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
+    expect(sent(calls).enabled_course_types).toBeNull();
+  });
+
+  it("keeps the required answer checks on and lets the others and the learner model be chosen", async () => {
+    const calls = routes();
+    renderApp("/admin");
+    const user = userEvent.setup();
+    const group = await screen.findByRole("group", { name: "Answer checks" });
+    const required = within(group).getByRole("checkbox", { name: "pii_leak (always on)" });
+    expect(required).toBeChecked();
+    expect(required).toBeDisabled();
+    await user.click(within(group).getByRole("checkbox", { name: "citation" }));
+    await user.selectOptions(screen.getByLabelText("Learner model"), "elo");
+    expect(screen.getByRole("option", { name: "Deployment default (bkt)" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
+    expect(sent(calls)).toMatchObject({ checkers: ["medical_safety", "pii_leak", "profile_leak"], knowledge_model: "elo" });
+  });
+
+  it("is in French in the French interface", async () => {
+    routes();
+    renderApp("/admin", "fr");
+    expect(await screen.findByRole("group", { name: "Vérifications des réponses" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Modèle de l’apprenant")).toBeInTheDocument();
+  });
+});

@@ -7,6 +7,7 @@ import { useMe } from "@/auth";
 import { ErrorNote, Loading, PageHeader, StatCard, StatusText } from "@/components/common";
 import ModelEndpoints, { endpointsKey } from "@/components/ModelEndpoints";
 import ResetPasswordDialog from "@/components/ResetPasswordDialog";
+import { courseTypeLabel } from "@/components/shell/NewCourseDialog";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -320,11 +321,32 @@ function SystemSettingsForm({ initial, onConflict, saved, onSaved }:
   const { t } = useI18n();
   const qc = useQueryClient();
   const [values, setValues] = useState<SystemValues>(initial.values);
+  const choices = initial.choices ?? null;
   const initialTypes = (initial.values.enabled_course_types ?? []).join(", ");
   const [types, setTypes] = useState(initialTypes);
+  // with the list of types: ticked boxes; null = every type (also later ones), [] = course creation off
+  const [ticked, setTicked] = useState<string[] | null>(initial.values.enabled_course_types ?? null);
+  const [typesTouched, setTypesTouched] = useState(false);
   // untouched: keep what is stored ([] = course creation off, null = every type); typed: empty means every type
-  const typesToSave = () => (types === initialTypes ? initial.values.enabled_course_types ?? null
-                                                    : splitTypes(types).length ? splitTypes(types) : null);
+  const typesToSave = () => {
+    if (choices) return typesTouched ? ticked : initial.values.enabled_course_types ?? null;
+    return types === initialTypes ? initial.values.enabled_course_types ?? null
+                                  : splitTypes(types).length ? splitTypes(types) : null;
+  };
+  const toggleType = (id: string, on: boolean) => {
+    const all = choices?.course_types ?? [];
+    const now = new Set(ticked ?? all);
+    if (on) now.add(id); else now.delete(id);
+    setTicked(all.every((x) => now.has(x)) ? null : all.filter((x) => now.has(x)));
+    setTypesTouched(true);
+    onSaved(false);
+  };
+  const activeCheckers = values.checkers ?? initial.defaults?.checkers ?? choices?.checkers ?? [];
+  const toggleChecker = (name: string, on: boolean) => {
+    const now = new Set([...activeCheckers, ...(choices?.required_checkers ?? [])]);
+    if (on) now.add(name); else now.delete(name);
+    set({ checkers: (choices?.checkers ?? []).filter((x) => now.has(x)) });
+  };
   const endpoints = useQuery({ queryKey: endpointsKey(null), queryFn: () => api.modelEndpoints(null) });
   const save = useMutation({
     mutationFn: () => api.saveSystemSettings({ ...values, enabled_course_types: typesToSave() }, initial.version),
@@ -381,10 +403,54 @@ function SystemSettingsForm({ initial, onConflict, saved, onSaved }:
             <FieldHint id="sys-url-hint" name="local_llm_url">{d?.local_llm_url ? `${t("admin.localUrlHint")} ${shown(d.local_llm_url)}.` : t("admin.localUrlHint")}</FieldHint></div>
           <div className="grid gap-1.5"><Label htmlFor="sys-llm">{t("admin.localModel")}</Label>
             <Input id="sys-llm" value={values.local_llm_model ?? ""} placeholder={shown(d?.local_llm_model)} onChange={(e) => set({ local_llm_model: e.target.value })} /></div>
-          <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="sys-types">{t("admin.courseTypes")}</Label>
-            <Input id="sys-types" value={types} placeholder={shown(d?.enabled_course_types?.join(", "))} onChange={(e) => { setTypes(e.target.value); onSaved(false); }} />
-            <p className="text-xs text-muted-foreground">{t("admin.courseTypesHint")}</p>
-            {initial.values.enabled_course_types?.length === 0 && types === "" && <p className="text-xs text-destructive">{t("admin.courseTypesNone")}</p>}</div>
+          {choices ? (
+            <fieldset className="grid gap-1.5 sm:col-span-2" aria-describedby="sys-types-hint">
+              <legend className="text-sm font-medium">{t("admin.courseTypes")}</legend>
+              <p id="sys-types-hint" className="text-xs text-muted-foreground">{t("admin.courseTypesHint")}</p>
+              <div className="grid gap-1 sm:grid-cols-2">
+                {choices.course_types.map((id) => (
+                  <label key={id} className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" className="accent-primary" checked={ticked === null || ticked.includes(id)}
+                           onChange={(e) => toggleType(id, e.target.checked)} />
+                    <span>{courseTypeLabel(t, id)} <code className="font-mono text-xs text-muted-foreground">{id}</code></span>
+                  </label>
+                ))}
+              </div>
+              {ticked?.length === 0 && <p className="text-xs text-destructive" role="status">{t("admin.courseTypesNoneTicked")}</p>}
+            </fieldset>
+          ) : (
+            <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="sys-types">{t("admin.courseTypes")}</Label>
+              <Input id="sys-types" value={types} placeholder={shown(d?.enabled_course_types?.join(", "))} onChange={(e) => { setTypes(e.target.value); onSaved(false); }} />
+              <p className="text-xs text-muted-foreground">{t("admin.courseTypesText")}</p>
+              {initial.values.enabled_course_types?.length === 0 && types === "" && <p className="text-xs text-destructive">{t("admin.courseTypesNone")}</p>}</div>
+          )}
+          {choices && (
+            <fieldset className="grid gap-1.5 sm:col-span-2" aria-describedby="sys-checkers-hint">
+              <legend className="text-sm font-medium">{t("admin.checkers")}</legend>
+              <FieldHint id="sys-checkers-hint" name="checkers">{t("admin.checkersHint")}</FieldHint>
+              <div className="grid gap-1 sm:grid-cols-2">
+                {choices.checkers.map((name) => {
+                  const required = choices.required_checkers.includes(name);
+                  return (
+                    <label key={name} className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" className="accent-primary" disabled={required}
+                             checked={required || activeCheckers.includes(name)}
+                             onChange={(e) => toggleChecker(name, e.target.checked)} />
+                      <code className="font-mono text-xs">{required ? t("admin.checkerRequired", { name }) : name}</code>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+          {choices && (
+            <div className="grid gap-1.5"><Label htmlFor="sys-km">{t("admin.knowledgeModel")}</Label>
+              <Select id="sys-km" aria-describedby="sys-km-hint" value={values.knowledge_model ?? ""} onChange={(e) => set({ knowledge_model: e.target.value || null })}>
+                <option value="">{t("admin.useConfigDefault", { value: d?.knowledge_model ?? "" })}</option>
+                {choices.knowledge_models.map((m) => <option key={m} value={m}>{m}</option>)}
+              </Select>
+              <FieldHint id="sys-km-hint" name="knowledge_model">{t("admin.knowledgeModelHint")}</FieldHint></div>
+          )}
           <div className="grid gap-1.5"><Label htmlFor="sys-dlocal">{t("admin.defaultLocal")}</Label>{endpointSelect("sys-dlocal", "default_local_endpoint_id", "trusted_local")}</div>
           <div className="grid gap-1.5"><Label htmlFor="sys-dcloud">{t("admin.defaultCloud")}</Label>{endpointSelect("sys-dcloud", "default_cloud_endpoint_id", "external")}</div>
           <div className="space-y-2 sm:col-span-2">
