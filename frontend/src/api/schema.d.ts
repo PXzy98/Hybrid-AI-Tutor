@@ -3063,6 +3063,30 @@ export interface components {
              */
             term_label?: string;
         };
+        /** CourseOnboardingResult */
+        CourseOnboardingResult: {
+            /** Personalized */
+            personalized: boolean;
+            /**
+             * Assessed
+             * @default {}
+             */
+            assessed?: {
+                [key: string]: boolean;
+            };
+            /**
+             * Skipped
+             * @default []
+             */
+            skipped?: string[];
+            /**
+             * Kcs
+             * @default []
+             */
+            kcs?: components["schemas"]["KcBand"][];
+            /** Modules */
+            modules?: components["schemas"]["OnboardingModuleResult"][] | null;
+        };
         /** CourseOut */
         CourseOut: {
             /** Id */
@@ -3125,6 +3149,7 @@ export interface components {
             /** Personalized */
             personalized: boolean;
             preferences?: components["schemas"]["Preferences"] | null;
+            course_summary?: components["schemas"]["CourseSummary"] | null;
             /**
              * Modules
              * @default []
@@ -3171,6 +3196,21 @@ export interface components {
             modules: components["schemas"]["ModuleCountOut"][];
             /** Quizzes */
             quizzes: components["schemas"]["QuizStatOut"][];
+        };
+        /** CourseSummary */
+        CourseSummary: {
+            /** Overall Band */
+            overall_band: string;
+            /** Strongest */
+            strongest: components["schemas"]["KcBand"][];
+            /** Weakest */
+            weakest: components["schemas"]["KcBand"][];
+            /** Open Misconceptions */
+            open_misconceptions: number;
+            /** Assessed Kcs */
+            assessed_kcs: number;
+            /** Total Kcs */
+            total_kcs: number;
         };
         /** CourseUsageOut */
         CourseUsageOut: {
@@ -3316,6 +3356,12 @@ export interface components {
              * @default false
              */
             confirm_controlled?: boolean;
+            /**
+             * Reasoning
+             * @default default
+             * @enum {string}
+             */
+            reasoning?: "default" | "off" | "low" | "medium" | "high";
         };
         /** EndpointOut */
         EndpointOut: {
@@ -3343,6 +3389,11 @@ export interface components {
             api_key_last4?: string | null;
             /** Last Test Ok At */
             last_test_ok_at?: string | null;
+            /**
+             * Reasoning
+             * @enum {string}
+             */
+            reasoning: "default" | "off" | "low" | "medium" | "high";
         };
         /** EndpointPatch */
         EndpointPatch: {
@@ -3363,6 +3414,8 @@ export interface components {
              * @default false
              */
             confirm_controlled?: boolean;
+            /** Reasoning */
+            reasoning?: ("default" | "off" | "low" | "medium" | "high") | null;
         };
         /** ErrorBody */
         ErrorBody: {
@@ -4302,7 +4355,7 @@ export interface components {
         /** OnboardingIn */
         OnboardingIn: {
             /** Module Id */
-            module_id: number;
+            module_id?: number | null;
             /** Consent */
             consent?: boolean | null;
             /** @default {} */
@@ -4323,10 +4376,19 @@ export interface components {
             /** Diagnostic */
             diagnostic: components["schemas"]["CheckItemPublic"][];
         };
+        /** OnboardingModuleResult */
+        OnboardingModuleResult: {
+            /** Module Id */
+            module_id: number;
+            /** Title */
+            title: string;
+            /** Kcs */
+            kcs: components["schemas"]["KcBand"][];
+        };
         /** OnboardingOut */
         OnboardingOut: {
             /** Module Id */
-            module_id: number;
+            module_id?: number | null;
             /** Consent Text */
             consent_text: string;
             /** Consent Given */
@@ -9661,8 +9723,8 @@ export interface operations {
     };
     learner_onboarding_get: {
         parameters: {
-            query: {
-                module_id: number;
+            query?: {
+                module_id?: number | null;
                 language?: string;
             };
             header?: never;
@@ -9714,7 +9776,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OnboardingResult"];
+                    "application/json": components["schemas"]["CourseOnboardingResult"];
                 };
             };
             /** @description Validation Error */

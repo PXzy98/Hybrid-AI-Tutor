@@ -108,7 +108,9 @@ class Recorder:
         async with self.slots:
             result = await self.client.complete(messages, json_schema=json_schema, max_tokens=max_tokens)
         self.calls.append({"text": result.text, "completion_tokens": result.completion_tokens,
-                           "latency_ms": round(result.latency_ms)})
+                           "prompt_tokens": result.prompt_tokens,
+                           "reasoning_tokens": getattr(result, "reasoning_tokens", None),
+                           "cut_off": result.cut_off, "latency_ms": round(result.latency_ms)})
         return result
 
 
@@ -157,6 +159,9 @@ async def draft_one(app, case: dict, kind: str, model: str, local, cloud, slots)
     row["raw"] = [c["text"] for c in rec_local.calls + (rec_cloud.calls if rec_cloud else [])]
     row["completion_tokens"] = sum(c["completion_tokens"] or 0
                                    for c in rec_local.calls + (rec_cloud.calls if rec_cloud else []))
+    # the figures of each call without its text (Y16: time, cut-offs and cost per draft)
+    row["calls"] = [{k: v for k, v in c.items() if k != "text"}
+                    for c in rec_local.calls + (rec_cloud.calls if rec_cloud else [])]
     print(f"{case['id']:>20} {kind:<16} {model:<5} {'ok' if row['ok'] else 'FAILED'} {row['seconds']} s",
           flush=True)
     return row
@@ -192,6 +197,8 @@ async def main() -> None:
     parser.add_argument("--cases", default="")
     parser.add_argument("--kinds", default="")
     parser.add_argument("--cloud", action="store_true")
+    parser.add_argument("--cloud-only", action="store_true",
+                        help="with --cloud: draft with the cloud model only (Y16 compares two cloud models)")
     args = parser.parse_args()
     backend = args.backend.resolve()
     sys.path.insert(0, str(backend))
@@ -205,20 +212,17 @@ async def main() -> None:
     loc = settings.llm.local
     local = factory.build_local_client(settings, loc.model, temperature=loc.temperature, timeout_s=180,
                                        max_tokens=loc.max_tokens)
-    if isinstance(local, factory.NoLocalServer):
+    if isinstance(local, factory.NoLocalServer) and not args.cloud_only:
         raise SystemExit("VLLM_BASE_URL is not set")
     cloud = None
     if args.cloud:
-        from app.llm.openai_compat import OpenAICompatClient
-
         if not settings.cloud_enabled:
             raise SystemExit("CLOUD_API_KEY / CLOUD_MODEL are not set")
-        conf = settings.llm.cloud
-        cloud = OpenAICompatClient(settings.cloud_base_url, settings.cloud_api_key.get_secret_value(),
-                                   settings.cloud_model, timeout_s=conf.timeout_s, max_tokens=conf.max_tokens)
+        # the app's own cloud client: CLOUD_KIND and CLOUD_REASONING where the backend has them (v7 Y13)
+        cloud = factory.build_llm_clients(settings)[1]._transport
     kinds = [k for k in (args.kinds.split(",") if args.kinds else (CLOUD_KINDS if args.cloud else KINDS))]
     if args.cloud:
-        cases, models = [FICTIONAL], ("local", "cloud")
+        cases, models = [FICTIONAL], ("cloud",) if args.cloud_only else ("local", "cloud")
     else:
         data = json.loads((HERE / "results" / "inputs.json").read_text(encoding="utf-8"))
         wanted = set(args.cases.split(",")) if args.cases else None

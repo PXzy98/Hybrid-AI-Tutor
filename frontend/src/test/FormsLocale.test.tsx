@@ -10,7 +10,7 @@ function setup() {
   render(
     <I18nProvider lang="en">
       <Composer value="hello" onChange={() => undefined} onSubmit={onSubmit} onStop={() => undefined}
-                pending={false} scopeLabel="All" localOnly />
+                pending={false} modules={[]} moduleId={null} onScopeChange={() => undefined} localOnly />
     </I18nProvider>,
   );
   return { box: screen.getByRole("textbox"), onSubmit };

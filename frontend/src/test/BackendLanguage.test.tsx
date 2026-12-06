@@ -13,10 +13,10 @@ const sse = (...frames: [string, unknown][]) =>
 describe("the interface language reaches the backend", () => {
   it("asks for the onboarding texts in French", async () => {
     const calls = mockApi(studentRoutes({
-      "GET /courses/1/onboarding": { module_id: 10, consent_text: "Pour adapter les explications à vous…", consent_given: null,
+      "GET /courses/1/onboarding": { module_id: null, consent_text: "Pour adapter les explications à vous…", consent_given: null,
         preference_questions: [], diagnostic: [] },
     }));
-    renderApp("/courses/1/start?module=10", "fr");
+    renderApp("/courses/1/start", "fr");
     expect(await screen.findByText("Pour adapter les explications à vous…")).toBeInTheDocument();
     expect(calls.find((c) => c.path === "/courses/1/onboarding")!.query.get("language")).toBe("fr");
   });

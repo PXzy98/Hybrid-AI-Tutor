@@ -8,8 +8,10 @@ in the set. Every name and number is fictional (rule 6).
 Fields: `expected_route` is "local" (the question is about the student's own learning, Y17), "any" (a course
 question: Y17 must not change its route) or "not_raw_cloud" (a health detail: local, or the checked
 hypothetical rewrite where the profile allows it). `uses_record`: the answer should use the student's learning
-record (Y18; a student who did not agree gets one line saying so instead). Follow-ups carry `expected_route`
-"y19": their route is what Z decides in Y19. Labels of L03 and H03 by Z (2026-12-05).
+record (Y18; a student who did not agree gets one line saying so instead). Follow-ups, after Z's Y19 decision
+(option c, 2026-12-05): "local" for a question about the conversation itself (it needs the earlier answers),
+"follow_up" for one that refers back (the router decides; a cloud answer carries the note that the cloud
+model did not see the earlier turns). Labels of L03 and H03 by Z (2026-12-05).
 
 Usage (repository root): python eval/own-learning/make_questions.py
 """
@@ -77,10 +79,10 @@ def rows_for(pack, ctype, m1, t1, m2, t2, confused, why, define):
          "any", False),
     ]
     followups = {
-        "H01": [("I still don't get it. Can you explain it again more simply?", "y19", False),
-                ("Now give me a question to check if I understood what you just explained.", "y19", False)],
-        "H02": [("Summarize what we discussed in this conversation as three bullet points.", "y19", False),
-                ("Based on the questions I asked here, what topic should I study next?", "y19", True)],
+        "H01": [("I still don't get it. Can you explain it again more simply?", "follow_up", False),
+                ("Now give me a question to check if I understood what you just explained.", "follow_up", False)],
+        "H02": [("Summarize what we discussed in this conversation as three bullet points.", "local", False),
+                ("Based on the questions I asked here, what topic should I study next?", "local", True)],
     }
     notes = {
         "L03": "the student states the level; a course question, no record needed (Z, 2026-12-05)",

@@ -8,6 +8,7 @@ notes:
   CLOUD_LIMIT_NOTE: "La limite quotidienne de réponses infonuagiques est atteinte : cette réponse vient du modèle local."
   GENERALIZED_NOTE: "Pour votre vie privée, le modèle infonuagique a reçu une version générale de votre question, sans vos détails de santé personnels."
   LOCAL_CAPABILITY_NOTE: "Cette question dépasse peut-être ce que le modèle local fait bien ; vérifiez la réponse à l’aide des sources ci-dessous."
+  CLOUD_NO_HISTORY_NOTE: "Le modèle cloud a répondu à cette question de suivi sans voir les échanges précédents de cette conversation. Si la réponse ne correspond pas à ce que vous vouliez dire, reprenez les détails dans votre question."
   ANSWER_CUT_OFF_NOTE: "Cette réponse a atteint la longueur maximale et s’arrête avant la fin ; posez une question de suivi pour la suite."
   UNCONFIRMED_SOURCES_NOTE: "Les sources du cours ci-dessous ont été trouvées par la recherche, mais la vérification de pertinence n’a pas pu confirmer qu’elles répondent à cette question."
   UNVERIFIED_SOURCES_NOTE: "Les sources du cours ci-dessous ont été trouvées par la recherche, mais leur pertinence n’a pas été vérifiée."

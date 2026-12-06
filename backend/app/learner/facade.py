@@ -4,6 +4,7 @@ It hides which KnowledgeModel / PreferenceModel is configured, applies the conse
 LearnerContext for the prompt builder. Everything here stays inside the privacy boundary; the cloud only
 ever sees LearnerContext.to_cloud_labels().
 """
+from collections.abc import Collection
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -90,11 +91,14 @@ class LearnerModel:
         # with hysteresis against the last topic level
         mean = sum(states[k].p_mastery for k in topic_kcs) / len(topic_kcs)
         previous = self.repo.topic_level(student_id, topic)
-        lv = self.cfg.levels
-        level = level_with_hysteresis(mean, previous, lv.basic_below, lv.advanced_above, lv.hysteresis)
+        level = self._aggregate_level(mean, previous)
         if level != previous:
             self.repo.save_topic_level(student_id, topic, level)
         return level
+
+    def _aggregate_level(self, mastery: float, previous: Level | None) -> Level:
+        lv = self.cfg.levels
+        return level_with_hysteresis(mastery, previous, lv.basic_below, lv.advanced_above, lv.hysteresis)
 
     # ------------------------------------------------------------------ evidence
     def observe(self, student_id: str, evidence: Evidence) -> KcState | None:
@@ -158,7 +162,17 @@ class LearnerModel:
 
     def band(self, state: KcState) -> str:
         """What the student sees: basic / intermediate / advanced, or mastered. Never the probability."""
-        return "mastered" if state.p_mastery >= self.cfg.recommender.mastered else state.level
+        return self._band(state.p_mastery, state.level)
+
+    def course_band(self, states: Collection[KcState]) -> str:
+        if not states:
+            return "not_assessed"
+        # S13: Apply the usual mastery bands to the mean of all KCs, without chat-level hysteresis.
+        mean = sum(state.p_mastery for state in states) / len(states)
+        return self._band(mean, self._aggregate_level(mean, None))
+
+    def _band(self, mastery: float, level: Level) -> str:
+        return "mastered" if mastery >= self.cfg.recommender.mastered else level
 
     # ------------------------------------------------------------ misconceptions
     def misconception_stated(self, student_id: str, mc_id: str) -> str | None:

@@ -63,9 +63,13 @@ understand 1 to 2 s, rewrite 0.8 s, health check 0.3 s.
   `status: incomplete` at `max_output_tokens` is a cut-off answer; the reasoning tokens are counted apart
   (`LLMResult.reasoning_tokens`, included in `completion_tokens` as they are billed). For the `.env` cloud model,
   `CLOUD_KIND=openai_responses` chooses it (default `openai_compat`).
-- **Reasoning** (v7 Y13): one neutral setting, `default` (send nothing: the model decides), `off`, `low`, `medium`
-  or `high`, in the connection's `options.reasoning` (set on the page in Y15) or `CLOUD_REASONING` for the `.env`
-  cloud model. Chat Completions sends it as `reasoning_effort`, the Responses API as `reasoning.effort`; `off` is
+- **Reasoning** (v7 Y13, Y15, G1-110): one neutral setting, `default` (send nothing: the model decides), `off`,
+  `low`, `medium` or `high`, in the connection's `options.reasoning`, or `CLOUD_REASONING` for the `.env` cloud
+  model. On the Model connections card (administrators: system connections; instructors: their course's
+  connections) it is the "Reasoning" field of an external OpenAI-compatible or Responses connection, and the API
+  has it as `reasoning` (v2, additive). Local connections (vLLM, Ollama) keep thinking off: the server refuses any
+  other value for them, since thinking made local answers 5 to 7 times slower and could loop. Chat Completions
+  sends it as `reasoning_effort`, the Responses API as `reasoning.effort`; `off` is
   `none`, or `minimal` on a model that refuses `none`; a model that refuses any effort gets none. As with the
   parameters above, the provider's 400 decides and the connection test stores the result.
 

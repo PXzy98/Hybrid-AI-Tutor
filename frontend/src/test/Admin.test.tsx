@@ -15,7 +15,7 @@ const settings = { values: { weak_evidence: true, level_basic_below: 0.4, level_
   local_llm_url: "http://localhost:8001/v1", local_llm_model: "fictional-model", enabled_course_types: ["ece"], default_local_endpoint_id: null, default_cloud_endpoint_id: null },
   version: 3, apply_state: "applied" };
 const endpoint = { id: 4, course_id: null, name: "Lab server", kind: "openai_compat", base_url: "https://models.example.test/v1", model: "fictional-large",
-  trust: "external", api_key_last4: "4321", last_test_ok_at: null };
+  trust: "external", api_key_last4: "4321", last_test_ok_at: null, reasoning: "default" };
 
 const adminRoutes = (extra: Record<string, unknown> = {}) => ({
   "GET /auth/me": ME_ADMIN,

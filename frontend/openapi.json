@@ -5854,9 +5854,16 @@
           {
             "name": "module_id",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "integer",
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "Module Id"
             }
           },
@@ -5929,7 +5936,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OnboardingResult"
+                  "$ref": "#/components/schemas/CourseOnboardingResult"
                 }
               }
             }
@@ -8941,6 +8948,57 @@
         ],
         "title": "CourseIn"
       },
+      "CourseOnboardingResult": {
+        "properties": {
+          "personalized": {
+            "type": "boolean",
+            "title": "Personalized"
+          },
+          "assessed": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Assessed",
+            "default": {}
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skipped",
+            "default": []
+          },
+          "kcs": {
+            "items": {
+              "$ref": "#/components/schemas/KcBand"
+            },
+            "type": "array",
+            "title": "Kcs",
+            "default": []
+          },
+          "modules": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/OnboardingModuleResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "personalized"
+        ],
+        "title": "CourseOnboardingResult"
+      },
       "CourseOut": {
         "properties": {
           "id": {
@@ -9112,6 +9170,16 @@
               }
             ]
           },
+          "course_summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "modules": {
             "items": {
               "$ref": "#/components/schemas/ModuleProfile"
@@ -9277,6 +9345,50 @@
         ],
         "title": "CourseStatisticsOut",
         "description": "Counts only (v5 V2); a count that some but fewer than `min_group` students contributed is null (0 is\nshown), `min_group` is at least 5, and a row that would give a hidden one by subtraction is hidden too."
+      },
+      "CourseSummary": {
+        "properties": {
+          "overall_band": {
+            "type": "string",
+            "title": "Overall Band"
+          },
+          "strongest": {
+            "items": {
+              "$ref": "#/components/schemas/KcBand"
+            },
+            "type": "array",
+            "title": "Strongest"
+          },
+          "weakest": {
+            "items": {
+              "$ref": "#/components/schemas/KcBand"
+            },
+            "type": "array",
+            "title": "Weakest"
+          },
+          "open_misconceptions": {
+            "type": "integer",
+            "title": "Open Misconceptions"
+          },
+          "assessed_kcs": {
+            "type": "integer",
+            "title": "Assessed Kcs"
+          },
+          "total_kcs": {
+            "type": "integer",
+            "title": "Total Kcs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "overall_band",
+          "strongest",
+          "weakest",
+          "open_misconceptions",
+          "assessed_kcs",
+          "total_kcs"
+        ],
+        "title": "CourseSummary"
       },
       "CourseUsageOut": {
         "properties": {
@@ -9695,6 +9807,18 @@
             "type": "boolean",
             "title": "Confirm Controlled",
             "default": false
+          },
+          "reasoning": {
+            "type": "string",
+            "enum": [
+              "default",
+              "off",
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Reasoning",
+            "default": "default"
           }
         },
         "type": "object",
@@ -9774,6 +9898,17 @@
               }
             ],
             "title": "Last Test Ok At"
+          },
+          "reasoning": {
+            "type": "string",
+            "enum": [
+              "default",
+              "off",
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Reasoning"
           }
         },
         "type": "object",
@@ -9784,7 +9919,8 @@
           "kind",
           "base_url",
           "model",
-          "trust"
+          "trust",
+          "reasoning"
         ],
         "title": "EndpointOut"
       },
@@ -9875,6 +10011,24 @@
             "type": "boolean",
             "title": "Confirm Controlled",
             "default": false
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "off",
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning"
           }
         },
         "type": "object",
@@ -12498,7 +12652,14 @@
       "OnboardingIn": {
         "properties": {
           "module_id": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Module Id"
           },
           "consent": {
@@ -12526,9 +12687,6 @@
           }
         },
         "type": "object",
-        "required": [
-          "module_id"
-        ],
         "title": "OnboardingIn"
       },
       "OnboardingInfo": {
@@ -12577,10 +12735,43 @@
         ],
         "title": "OnboardingInfo"
       },
-      "OnboardingOut": {
+      "OnboardingModuleResult": {
         "properties": {
           "module_id": {
             "type": "integer",
+            "title": "Module Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kcs": {
+            "items": {
+              "$ref": "#/components/schemas/KcBand"
+            },
+            "type": "array",
+            "title": "Kcs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "module_id",
+          "title",
+          "kcs"
+        ],
+        "title": "OnboardingModuleResult"
+      },
+      "OnboardingOut": {
+        "properties": {
+          "module_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Module Id"
           },
           "consent_text": {
@@ -12615,7 +12806,6 @@
         },
         "type": "object",
         "required": [
-          "module_id",
           "consent_text",
           "consent_given",
           "preference_questions",

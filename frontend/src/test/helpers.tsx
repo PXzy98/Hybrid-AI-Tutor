@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 
@@ -48,12 +49,12 @@ export const COURSE: Course = { id: 1, code: "ECE 1000", title: "Fictional Circu
 export const MODULES = [{ id: 10, code: "M1", title: "Ohm's law", position: 1, guideline: null }];
 
 /** `path` may carry router state: `{ pathname, state }` (pages that receive a hand-over, e.g. V8). */
-export function renderApp(path: string | { pathname: string; state: unknown }, lang: Lang = "en") {
+export function renderApp(path: string | { pathname: string; state: unknown }, lang: Lang = "en", children?: ReactNode) {
   resetCsrf();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[path]}><I18nProvider lang={lang}><App /></I18nProvider></MemoryRouter>
+      <MemoryRouter initialEntries={[path]}><I18nProvider lang={lang}><App />{children}</I18nProvider></MemoryRouter>
     </QueryClientProvider>,
   );
 }
