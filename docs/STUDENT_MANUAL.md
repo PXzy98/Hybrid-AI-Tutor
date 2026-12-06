@@ -6,6 +6,9 @@ English interface (French is available through the language switch). The instruc
 
 The tutor is for learning only. It can make mistakes: check important facts against your course material.
 
+The screenshots show the open demo course Harvard CS50x with a fictional student account; your course looks the
+same with its own material. The app also works on a phone: the sidebar becomes a menu button.
+
 ## 1. Joining a course
 
 1. Get the **invitation code** from your instructor.
@@ -22,13 +25,17 @@ The tutor is for learning only. It can make mistakes: check important facts agai
 Your instructor can reset your password; you then get a temporary one and choose a new one at the next login.
 Codes expire (120 days by default); ask for a new one if yours does not work.
 
+![The Join a course page: invitation code, e-mail address, name and password](manual/student/02_join.png)
+
 ## 2. Choosing a course and a module
 
 **My courses** lists your courses; open one to get the student dashboard. The sidebar shows the course's
 **Modules**: pick one to ask about that module, or **Whole course** to ask about everything including
 syllabus and project requirements. **Conversations** lists your earlier chats; **New chat** starts a new one.
-A conversation belongs to one course. The dashboard has five tabs: **Chat**, **My progress**,
-**Personalize**, **Quizzes**, **End-of-term survey**.
+
+![My courses: the courses you joined](manual/student/03_course_picker.png)
+A conversation belongs to one course. The sidebar has the course's pages: **Chat**, **Announcements**,
+**My progress**, **Quizzes**, **Personalize**, **End-of-term survey**.
 
 At the top of every course page a green line says what is private: "Private: only you see your questions,
 answers and progress. Your instructor sees class statistics only." **What is private?** opens the full notice
@@ -39,9 +46,12 @@ stays on the course's model, or in some courses only a general version without p
 **My progress** you can see and delete what the tutor learned about you. Where your instructor has switched on
 individual views, the notice says instead that your progress stays private unless you agree to share it.
 
+![First visit to a course: the privacy notice is open, with Got it; below it the latest announcements and the question box](manual/student/04_chat_first_visit.png)
+
 ## 3. Asking questions (Chat)
 
-- Type under **Your question** and press **Send**. Or start from **Suggested questions**.
+- Type in the box ("Type your question…") and press the arrow button (**Send**). Or start from **Suggested
+  questions**. The chip under the box shows the module you ask about.
 - Ask in **English**: course content and answers are in English for now, and the privacy filter only
   recognizes English.
 - "Asking about:" shows the module or the whole course. "Explained at level" shows the level the tutor uses
@@ -50,6 +60,14 @@ individual views, the notice says instead that your progress stays private unles
 - Under an answer you may see **Sources** (the course files and the page or slide the answer is based on),
   a "Check your understanding" question, and "Suggested next:".
 - If your instructor switched it on, **Routing steps** shows how the tutor decided where to answer.
+
+![An answer with the Local model label, a note that parts may go beyond the course material, the source file and a suggested next topic](manual/student/05_chat_answer.png)
+
+![Routing steps opened: how the tutor decided where to answer](manual/student/06_chat_routing_steps.png)
+
+On a phone the same answer looks like this:
+
+<img src="manual/student/phone_05_chat_answer.png" alt="The same answer on a phone" width="300">
 
 ### Local model or cloud model
 
@@ -87,6 +105,8 @@ A new chat (the course home) shows the three latest announcements from your inst
 with their date. **Announcements** in the sidebar lists all of them. They are read-only; you are not notified by
 e-mail, so look at the course home now and then.
 
+![The Announcements page](manual/student/07_announcements.png)
+
 ## 4. My progress
 
 **My progress** shows what the tutor thinks you know, per topic (knowledge component), in bands:
@@ -94,6 +114,8 @@ e-mail, so look at the course home now and then.
 on", "A common mix-up:" with "What is true:" for misconceptions the tutor noticed (marked "seen in your
 answers" or "may have come up in a question"), and your explanation preferences. You are never graded: the
 bands are only there to adapt answers.
+
+![My progress: topics per module with their band and Explain it another way, what your instructor can see, how answers should look and Delete my learning data](manual/student/08_my_progress.png)
 
 A topic in the **basic** band (for example after a quiz) has **Explain it another way**: it opens the chat in
 that module with a request for a different explanation, a new example and where to read more, ready for you to
@@ -112,6 +134,8 @@ deleted with your profile when you withdraw consent.
    answers are not saved and the tutor answers without a profile.
 2. **How you like to learn**: example first or idea first, short or detailed answers.
 3. **Quick check of what you already know**: a few questions for one module (the course diagnostic).
+
+![Personalize: learning profile consent, how you like to learn and the quick check](manual/student/09_personalize.png)
 
 ## 5. What your instructor can see
 
@@ -159,6 +183,10 @@ questions for checking your progress. **They are not grades.**
 - If you gave consent, your answers also update your progress bands.
 - The instructor sees class totals (once at least 5 students answered) and, only in mode B after you agreed,
   your own score. A **final** quiz is compared with your diagnostic answers ("Before and after").
+
+![Quizzes: the published quizzes of the course](manual/student/10_quizzes.png)
+
+![A quiz: answer every question, then Submit answers](manual/student/11_quiz_attempt.png)
 
 ## 8. End-of-term survey
 
