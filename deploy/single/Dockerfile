@@ -19,7 +19,7 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ .
 RUN npm run build
 
-FROM caddy:2.8-alpine AS caddy
+FROM caddy:2.11-alpine AS caddy
 
 FROM ${BASE_IMAGE}
 USER root

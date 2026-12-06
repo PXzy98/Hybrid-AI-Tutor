@@ -74,6 +74,28 @@ outside the host's network without `https` or without `VLLM_KEY`, check `docker 
 - [ ] The vLLM runs with `--api-key` equal to `VLLM_KEY`, `VLLM_BASE_URL` starts with `https://`, and only the API port is open ([DEMO_VLLM.md](DEMO_VLLM.md)).
 - [ ] `docker compose logs api | grep deployment` prints nothing.
 
+**Security check** (task Q12; after the first deployment and after every upgrade). From any machine:
+
+```bash
+CHECK_USERNAME=<a test student> CHECK_PASSWORD=<its password>   python scripts/check_deployment.py https://<domain> --lockout <a throwaway account>
+```
+
+It checks the HTTP to HTTPS redirect, the security headers (HSTS, CSP, frame and type options), API v1 off and
+its health check on, `/metrics` not reachable, CSRF before and after login, the session cookie (`Secure`,
+`HttpOnly`, `SameSite`), the login limit, and that no database, api, metrics or model port answers. Every line
+must say PASS (the throwaway account is locked for 15 minutes afterwards). Then on the server:
+
+- [ ] Only ports 80 and 443 are open to the internet (AWS security group; SSH only from the admins' addresses):
+  `sudo ss -tlnp` shows nothing else on a public address (Grafana stays on `127.0.0.1:3000`).
+- [ ] `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps` shows ports only on `proxy`.
+- [ ] No initial password is left: `grep -E '^INSTRUCTOR_(USERNAME|INITIAL_PASSWORD)=.' .env` prints nothing
+  after the first login; `GRAFANA_ADMIN_PASSWORD` is set (Grafana refuses to start without it).
+- [ ] Keys only in `.env`: `chmod 600 .env`, owned by the deploying user; `git status --ignored .env` lists it as
+  ignored.
+- [ ] Images: the Trivy step of the last CI run on `main` lists no HIGH or CRITICAL finding with a fix in
+  `scholarmind-api` and `scholarmind-proxy`; run `docker compose pull db` at every upgrade (the official
+  PostgreSQL image).
+
 **First login**: sign in with `INSTRUCTOR_USERNAME` and the initial password, change the password, then remove
 both variables from `.env`. This admin then:
 1. creates instructor accounts (`POST /api/v2/admin/instructors`; each gets a one-time temporary password);
