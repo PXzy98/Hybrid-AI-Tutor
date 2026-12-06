@@ -104,6 +104,28 @@ async def test_the_shape_is_learnt_from_the_providers_400_and_kept():
     assert len(fake.requests) == 4  # right the first time from now on
 
 
+async def test_requests_in_flight_together_all_adapt():
+    """Both requests send max_tokens before either 400 comes back; the second must not fail because the first
+    already changed the shared shape (review of #214)."""
+    gate = asyncio.Event()
+
+    class Slow(ReasoningModel):
+        async def _create(self, **kwargs):
+            if "max_tokens" in kwargs and len(self.requests) < 2:
+                self.requests.append(dict(kwargs))
+                if len(self.requests) == 2:
+                    gate.set()
+                await gate.wait()  # both are in flight before either is refused
+                raise MAX_TOKENS_REFUSED
+            return await super()._create(**kwargs)
+
+    fake = Slow()
+    client = OpenAICompatClient("https://x", "k", "m", client=fake)
+    first, second = await asyncio.gather(client.complete(MSGS), client.complete(MSGS))
+    assert first.text == second.text == "OK"
+    assert client.request_options["token_param"] == "max_completion_tokens"
+
+
 async def test_streaming_learns_the_shape_too():
     fake = ReasoningModel()
     client = OpenAICompatClient("https://x", "k", "m", client=fake)

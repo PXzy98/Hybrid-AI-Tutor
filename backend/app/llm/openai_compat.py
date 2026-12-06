@@ -116,14 +116,16 @@ class OpenAICompatClient:
 
     def _adapt(self, kwargs: dict, e: openai.BadRequestError) -> bool:
         """Change the request the provider refused (`_rejected_param`) and remember it; False if it cannot."""
+        # decided from what this request sent, not from the shared shape: requests in flight at the same time
+        # all get the 400, and the first one to come back has already changed the shape
         param = _rejected_param(e)
         opts = self.request_options
-        if param == "max_tokens" and opts["token_param"] == "max_tokens":
+        if param == "max_tokens" and "max_tokens" in kwargs:
             opts["token_param"] = "max_completion_tokens"
             kwargs["max_completion_tokens"] = kwargs.pop("max_tokens")
-        elif param == "temperature" and opts["temperature"]:
+        elif param == "temperature" and "temperature" in kwargs:
             opts["temperature"] = False
-            kwargs.pop("temperature", None)
+            kwargs.pop("temperature")
         else:
             return False
         log.info("%s model %s: request changed after HTTP 400 on %s", self._who, self.model, param)
