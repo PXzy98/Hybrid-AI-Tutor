@@ -30,7 +30,7 @@ export type CheckItem = Schemas["CheckItemPublic"];
 export type CheckResponse = Schemas["CheckResponse"];
 export type Onboarding = Schemas["OnboardingOut"];
 export type OnboardingBody = Schemas["OnboardingIn"];
-export type OnboardingResult = Schemas["OnboardingResult"];
+export type OnboardingResult = Schemas["CourseOnboardingResult"];
 export type CourseProfile = Schemas["CourseProfileOut"];
 export type Visibility = Schemas["VisibilityOut"];
 export type VisibilityAction = Schemas["VisibilityIn"]["action"];
@@ -144,8 +144,11 @@ export const api = {
   conversation: (id: number, conversationId: string, language = "en") =>
     request<ConversationDetail>("GET", `${c(id)}/conversations/${encodeURIComponent(conversationId)}?language=${language}`),
   // the consent text and the preference questions come in the interface language
-  onboarding: (id: number, moduleId: number, language: "en" | "fr" = "en") =>
-    request<Onboarding>("GET", `${c(id)}/onboarding?module_id=${moduleId}&language=${language}`),
+  onboarding: (id: number, moduleId?: number, language: "en" | "fr" = "en") => {
+    const params = new URLSearchParams({ language });
+    if (moduleId !== undefined) params.set("module_id", String(moduleId));
+    return request<Onboarding>("GET", `${c(id)}/onboarding?${params}`);
+  },
   submitOnboarding: (id: number, input: OnboardingBody) => request<OnboardingResult>("POST", `${c(id)}/onboarding`, input),
   profile: (id: number) => request<CourseProfile>("GET", `${c(id)}/me/profile`),
   setVisibility: (id: number, action: VisibilityAction) => request<Visibility>("POST", `${c(id)}/me/visibility`, { action }),

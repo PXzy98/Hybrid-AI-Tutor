@@ -11,7 +11,7 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Request, Response, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_serializer
 
 from app.admin.summary import ClassSummary, class_summary
 from app.api.v1.check import CheckResponse
@@ -26,10 +26,11 @@ from app.api.v1.onboarding import (
 from app.api.v2 import localize
 from app.api.v2.ask import _scope
 from app.api.v2.errors import ApiError, ErrorCode
-from app.core.schemas import CheckItemPublic, Preferences
+from app.core.schemas import CheckItemPublic, KcState, Preferences
 from app.instructor_ai.insights_source import MIN_GROUP as INSIGHTS_MIN_GROUP
 from app.learner import course_views
-from app.learner.checks import diagnostic_items, evidence_for, grade
+from app.learner.checks import course_diagnostic_items, diagnostic_items, evidence_for, grade
+from app.learner.facade import LearnerModel
 from app.learner.instructor_view import InstructorProfileView, NotVisible, profile_for_instructor
 from app.learner.preference import PreferenceSignal
 from app.learner.statistics import course_statistics
@@ -51,18 +52,28 @@ class CheckIn(BaseModel):
 
 
 class OnboardingOut(BaseModel):
-    module_id: int
+    module_id: int | None = None
     consent_text: str
     consent_given: bool | None  # None: never asked
     preference_questions: list[PreferenceQuestion]
-    diagnostic: list[CheckItemPublic]  # empty when the module has no published check items
+    diagnostic: list[CheckItemPublic]  # empty when there are no published check items
 
 
 class OnboardingIn(BaseModel):
-    module_id: int
+    module_id: int | None = None
     consent: bool | None = None  # None: leave as it is
     preferences: PreferenceAnswers = PreferenceAnswers()
     answers: list[DiagnosticAnswer] = Field(default_factory=list, max_length=20)
+
+
+class OnboardingModuleResult(BaseModel):
+    module_id: int
+    title: str
+    kcs: list[KcBand]
+
+
+class CourseOnboardingResult(OnboardingResult):
+    modules: list[OnboardingModuleResult] | None = None
 
 
 class ModuleProfile(BaseModel):
@@ -90,12 +101,29 @@ class PlanOut(BaseModel):
     updated_at: datetime
 
 
+class CourseSummary(BaseModel):
+    overall_band: str
+    strongest: list[KcBand]
+    weakest: list[KcBand]
+    open_misconceptions: int
+    assessed_kcs: int
+    total_kcs: int
+
+
 class CourseProfileOut(BaseModel):
     personalized: bool  # False without consent: nothing is stored, so there is nothing to show
     preferences: Preferences | None = None
+    course_summary: CourseSummary | None = None
     modules: list[ModuleProfile] = []
     visibility: VisibilityOut
     plan: PlanOut | None = None  # the instructor's plan, when the student is visible
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if self.course_summary is None:
+            data.pop("course_summary", None)
+        return data
 
 
 class VisibilityIn(BaseModel):
@@ -117,6 +145,11 @@ def _module_code(scope: CourseScope, module_id: int) -> str:
     if code is None:
         raise ApiError(404, ErrorCode.not_found, "module not found")
     return code
+
+
+def _kc_bands(learner: LearnerModel, code: str, states: dict[str, KcState]) -> list[KcBand]:
+    return [KcBand(kc_id=k.id, name=k.name, band=learner.band(states[k.id]))
+            for k in learner.content.kcs(code)]
 
 
 def _visibility(state) -> VisibilityOut:
@@ -154,12 +187,13 @@ def check(body: CheckIn, access: CourseStudent, request: Request):
 
 @router.get("/courses/{course_id}/onboarding", response_model=OnboardingOut,
             operation_id="learner_onboarding_get")
-def get_onboarding(module_id: int, access: CourseStudent, request: Request,
+def get_onboarding(access: CourseStudent, request: Request, module_id: int | None = None,
                    language: str = Query("en", max_length=8)):
     """The consent text and the preference questions come in `language` (the UI's language)."""
     services = _services(request)
     scope = _scope(services, access.course.id)
-    code = _module_code(scope, module_id)
+    items = (course_diagnostic_items(scope.content) if module_id is None
+             else diagnostic_items(scope.content, _module_code(scope, module_id)))
     statistics_only = not services.settings.learner.instructor_individual_view
     profile = privacy_profile(access.course.course_type)
     english = consent_text(profile, statistics_only=statistics_only)
@@ -168,33 +202,61 @@ def get_onboarding(module_id: int, access: CourseStudent, request: Request,
                                                             statistics_only=statistics_only),
                          consent_given=scope.learner.repo.consent(access.student_id),
                          preference_questions=localize.preference_questions(language),
-                         diagnostic=[i.public() for i in diagnostic_items(scope.content, code)])
+                         diagnostic=[i.public() for i in items])
 
 
-@router.post("/courses/{course_id}/onboarding", response_model=OnboardingResult,
+@router.post("/courses/{course_id}/onboarding", response_model=CourseOnboardingResult,
+             response_model_exclude_none=True,
              operation_id="learner_onboarding_submit")
 def post_onboarding(body: OnboardingIn, access: CourseStudent, request: Request):
     """Consent and preferences are global; the diagnostic answers count in this course only."""
     scope = _scope(_services(request), access.course.id)
-    code = _module_code(scope, body.module_id)
+    code = _module_code(scope, body.module_id) if body.module_id is not None else None
     learner, sid = scope.learner, access.student_id
     if body.consent is not None:
         learner.set_consent(sid, body.consent)
     if not learner.has_consent(sid):
-        return OnboardingResult(personalized=False)  # nothing else is stored without consent
+        return CourseOnboardingResult(personalized=False)  # nothing else is stored without consent
     for dimension in ("sequencing", "detail"):
         value = getattr(body.preferences, dimension)
         if value:
             learner.update_preferences(sid, PreferenceSignal(dimension=dimension, value=value, explicit=True,
                                                              source="onboarding"))
+    answers = [(a.item_id, a.choice) for a in body.answers]
     try:
-        assessed, skipped = learner.apply_diagnostic(sid, code, [(a.item_id, a.choice) for a in body.answers])
+        if code is None:
+            return _submit_course_diagnostic(scope, sid, answers)
+        assessed, skipped = learner.apply_diagnostic(sid, code, answers)
     except ValueError as exc:
         raise ApiError(422, ErrorCode.invalid, str(exc)) from None
     ctx = learner.context(sid, code)
-    kcs = [KcBand(kc_id=k.id, name=k.name, band=learner.band(ctx.kc_states[k.id]))
-           for k in scope.content.kcs(code)]
-    return OnboardingResult(personalized=True, assessed=assessed, skipped=skipped, kcs=kcs)
+    kcs = _kc_bands(learner, code, ctx.kc_states)
+    return CourseOnboardingResult(personalized=True, assessed=assessed, skipped=skipped, kcs=kcs)
+
+
+def _submit_course_diagnostic(scope: CourseScope, sid: str,
+                              answers: list[tuple[str, str]]) -> CourseOnboardingResult:
+    content, learner = scope.content, scope.learner
+    grouped: dict[str, list[tuple[str, str]]] = {}
+    for item_id, choice in answers:
+        item = content.item(item_id)
+        code = content.topic_of(item.kc) if item is not None else None
+        if item is None or not item.active or code is None:
+            raise ValueError("unknown or unapproved item for this course")
+        grouped.setdefault(code, []).append((item_id, choice))
+
+    assessed: dict[str, bool] = {}
+    skipped: list[str] = []
+    codes = [code for code in content.topics() if code in grouped]
+    for code in codes:
+        module_assessed, module_skipped = learner.apply_diagnostic(sid, code, grouped[code])
+        assessed.update(module_assessed)
+        skipped.extend(module_skipped)
+    states = learner.knowledge.state(sid, [k.id for code in codes for k in content.kcs(code)])
+    modules = [OnboardingModuleResult(module_id=scope.modules[code], title=content.topic(code).name,
+                                      kcs=_kc_bands(learner, code, states)) for code in codes]
+    return CourseOnboardingResult(personalized=True, assessed=assessed, skipped=skipped, modules=modules,
+                                  kcs=[kc for module in modules for kc in module.kcs])
 
 
 @router.get("/courses/{course_id}/me/profile", response_model=CourseProfileOut,
@@ -211,13 +273,23 @@ def my_profile(access: CourseStudent, request: Request):
     if not out.personalized:
         return out
     out.preferences = learner.preferences.get(sid)
+    states = learner.knowledge.state(sid, [k.id for code in content.topics() for k in content.kcs(code)])
     for code in content.topics():
         kc_ids = [k.id for k in content.kcs(code)]
-        states = learner.knowledge.state(sid, kc_ids)
         out.modules.append(ModuleProfile(
             module_id=scope.modules[code], code=code, title=content.topic(code).name,
-            kcs=[KcBand(kc_id=k.id, name=k.name, band=learner.band(states[k.id])) for k in content.kcs(code)],
+            kcs=_kc_bands(learner, code, states),
             misconceptions=[OpenMisconception.of(m) for m in learner.open_misconceptions(sid, kc_ids)]))
+    assessed = [kc for module in out.modules for kc in module.kcs if states[kc.kc_id].n_obs > 0]
+    ranked = sorted(assessed, key=lambda kc: (-states[kc.kc_id].p_mastery, kc.kc_id))
+    strongest = ranked[:min(3, (len(ranked) + 1) // 2)]
+    weakest = ranked[len(strongest):][-3:][::-1]
+    # the overall band counts assessed topics only: a prior is not something the student showed
+    overall = learner.course_band([states[kc.kc_id] for kc in assessed])
+    out.course_summary = CourseSummary(overall_band=overall,
+                                       strongest=strongest, weakest=weakest,
+                                       open_misconceptions=sum(len(m.misconceptions) for m in out.modules),
+                                       assessed_kcs=len(assessed), total_kcs=len(states))
     return out
 
 
