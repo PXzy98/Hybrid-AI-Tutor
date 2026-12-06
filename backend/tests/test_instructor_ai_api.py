@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session
 
+from app.api.v2.ai_drafts import source_names
 from app.core.schemas import Chunk
 from app.llm.fake import FakeLLMClient
 from app.llm.gateway import FakeGateway
@@ -152,6 +153,29 @@ def test_tier1_edit_then_accept_stores_a_scanned_material(world):
     assert prof.patch(f"{url}/ai/drafts/{created['id']}", json={"content": edited}).status_code == 409
     assert prof.post(f"{url}/ai/drafts/{created['id']}/accept", json={}).status_code == 409
     assert prof.delete(f"{url}/ai/drafts/{created['id']}").status_code == 409
+
+
+def test_cited_sources_are_file_names_not_index_paths(world):
+    """Q5: the draft and the material it becomes name the file, never the index path of the course."""
+    prof, url, services = world["prof"], world["url"], world["services"]
+    index_path = f"course/{world['course_id']}/_course/{SOURCE}"
+    services.course_retriever = FakeCourseRetriever([
+        Chunk(text=PASSAGE, source=index_path, topic="circuits", score=1.0)])
+    created, _ = _generate(world, "faq", TIER1)
+    assert _draft(world, created["id"])["cited_sources"] == [SOURCE]
+    r = prof.post(f"{url}/ai/drafts/{created['id']}/accept", json={})
+    material_id = r.json()["created"]["materials"][0]
+    row = next(m for m in prof.get(f"{url}/materials").json()["materials"] if m["id"] == material_id)
+    folder = world["tmp"] / "courses" / str(world["course_id"]) / "materials" / "_course"
+    text = (folder / row["filename"]).read_text(encoding="utf-8")
+    assert f"## Sources\n\n- {SOURCE}\n" in text and "_course/" not in text
+
+
+def test_source_names():
+    assert source_names(["course/7/_course/a.md", "course/7/12/b.pdf", "c.md", "course\\7\\12\\d.md"]) == [
+        "a.md", "b.pdf", "c.md", "d.md"]
+    assert source_names(["https://example.org/x/page", "course/7/12/a.md", "course/7/13/a.md"]) == [
+        "https://example.org/x/page", "a.md"]
 
 
 def test_tier1_material_with_student_data_is_refused(world):
