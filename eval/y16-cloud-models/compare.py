@@ -83,26 +83,89 @@ def read_jsonl(path: Path) -> list[dict]:
 
 
 class Budget:
+    """A spending limit that holds under concurrency: each call reserves its worst case (its prompt and the
+    whole output limit) before it is sent, and is settled at the usage the provider reports when it returns.
+    A call that does not fit beside the calls in flight waits for them to settle; one that does not fit even
+    alone is not sent."""
+
     def __init__(self, limit: float | None, in_rate: float, out_rate: float) -> None:
-        self.limit, self.in_rate, self.out_rate, self.spent = limit, in_rate, out_rate, 0.0
+        self.limit, self.in_rate, self.out_rate = limit, in_rate, out_rate
+        self.spent = self.reserved = 0.0
 
     def cost(self, prompt: int | None, completion: int | None) -> float:
         return ((prompt or 0) * self.in_rate + (completion or 0) * self.out_rate) / 1_000_000
 
-    def add(self, prompt, completion) -> float:
-        c = self.cost(prompt, completion)
-        self.spent += c
-        return c
+    async def reserve(self, prompt_estimate: int, limit: int) -> float | None:
+        """The amount held for one call, or None when it would pass the limit (the call is not sent)."""
+        worst = self.cost(prompt_estimate, limit)
+        while self.limit is not None and self.spent + self.reserved + worst > self.limit:
+            if self.reserved == 0:
+                return None
+            await asyncio.sleep(0.05)  # the calls in flight settle at their real cost, mostly below the worst
+        self.reserved += worst
+        return worst
 
-    def exhausted(self) -> bool:
-        return self.limit is not None and self.spent >= self.limit
+    def settle(self, held: float, cost: float) -> float:
+        self.reserved -= held
+        self.spent += cost
+        return cost
+
+
+def prompt_estimate(messages: list[dict]) -> int:
+    """An upper bound on the prompt tokens: about one token per three characters, plus the message framing."""
+    return sum(len(m["content"]) // 3 + 8 for m in messages)
+
+
+async def ask_all(client, questions: list[str], system: str, limit: int, budget: Budget,
+                  parallel: int = 3) -> tuple[list[dict], list[dict]]:
+    """Each question once through `client`: the figures per question and the answer texts."""
+    from app.llm.base import LLMCutOffEmpty, LLMError
+
+    slots = asyncio.Semaphore(parallel)
+    rows, texts = [], []
+
+    async def one(i: int, question: str) -> None:
+        user = f"Topic: Fictional course\n\nStudent question: {question}"
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        estimate = prompt_estimate(messages)
+        async with slots:
+            held = await budget.reserve(estimate, limit)  # held inside the slot, before sending
+            if held is None:
+                rows.append({"id": f"h{i}", "ok": False, "error": "budget"})
+                return
+            t0 = time.perf_counter()
+            try:
+                r = await client.complete(messages, max_tokens=limit)
+            except LLMCutOffEmpty:  # billed: the prompt and the whole limit, spent before any text
+                cost = budget.settle(held, budget.cost(estimate, limit))
+                rows.append({"id": f"h{i}", "ok": False, "cut_off": True, "empty": True, "limit": limit,
+                             "seconds": round(time.perf_counter() - t0, 1), "cost_usd": round(cost, 5)})
+                return
+            except LLMError as e:  # usage unknown: count the prompt, which may be billed
+                cost = budget.settle(held, budget.cost(estimate, 0))
+                rows.append({"id": f"h{i}", "ok": False, "error": type(e).__name__,
+                             "seconds": round(time.perf_counter() - t0, 1), "cost_usd": round(cost, 5)})
+                return
+            except BaseException:
+                budget.settle(held, held)  # cancelled or crashed: keep the worst case
+                raise
+            cost = budget.settle(held, budget.cost(r.prompt_tokens or estimate, r.completion_tokens or limit))
+            rows.append({"id": f"h{i}", "ok": True, "cut_off": r.cut_off, "limit": limit,
+                         "prompt_tokens": r.prompt_tokens, "completion_tokens": r.completion_tokens,
+                         "reasoning_tokens": getattr(r, "reasoning_tokens", None),
+                         "visible_chars": len(r.text),
+                         "seconds": round(time.perf_counter() - t0, 1), "cost_usd": round(cost, 5)})
+            texts.append({"id": f"h{i}", "question": question, "answer": r.text})
+
+    await asyncio.gather(*(one(i, q) for i, q in enumerate(questions)))
+    rows.sort(key=lambda r: int(r["id"][1:]))
+    return rows, texts
 
 
 # ----------------------------------------------------------------------------------------------- hard
 async def phase_hard(a) -> None:
     from app.core.config import Settings
     from app.llm import factory
-    from app.llm.base import LLMCutOffEmpty, LLMError
     from app.prompts import system_prompt
 
     settings = Settings(_env_file=a.env_file)
@@ -111,38 +174,7 @@ async def phase_hard(a) -> None:
     client = factory.build_llm_clients(settings)[1]._transport
     limit = settings.llm.cloud.max_tokens
     budget = Budget(a.budget, a.in_rate, a.out_rate)
-    slots = asyncio.Semaphore(3)
-    system = system_prompt(subject="general")
-    rows, texts = [], []
-
-    async def one(i: int, question: str) -> None:
-        async with slots:
-            if budget.exhausted():
-                rows.append({"id": f"h{i}", "ok": False, "error": "budget"})
-                return
-            user = f"Topic: Fictional course\n\nStudent question: {question}"
-            messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-            t0 = time.perf_counter()
-            try:
-                r = await client.complete(messages, max_tokens=limit)
-            except LLMCutOffEmpty:
-                rows.append({"id": f"h{i}", "ok": False, "cut_off": True, "empty": True, "limit": limit,
-                             "seconds": round(time.perf_counter() - t0, 1)})
-                return
-            except LLMError as e:
-                rows.append({"id": f"h{i}", "ok": False, "error": type(e).__name__,
-                             "seconds": round(time.perf_counter() - t0, 1)})
-                return
-            cost = budget.add(r.prompt_tokens, r.completion_tokens)
-            rows.append({"id": f"h{i}", "ok": True, "cut_off": r.cut_off, "limit": limit,
-                         "prompt_tokens": r.prompt_tokens, "completion_tokens": r.completion_tokens,
-                         "reasoning_tokens": getattr(r, "reasoning_tokens", None),
-                         "visible_chars": len(r.text),
-                         "seconds": round(time.perf_counter() - t0, 1), "cost_usd": round(cost, 5)})
-            texts.append({"id": f"h{i}", "question": question, "answer": r.text})
-
-    await asyncio.gather(*(one(i, q) for i, q in enumerate(hard_questions())))
-    rows.sort(key=lambda r: int(r["id"][1:]))
+    rows, texts = await ask_all(client, hard_questions(), system_prompt(subject="general"), limit, budget)
     meta = {"label": a.label, "model": settings.cloud_model, "kind": settings.cloud_kind,
             "reasoning": settings.cloud_reasoning, "limit": limit, "in_rate": a.in_rate,
             "out_rate": a.out_rate}
@@ -150,7 +182,8 @@ async def phase_hard(a) -> None:
     write_jsonl(a.raw_dir / f"hard_{a.label}.jsonl", texts)
     ok = sum(r["ok"] for r in rows)
     print(f"{a.label}: {ok}/{len(rows)} answered, {sum(bool(r.get('cut_off')) for r in rows)} cut off, "
-          f"estimated cost {budget.spent:.4f} USD")
+          f"{sum(r.get('error') == 'budget' for r in rows)} not sent (budget), estimated cost "
+          f"{budget.spent:.4f} USD")
 
 
 # ---------------------------------------------------------------------------------------------- judge
@@ -188,20 +221,42 @@ async def ask_judge(judge, prompt: str) -> dict:
     return {"better": None, "reason": "no valid verdict"}
 
 
-def draft_pairs(a_label: str, b_label: str) -> list[dict]:
-    """One pair per draft kind: the raw answer of each label's cloud draft of the fictional module."""
-    by = {lab: {r["kind"]: r for r in read_jsonl(DRAFTS / f"drafts_{lab}.jsonl") if r.get("model") == "cloud"}
-          for lab in (a_label, b_label)}
-    pairs = []
-    for kind in sorted(set(by[a_label]) & set(by[b_label])):
-        ra, rb = by[a_label][kind], by[b_label][kind]
-        pairs.append({"id": kind, "task": f"Task: draft {kind.replace('_', ' ')} for module 3 of the "
-                      "fictional course ROB 210 (feedback control of a small rover: open and closed loop, "
-                      "P, I and D terms, "
-                      "steady-state error, a tuning lab).",
-                      "a": "\n".join(ra.get("raw") or []) or "(no answer)",
-                      "b": "\n".join(rb.get("raw") or []) or "(no answer)"})
-    return pairs
+def pair_up(ids: list[str], a_label: str, b_label: str, answers: dict[str, dict[str, str | None]],
+            task: dict[str, str]) -> tuple[list[dict], list[dict]]:
+    """The same rule for both models: an item is judged only when both gave a complete answer (answered, not
+    cut off, not empty); otherwise it is left out for both and counted, with which side failed. `answers` maps
+    each label to {id: the complete answer, or None}; an id missing there counts as not answered."""
+    pairs, excluded = [], []
+    for i in ids:
+        a, b = answers[a_label].get(i), answers[b_label].get(i)
+        if a and b:
+            pairs.append({"id": i, "task": task[i], "a": a, "b": b})
+        else:
+            excluded.append({"id": i, "excluded": [lab for lab, x in ((a_label, a), (b_label, b)) if not x]})
+    return pairs, excluded
+
+
+def hard_answers(label: str, raw_dir: Path) -> dict[str, str | None]:
+    """The complete answers of a `hard` run: a question that failed, was cut off or was not sent is None."""
+    counts = {r["id"]: r for r in read_jsonl(RESULTS / f"hard_{label}.jsonl")[1:]}
+    texts = {t["id"]: t["answer"] for t in read_jsonl(raw_dir / f"hard_{label}.jsonl")}
+    return {i: (texts.get(i) or None) if r.get("ok") and not r.get("cut_off") else None
+            for i, r in counts.items()}
+
+
+DRAFT_TASK = ("Task: draft {kind} for module 3 of the fictional course ROB 210 (feedback control of a small "
+              "rover: open and closed loop, P, I and D terms, steady-state error, a tuning lab).")
+
+
+def draft_answers(label: str) -> dict[str, str | None]:
+    """The raw answer of each cloud draft kind; None when the draft failed or a call was cut off."""
+    out = {}
+    for r in read_jsonl(DRAFTS / f"drafts_{label}.jsonl"):
+        if r.get("model") != "cloud":
+            continue
+        complete = r.get("ok") and not any(c.get("cut_off") for c in r.get("calls", []))
+        out[r["kind"]] = ("\n".join(r.get("raw") or []) or None) if complete else None
+    return out
 
 
 async def phase_judge(a) -> None:
@@ -211,11 +266,15 @@ async def phase_judge(a) -> None:
     judges = {name: judge_client(name, env) for name in judge_names(a.judges)}
     rnd = random.Random(a.seed)
     slots = asyncio.Semaphore(4)
-    texts = {lab: {t["id"]: t for t in read_jsonl(a.raw_dir / f"hard_{lab}.jsonl")} for lab in (a.a, a.b)}
-    items = {"hard": [{"id": i, "task": f"Student question: {texts[a.a][i]['question']}",
-                       "a": texts[a.a][i]["answer"], "b": texts[a.b].get(i, {}).get("answer", "(no answer)")}
-                      for i in sorted(texts[a.a], key=lambda x: int(x[1:]))],
-             "drafts": draft_pairs(a.draft_a, a.draft_b)}
+    questions = hard_questions()
+    hard_ids = [f"h{i}" for i in range(len(questions))]  # every question, whichever model failed it
+    hard = pair_up(hard_ids, a.a, a.b, {a.a: hard_answers(a.a, a.raw_dir), a.b: hard_answers(a.b, a.raw_dir)},
+                   {f"h{i}": f"Student question: {q}" for i, q in enumerate(questions)})
+    drafts = {a.a: draft_answers(a.draft_a), a.b: draft_answers(a.draft_b)}
+    kinds = sorted(set(drafts[a.a]) | set(drafts[a.b]))
+    items = {"hard": hard,
+             "drafts": pair_up(kinds, a.a, a.b, drafts,
+                               {k: DRAFT_TASK.format(kind=k.replace("_", " ")) for k in kinds})}
 
     async def one(what: str, item: dict) -> dict:
         swap = rnd.random() < 0.5  # the judge does not know which model wrote A
@@ -233,10 +292,10 @@ async def phase_judge(a) -> None:
             row[judge] = {"better": {"A": a.a, "B": a.b, "tie": "tie"}.get(better), "reason": v.get("reason")}
         return row
 
-    for what, pairs in items.items():
+    for what, (pairs, excluded) in items.items():
         rows = await asyncio.gather(*(one(what, p) for p in pairs))
-        write_jsonl(RESULTS / f"judge_{what}.jsonl", rows)
-        print(f"judged {len(rows)} {what} pairs")
+        write_jsonl(RESULTS / f"judge_{what}.jsonl", [*rows, *excluded])
+        print(f"judged {len(rows)} {what} pairs, left out {len(excluded)} (not complete on both sides)")
 
 
 # -------------------------------------------------------------------------------------------- summary
@@ -260,12 +319,14 @@ def phase_summary(a) -> None:
             f"{f'{statistics.median(reas):.0f}' if reas else 'not reported'} | "
             f"{statistics.mean(cost):.4f} |" if ok else f"| {lab} | 0 | - | - | - | - | - | - | - |")
     for what in ("hard", "drafts"):
-        rows = read_jsonl(RESULTS / f"judge_{what}.jsonl")
-        if not rows:
+        everything = read_jsonl(RESULTS / f"judge_{what}.jsonl")
+        rows = [r for r in everything if "excluded" not in r]
+        left_out = [r for r in everything if "excluded" in r]
+        if not everything:
             continue
         lines += ["", f"| Judge ({what}, {len(rows)} pairs) | {a.a} better | {a.b} better | tie | failed |",
                   "|---|---|---|---|---|"]
-        names = [n for n in rows[0] if ":" in n]
+        names = [n for n in rows[0] if ":" in n] if rows else []
         for judge in names:
             votes = [r[judge]["better"] for r in rows]
             lines.append(f"| {judge} | {votes.count(a.a)} | {votes.count(a.b)} | {votes.count('tie')} | "
@@ -274,6 +335,10 @@ def phase_summary(a) -> None:
             both = [r for r in rows if r[names[0]]["better"] and r[names[1]]["better"]]
             agree = sum(r[names[0]]["better"] == r[names[1]]["better"] for r in both)
             lines.append(f"| judges agree | {agree} / {len(both)} | | | |")
+        if left_out:  # not complete on one side or both: left out for both models (see pair_up)
+            failed = {lab: sum(lab in r["excluded"] for r in left_out) for lab in (a.a, a.b)}
+            lines.append(f"| left out (not complete on both sides) | {len(left_out)}: {a.a} failed "
+                         f"{failed[a.a]}, {a.b} failed {failed[a.b]} | | | |")
     for lab in (a.draft_a, a.draft_b):
         rows = [r for r in read_jsonl(DRAFTS / f"drafts_{lab}.jsonl") if r.get("model") == "cloud"]
         if rows:

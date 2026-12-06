@@ -45,6 +45,14 @@ The drafts are in `eval/v16-drafts/results/drafts_y16_*.jsonl`, as for V16.
 Blind pairwise judging: the order of the two answers is random per pair, and each judge says which answer is
 better or that they tie, with one sentence why (`compare.py judge`).
 
+The same rule decides, for both models, which items are judged:
+- An item is judged only when **both** models gave a complete answer: answered, not cut off at the limit, not
+  empty. For the drafts, a complete answer is valid and has no call cut off.
+- Otherwise the item is left out for both models and counted separately, with which side failed. The judge file
+  records it as `{"id", "excluded": [labels]}`, and the summary shows a "left out" row.
+- Failures and cut-offs therefore show in the results table above, not in the quality vote.
+- In this run, neither model failed or was cut off on any question or draft, so all 12 + 6 items were judged.
+
 | Judge | Long questions: DeepSeek / gpt-6.2-sol / tie | Drafts: DeepSeek / gpt-6.2-sol / tie |
 |---|---|---|
 | `gpt-6.1-terra` (OpenAI API) | 2 / 10 / 0 | 0 / 6 / 0 |
@@ -100,5 +108,10 @@ python eval/y16-cloud-models/compare.py judge --judges "openai:gpt-6.1-terra,vll
 python eval/y16-cloud-models/compare.py summary
 ```
 
-`--budget` stops the run before the estimated cost passes the limit; the estimate uses the given rates and the
-usage the provider reports.
+`--budget` keeps the estimated cost within the limit, also while calls run in parallel (3 at a time):
+- Before a call is sent, it reserves its worst case: an upper bound on its prompt plus the whole output limit,
+  at the given rates.
+- When it returns, it is settled at the usage the provider reports.
+- An empty answer cut off at the limit is charged the whole limit. A failed call is charged its prompt.
+- A call that does not fit beside the calls in flight waits for them. One that does not fit even alone is not
+  sent, and is recorded as `"error": "budget"`.
