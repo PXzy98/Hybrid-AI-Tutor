@@ -9654,7 +9654,8 @@
             "type": "string",
             "enum": [
               "ollama",
-              "openai_compat"
+              "openai_compat",
+              "openai_responses"
             ],
             "title": "Kind"
           },
@@ -9730,7 +9731,8 @@
             "type": "string",
             "enum": [
               "ollama",
-              "openai_compat"
+              "openai_compat",
+              "openai_responses"
             ],
             "title": "Kind"
           },
@@ -9807,7 +9809,8 @@
                 "type": "string",
                 "enum": [
                   "ollama",
-                  "openai_compat"
+                  "openai_compat",
+                  "openai_responses"
                 ]
               },
               {

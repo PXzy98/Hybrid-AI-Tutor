@@ -18,6 +18,7 @@ from app.learner import own_record
 from app.learner.misconceptions import prompt_block
 from app.llm.base import Message
 from app.pipeline.steps.analyze_route import asks_own_learning
+from app.routing.course_question import is_course_question
 
 PROMPT_DIR = Path(__file__).parent
 DEFAULT_SUBJECT = "general"  # a request without a privacy profile (tests, evaluation harnesses)
@@ -42,6 +43,15 @@ NO_RECORD_INSTRUCTION = (
     "The student asks about their own learning, but you have no learning record of this student. Do not "
     "guess their level, marks, mistakes or progress. Say in one sentence that you cannot see them, then give "
     "general help."
+)
+
+# Y21: a question about the course itself (its dates, rules, grading, a lecture): the course material is the
+# only source; general knowledge cannot give a date or a grading rule of this course
+COURSE_QUESTION_INSTRUCTION = (
+    "The student asks about this course itself (its schedule, deadlines, grading, rules, or what a lecture "
+    "covers). Answer only from the course material. If the material does not give the date, number or rule "
+    "asked for, say that the course material does not state it and suggest asking the instructor; never "
+    "guess it or fill it in from general knowledge or other courses."
 )
 
 STUDENT_INSTRUCTION_MAX_CHARS = 300
@@ -162,6 +172,14 @@ def _user_message(topic: str, passages: list[str], question: str) -> Message:
     return {"role": "user", "content": content}
 
 
+def asks_about_course(ctx: RequestContext) -> bool:
+    """Y21: the question is about the course itself (logistics, a lecture, the course as a whole)."""
+    if ctx.question_type == "own_learning":
+        return False
+    sanitized = ctx.pii.sanitized_text if ctx.pii else ctx.request.question
+    return ctx.question_type == "logistics" or is_course_question(sanitized)
+
+
 def render_local(ctx: RequestContext, *, safety_retry: bool = False) -> list[Message]:
     """Messages for the LOCAL model. May contain the original question and the learner context."""
     learner = ctx.learner if ctx.learner and ctx.learner.personalized else None
@@ -180,6 +198,8 @@ def render_local(ctx: RequestContext, *, safety_retry: bool = False) -> list[Mes
         system += "\n\n" + own_record.prompt_block(learner.record)
     elif asks_own_learning(ctx):
         system += "\n\n" + NO_RECORD_INSTRUCTION
+    if asks_about_course(ctx):
+        system += "\n\n" + COURSE_QUESTION_INSTRUCTION
     if safety_retry:
         system += "\n\n" + SAFETY_RETRY_INSTRUCTION
     messages: list[Message] = [{"role": "system", "content": system}]

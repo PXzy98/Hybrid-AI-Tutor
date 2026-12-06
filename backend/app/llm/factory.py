@@ -3,6 +3,7 @@ from app.core.config import Settings
 from app.llm.base import LLMClient, LLMUnavailable, Message
 from app.llm.cloud_guard import CloudClient
 from app.llm.openai_compat import OpenAICompatClient
+from app.llm.openai_responses import OpenAIResponsesClient
 
 
 class NoLocalServer:
@@ -42,9 +43,10 @@ def build_llm_clients(settings: Settings) -> tuple[LLMClient, CloudClient, LLMCl
     transport = None
     if settings.cloud_enabled:
         cloud = settings.llm.cloud
-        transport = OpenAICompatClient(settings.cloud_base_url, settings.cloud_api_key.get_secret_value(),
-                                       settings.cloud_model, timeout_s=cloud.timeout_s,
-                                       max_tokens=cloud.max_tokens)
+        kind = OpenAIResponsesClient if settings.cloud_kind == "openai_responses" else OpenAICompatClient
+        transport = kind(settings.cloud_base_url, settings.cloud_api_key.get_secret_value(),
+                         settings.cloud_model, timeout_s=cloud.timeout_s, max_tokens=cloud.max_tokens,
+                         request_options={"reasoning": settings.cloud_reasoning})
     cloud_client = CloudClient(transport)
     if settings.llm.cloud.audit_log or settings.llm.cloud.audit_echo:  # E4 privacy audit only
         from app.llm.audit import EchoTransport, RecordingCloudClient

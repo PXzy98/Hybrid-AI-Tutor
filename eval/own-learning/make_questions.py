@@ -16,6 +16,7 @@ model did not see the earlier turns). Labels of L03 and H03 by Z (2026-12-05).
 Usage (repository root): python eval/own-learning/make_questions.py
 """
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -114,4 +115,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # questions and reports are not ASCII: a Windows console that is not UTF-8 must not crash (G1-64)
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     main()

@@ -9,6 +9,18 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  build: {
+    rollupOptions: {
+      output: {
+        // Q10: the framework in its own chunk keeps its hash across our releases, so a returning browser
+        // only downloads the app code that changed (Caddy caches hashed assets for a year)
+        manualChunks: (id) =>
+          /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@tanstack)[\\/]/.test(id)
+            ? "framework"
+            : undefined,
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: { "/api": { target: "http://localhost:8000", changeOrigin: false } },

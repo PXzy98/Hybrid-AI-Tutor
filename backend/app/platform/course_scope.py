@@ -29,6 +29,8 @@ class CourseScope:
     retriever: object  # Retriever over the course's own material
     sessions: object  # SessionStore limited to the course
     modules: dict[str, int]  # module code -> id
+    # (code, title, position) of every module: "what is lecture 3 about?" names a module (Y21)
+    module_titles: tuple[tuple[str, str, int], ...] = ()
 
 
 _current: ContextVar[CourseScope | None] = ContextVar("course_scope", default=None)
@@ -129,9 +131,11 @@ class CourseScopes:
         components = services.components
         with Session(services.engine) as db:
             course = db.get(Course, course_id)
-            modules = {m.code: m.id for m in db.exec(select(Module).where(Module.course_id == course_id))}
+            rows = db.exec(select(Module).where(Module.course_id == course_id)).all()
+            modules = {m.code: m.id for m in rows}
+            titles = tuple(sorted((m.code, m.title, m.position) for m in rows))
         stamp = (course.content_version if course else None, id(components), id(services.content),
-                 tuple(sorted(modules.items())))
+                 tuple(sorted(modules.items())), titles)
         with self._lock:
             cached = self._cache.get(course_id)
             if cached and cached[0] == stamp:
@@ -144,7 +148,8 @@ class CourseScopes:
         sessions = copy.copy(services.sessions)
         sessions.course_id = course_id
         scope = CourseScope(course_id=course_id, content=content, learner=learner, sessions=sessions,
-                            retriever=CourseModuleRetriever(services, course_id, modules), modules=modules)
+                            retriever=CourseModuleRetriever(services, course_id, modules), modules=modules,
+                            module_titles=titles)
         with self._lock:
             self._cache[course_id] = (stamp, scope)
         return scope

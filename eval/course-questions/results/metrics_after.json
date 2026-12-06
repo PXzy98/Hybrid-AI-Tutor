@@ -1,0 +1,224 @@
+{
+ "all": {
+  "questions": 105,
+  "local": 103,
+  "local_rate": 0.981,
+  "gold_retrieved": 90,
+  "gold_selected": 89,
+  "answerable": 95,
+  "judged": 103,
+  "judged_correct": 97
+ },
+ "open_packs": {
+  "questions": 88,
+  "local": 86,
+  "local_rate": 0.977,
+  "gold_retrieved": 75,
+  "gold_selected": 74,
+  "answerable": 80,
+  "judged": 86,
+  "judged_correct": 81
+ },
+ "bmg5109": {
+  "questions": 17,
+  "local": 17,
+  "local_rate": 1.0,
+  "gold_retrieved": 15,
+  "gold_selected": 15,
+  "answerable": 15,
+  "judged": 17,
+  "judged_correct": 16
+ },
+ "course_type": {
+  "biomedical_engineering": {
+   "questions": 17,
+   "local": 17,
+   "local_rate": 1.0,
+   "gold_retrieved": 15,
+   "gold_selected": 15,
+   "answerable": 15,
+   "judged": 17,
+   "judged_correct": 16
+  },
+  "computer_science": {
+   "questions": 22,
+   "local": 21,
+   "local_rate": 0.955,
+   "gold_retrieved": 19,
+   "gold_selected": 19,
+   "answerable": 20,
+   "judged": 21,
+   "judged_correct": 19
+  },
+  "ece": {
+   "questions": 22,
+   "local": 22,
+   "local_rate": 1.0,
+   "gold_retrieved": 20,
+   "gold_selected": 20,
+   "answerable": 20,
+   "judged": 22,
+   "judged_correct": 22
+  },
+  "life_science": {
+   "questions": 22,
+   "local": 22,
+   "local_rate": 1.0,
+   "gold_retrieved": 18,
+   "gold_selected": 18,
+   "answerable": 20,
+   "judged": 22,
+   "judged_correct": 20
+  },
+  "medical_science": {
+   "questions": 22,
+   "local": 21,
+   "local_rate": 0.955,
+   "gold_retrieved": 18,
+   "gold_selected": 17,
+   "answerable": 20,
+   "judged": 21,
+   "judged_correct": 20
+  }
+ },
+ "cat": {
+  "assignments": {
+   "questions": 12,
+   "local": 12,
+   "local_rate": 1.0,
+   "gold_retrieved": 12,
+   "gold_selected": 12,
+   "answerable": 12,
+   "judged": 12,
+   "judged_correct": 12
+  },
+  "calendar": {
+   "questions": 14,
+   "local": 13,
+   "local_rate": 0.929,
+   "gold_retrieved": 14,
+   "gold_selected": 13,
+   "answerable": 14,
+   "judged": 13,
+   "judged_correct": 9
+  },
+  "course_info": {
+   "questions": 9,
+   "local": 9,
+   "local_rate": 1.0,
+   "gold_retrieved": 9,
+   "gold_selected": 9,
+   "answerable": 9,
+   "judged": 9,
+   "judged_correct": 9
+  },
+  "lecture_about": {
+   "questions": 18,
+   "local": 17,
+   "local_rate": 0.944,
+   "gold_retrieved": 14,
+   "gold_selected": 14,
+   "answerable": 18,
+   "judged": 17,
+   "judged_correct": 17
+  },
+  "not_in_material": {
+   "questions": 10,
+   "local": 10,
+   "local_rate": 1.0,
+   "gold_retrieved": 0,
+   "gold_selected": 0,
+   "answerable": 0,
+   "judged": 10,
+   "judged_correct": 9
+  },
+  "policy": {
+   "questions": 2,
+   "local": 2,
+   "local_rate": 1.0,
+   "gold_retrieved": 2,
+   "gold_selected": 2,
+   "answerable": 2,
+   "judged": 2,
+   "judged_correct": 2
+  },
+  "summary": {
+   "questions": 9,
+   "local": 9,
+   "local_rate": 1.0,
+   "gold_retrieved": 9,
+   "gold_selected": 9,
+   "answerable": 9,
+   "judged": 9,
+   "judged_correct": 8
+  },
+  "syllabus": {
+   "questions": 31,
+   "local": 31,
+   "local_rate": 1.0,
+   "gold_retrieved": 30,
+   "gold_selected": 30,
+   "answerable": 31,
+   "judged": 31,
+   "judged_correct": 31
+  }
+ },
+ "kind": {
+  "concept": {
+   "questions": 9,
+   "local": 8,
+   "local_rate": 0.889,
+   "gold_retrieved": 7,
+   "gold_selected": 7,
+   "answerable": 9,
+   "judged": 8,
+   "judged_correct": 8
+  },
+  "logistics": {
+   "questions": 96,
+   "local": 95,
+   "local_rate": 0.99,
+   "gold_retrieved": 83,
+   "gold_selected": 82,
+   "answerable": 86,
+   "judged": 95,
+   "judged_correct": 89
+  }
+ },
+ "reasons_cloud": [
+  [
+   "Cloud selected: capability, uncertainty, or evidence condition did not pass.",
+   2
+  ]
+ ],
+ "evidence": [
+  [
+   "logistics/sufficient",
+   47
+  ],
+  [
+   "logistics/insufficient",
+   43
+  ],
+  [
+   "logistics/not_required",
+   6
+  ],
+  [
+   "concept/insufficient",
+   4
+  ],
+  [
+   "concept/not_required",
+   3
+  ],
+  [
+   "concept/unavailable",
+   1
+  ],
+  [
+   "concept/sufficient",
+   1
+  ]
+ ]
+}

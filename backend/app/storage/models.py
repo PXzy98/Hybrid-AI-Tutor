@@ -573,7 +573,7 @@ class ModelEndpoint(SQLModel, table=True):
     course_id: int | None = Field(default=None, sa_column=Column(ForeignKey("course.id", ondelete="CASCADE"),
                                                                  index=True))  # None: a system connection
     name: str
-    kind: str  # ollama | openai_compat
+    kind: str  # ollama | openai_compat | openai_responses (Y13)
     base_url: str
     model: str
     trust: str  # trusted_local | external
@@ -583,6 +583,9 @@ class ModelEndpoint(SQLModel, table=True):
     updated_at: datetime = _ts(default_factory=utcnow)
     updated_by: int | None = None
     last_test_ok_at: datetime | None = _ts(default=None)
+    # the request shape the model accepts, found by the connection test (Y14; openai_compat.request_options):
+    # {"token_param": "max_completion_tokens", "temperature": false} for newer OpenAI reasoning models
+    options: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False, server_default="{}"))
 
 
 
