@@ -113,9 +113,11 @@ _HERE_AFTER = re.compile(r"\s+here\b", re.I)
 _DASH_BEFORE = re.compile(r"[-–—~]\s*$")
 _TITLE_LEAD = re.compile(r"(?i)(?:dr|prof|professor|mr|mrs|ms)\.?\s+")
 _NAME_LABEL = re.compile(r"(?i)\b(?:my name is|my name's|name's|name\s*:|call me|dr\.?|prof\.?)\s*$")
-# French function words that English NER sometimes glues to a name or tags as one ("J'ai de l'asthme")
+# French function words that English NER sometimes glues to a name or tags as one ("J'ai de l'asthme").
+# A whole word only: a space must follow unless the form ends in an apostrophe ("l'asthme"), otherwise
+# "Maya Chen" lost "Ma" and the rest went out as "Ma<PERSON_1>".
 _FR_LEAD = re.compile(r"(?i)(?:je m['’]appelle|j['’]ai(?:\s+(?:de|du|des|eu)(?:\s+l['’])?)?|je suis|c['’]est|"
-                      r"je|mon|ma|mes|qu['’]est-ce que|l['’])\s*")
+                      r"je|mon|ma|mes|qu['’]est-ce que|l['’])(?:(?<=['’])\s*|\s+|$)")
 
 
 def clean_person(text: str, f: Finding) -> Finding | None:
