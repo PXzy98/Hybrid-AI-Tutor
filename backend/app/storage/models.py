@@ -583,6 +583,9 @@ class ModelEndpoint(SQLModel, table=True):
     updated_at: datetime = _ts(default_factory=utcnow)
     updated_by: int | None = None
     last_test_ok_at: datetime | None = _ts(default=None)
+    # the request shape the model accepts, found by the connection test (Y14; openai_compat.request_options):
+    # {"token_param": "max_completion_tokens", "temperature": false} for newer OpenAI reasoning models
+    options: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False, server_default="{}"))
 
 
 
