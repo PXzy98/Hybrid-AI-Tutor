@@ -129,7 +129,8 @@ questions:
 - **Time:** the search step took 4.3 s at the median and 6.8 s at p90; 3 of 76 took over 10 s. M4's 30 s is
   that tail, and each search a shorter timeout would cut gave a correct answer.
 - **Source wording (X1):** every answer with web results now says the information comes from the web (76 of
-  76, against 1 with the prompt before X1), and 55 name the site; none calls it course material.
+  76, against 1 with the prompt before X1), and 70 name the site as the source (3 before); none calls it
+  course material.
 - **Accuracy:** 52 to 55 of 59 correct, judged by the local model because the OpenRouter key was rejected.
 - **Finding:** the privacy filter took "Zepbound" and "FIPS numbers" for personal data, so 3 questions were not
   searched (a Z22c case).

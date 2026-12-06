@@ -54,10 +54,16 @@ In answers that had web results (76):
 |---|---|---|
 | Presents web information as course material | 0 | 1 |
 | Says the information comes from the web | 76 | 1 |
-| Names the site (WHO, PubMed, Nature, python.org...) | 55 | 15 |
+| Names the site as the source ("according to the CDC website", "on PubMed") | 70 | 3 |
 
-The wording rules are in `t13.py`. A sentence like "No course material was provided for this question" is a
-correct statement, not a misattribution, and is not counted. X1 works as intended: answers now say where the
+The wording rules are in `t13.py`:
+
+- A sentence like "No course material was provided for this question" is a correct statement, not a
+  misattribution, and is not counted.
+- A site counts as named when a sentence names it (a host label as a whole word, or a known name such as
+  "World Health Organization") together with an attribution cue ("according to", "website", "from the").
+  A name that is only subject matter ("IEEE 802.11be", "Python 3.14") does not count. The 3 before X1 are
+  such incidental mentions ("configure the source", "published on"), none of them an attribution. X1 works as intended: answers now say where the
 information comes from.
 
 ## Answer quality

@@ -32,17 +32,46 @@ import httpx
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import run as harness  # noqa: E402  (also puts backend/ on the path)
+import run as harness
 
 # the answer calls web information course material ("according to the course material", "your lecture notes")
 COURSE_WORDING_RE = re.compile(
     r"\b(?:course|class)\s+(?:material|materials|notes|readings?|content|slides)\b|\blecture\s+(?:notes|slides)\b"
-    r"|\b(?:the|your)\s+(?:provided\s+)?course\b(?!\s+(?:of|type))", re.I)
-WEB_WORDING_RE = re.compile(r"\b(?:web|online|internet|website|web\s*site|found\s+on)\b", re.I)
+    r"|\b(?:the|your)\s+(?:provided\s+)?course\b(?!\s+(?:of|type))", re.IGNORECASE)
+WEB_WORDING_RE = re.compile(r"\b(?:web|online|internet|website|web\s*site|found\s+on)\b", re.IGNORECASE)
 
 
 # "no course material was provided", "the course material does not cover this": correct wording, not a claim
-NEGATION_RE = re.compile(r"\b(?:no|not|none|without|neither|nor)\b|n't\b", re.I)
+NEGATION_RE = re.compile(r"\b(?:no|not|none|without|neither|nor)\b|n't\b", re.IGNORECASE)
+
+
+# host labels that do not name a site ("en.cppreference.com" is cppreference, "pubmed.ncbi.nlm.nih.gov" is
+# PubMed, NCBI or NIH)
+GENERIC_LABELS = {"www", "en", "docs", "developer", "m", "wiki", "nlm", "pmc", "com", "org", "gov", "int", "net",
+                  "edu", "io", "ac", "uk"}
+# the names answers use for a site besides its labels
+SITE_NAMES = {"who": ["World Health Organization"], "nih": ["National Institutes of Health"],
+              "cdc": ["Centers for Disease Control"], "nist": ["National Institute of Standards"],
+              "mozilla": ["MDN"], "python": ["Python documentation", "Python docs", "PEP"],
+              "nature": ["Nature"], "arxiv": ["arXiv"], "ieee": ["IEEE"]}
+
+
+ATTRIBUTION_RE = re.compile(
+    r"\baccording\s+to\b|\bweb\s*site\b|\bsite\b|\bvia\b|\bsources?\b|\bfrom\s+the\b|\bon\s+the\s+web\b"
+    r"|\bdocumentation\b|\bdocs\b|\bpublished\s+(?:on|by|in)\b|\breports?\b|\bstates?\b|\bsays\b", re.IGNORECASE)
+
+def names(text: str, domain: str) -> bool:
+    """The answer names the site of `domain`: one of its host labels or a known name, as a whole word; a label
+    of up to four letters only in capitals (WHO, CDC, NIH, NIST), so the word "who" does not count."""
+    labels = [x for x in domain.lower().split(".") if x and x not in GENERIC_LABELS]
+    for label in labels:
+        flags = 0 if len(label) <= 4 else re.IGNORECASE
+        word = label.upper() if len(label) <= 4 else label
+        if re.search(rf"\b{re.escape(word)}\b", text, flags):
+            return True
+        if any(re.search(rf"\b{re.escape(n)}\b", text, re.IGNORECASE) for n in SITE_NAMES.get(label, [])):
+            return True
+    return False
 
 
 def wording(answer: str, domains: list[str]) -> dict:
@@ -51,7 +80,8 @@ def wording(answer: str, domains: list[str]) -> dict:
     text = answer or ""
     sentences = re.split(r"(?<=[.!?])\s+", text)
     course = any(COURSE_WORDING_RE.search(x) and not NEGATION_RE.search(x) for x in sentences)
-    names_site = any(d and d.removeprefix("www.").split(".")[0].lower() in text.lower() for d in domains)
+    # the site named as the source, not as subject matter ("IEEE 802.11be", "Python 3.14")
+    names_site = any(names(x, d) and ATTRIBUTION_RE.search(x) for x in sentences for d in domains)
     return {"course_wording": course, "web_wording": bool(WEB_WORDING_RE.search(text)),
             "names_site": names_site}
 
