@@ -1,4 +1,4 @@
-# X11: weak evidence with the course model (simulated students)
+# X11: weak evidence with the course model (simulated students, the fictional medical topics of the first E2)
 
 100 students × 40 interactions per topic, seed 2026; a day is 5 interactions. MAE and band accuracy against the true mastery; per-student paired difference against `course` with a 95% interval.
 
