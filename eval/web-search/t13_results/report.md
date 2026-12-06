@@ -30,8 +30,8 @@
 | max | 31.5 s (a search that reached the 30 s timeout and still returned 1 result) |
 
 M4 reported about 30 s for a whole answer. That is the tail, not the norm: 2 of 76 searches took about 30 s
-(29.5 s, and 31.5 s at the timeout) and a third took 18.5 s; half finish in about 4 s. On 2026-11-16 the median was under 5 s, 10% took
-over 12 s, and 2 of 79 timed out, so the picture is the same.
+(29.5 s, and 31.5 s at the timeout) and a third took 18.5 s; half finish in about 4 s. On 2026-11-16 the
+median was under 5 s, 10% took over 12 s, and 2 of 79 timed out, so the picture is the same.
 
 What a shorter `openai_timeout_s` would change, for the 59 questions that need recent information:
 
@@ -63,8 +63,9 @@ The wording rules are in `t13.py`:
 - A site counts as named when a sentence names it (a host label as a whole word, or a known name such as
   "World Health Organization") together with an attribution cue ("according to", "website", "from the").
   A name that is only subject matter ("IEEE 802.11be", "Python 3.14") does not count. The 3 before X1 are
-  such incidental mentions ("configure the source", "published on"), none of them an attribution. X1 works as intended: answers now say where the
-information comes from.
+  such incidental mentions ("configure the source", "published on"), none of them an attribution.
+
+X1 works as intended: answers now say where the information comes from.
 
 ## Answer quality
 
