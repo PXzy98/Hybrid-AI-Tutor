@@ -1,0 +1,70 @@
+"""Y19 and Y23: which questions of a conversation are follow-ups (docs/design/follow-up-routing.md).
+
+A follow-up needs the earlier turns to be understood:
+
+- it refers back ("explain it again more simply", "why is that?", "give me a question on this") and names no
+  content of its own: no content word that the earlier questions did not already use;
+- or it is a few words with no content at all ("Why?", "And then?");
+- or it is about the conversation itself ("summarize what we discussed", "based on what I asked here").
+
+Every other question is self-contained: it is routed, retrieved and evidence-checked on its own words (Y23).
+A rule, like Y17, so it is the same for every course type and can be tested on a fixed list.
+"""
+import re
+from collections.abc import Sequence
+
+# pointers back to the conversation (wider than session_health.REFERS_BACK_RE, which is about health terms)
+REFERS_BACK_RE = re.compile(
+    r"\b(?:it|this|that|these|those|they|them|again|above|previous|earlier|"
+    r"more\s+simply|simpler|in\s+other\s+words|what\s+you\s+(?:just\s+)?(?:said|wrote|meant|explained)|"
+    r"(?:the|your)\s+(?:last|previous|earlier)\s+(?:answer|reply|explanation|example|one)|"
+    r"the\s+(?:same|first|second|last)\s+(?:one|example|part|step))\b", re.I)
+# the conversation itself: its earlier answers are needed, which never go to the cloud
+ABOUT_CONVERSATION_RE = re.compile(
+    r"\bwe(?:'ve|\s+have)?\s+(?:discussed|talked\s+about|covered|gone\s+over|went\s+over|done)\b"
+    r"|\b(?:this|our|the)\s+(?:conversation|chat|discussion|session\s+so\s+far)\b"
+    r"|\b(?:what|everything)\s+I(?:'ve|\s+have)?\s+asked\b"
+    r"|\b(?:questions?|things)\s+I(?:'ve|\s+have)?\s+asked\b"
+    r"|\bI(?:'ve|\s+have)?\s+asked\s+(?:here|so\s+far|earlier|before|today|you)\b"
+    r"|\bmy\s+(?:earlier|previous|last|first)\s+questions?\b"
+    r"|\bso\s+far\s+in\s+(?:this|our)\b", re.I)
+_WORD_RE = re.compile(r"[^\W\d_]+", re.U)  # short words too: "What is AI?", "What is C?" name content
+# words that carry no course content of their own: asking, explaining, pointing back
+_GENERIC = frozenset("""
+about above again also another answer answers anything because before being better briefly cannot could
+detail details different does doing done each earlier easier example examples explain explained explaining
+explanation first from give have help just know last later like little make mean meant more much need only
+other part please point previous question questions quick really reason reply rewrite said same say second
+show shorter should simple simpler simply some step steps still summarize summarise summary tell than
+thank thanks that their them then there these they thing things think this those through understand using
+very want what when where which while whole why will with words would write wrote your yours sure okay
+and the how who you can did was are its not for any get see use ask way yes too all own our out may one let
+put try now check checking understood test quiz practice exercise exercises problem problems solve next study
+learn level harder don doesn didn isn aren wasn won couldn wouldn shouldn
+elaborate elaboration clarify clarification expand rephrase restate unpack break down go further
+a an i is it of to in on at by or as be do so me my we us up if no ok oh am t s d m ll re ve
+""".split())
+
+
+def about_conversation(question: str) -> bool:
+    """"Summarize what we discussed", "based on what I asked here, what next?"."""
+    return bool(ABOUT_CONVERSATION_RE.search(question))
+
+
+def _content(text: str) -> set[str]:
+    return {w for w in (m.group().lower() for m in _WORD_RE.finditer(text)) if w not in _GENERIC}
+
+
+def is_follow_up(question: str, earlier: Sequence[str]) -> bool:
+    """The question needs the earlier student questions `earlier` to be understood (none: never)."""
+    earlier = [q for q in earlier if q.strip()]
+    if not earlier:
+        return False
+    if about_conversation(question):
+        return True
+    if not _content(question) and len(question.split()) <= 4:  # "Why?", "And then?", "How so?"
+        return True
+    if not REFERS_BACK_RE.search(question):
+        return False
+    known = set().union(*(_content(q) for q in earlier))
+    return not (_content(question) - known)

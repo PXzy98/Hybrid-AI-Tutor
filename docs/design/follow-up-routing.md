@@ -1,6 +1,13 @@
 # Routing follow-ups in a conversation (Y19, with Y23)
 
-Proposal for Z to decide (v7 plan sections 1e and 1f). Nothing here is implemented yet.
+Proposal for Z to decide (v7 plan sections 1e and 1f).
+
+**Decision (Z, 2026-12-05): option (c), and questions about the conversation itself always go local; Y23 as
+proposed in section 3.** Options (a) and (b) are not implemented: the cloud still gets no earlier turn.
+Implemented in `app/routing/follow_up.py` (the follow-up test of section 2), `route_input` (Y23), the route
+step (`CONVERSATION_REASON`) and the generate step (`CLOUD_NO_HISTORY_NOTE`); measured in
+`eval/follow-up/` and `eval/own-learning/`. The note cannot offer a local answer: students have no way to
+choose the model, which would need an API and interface addition.
 
 ## 1. The problem
 
