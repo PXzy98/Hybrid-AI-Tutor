@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Cpu, Lightbulb, Lock, MessageSquare, UserCheck, Users } from "lucide-react";
+import { BookOpen, CheckCircle2, Circle, Cpu, Lightbulb, Lock, MessageSquare, UserCheck, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -30,6 +30,46 @@ function Hidden({ label }: { label: string }) {
   );
 }
 
+/** Q2: what a new course still needs before students can use the tutor, each step linked to its page. Shown
+ *  until every step is done; nothing is shown while a step is still loading, so it never flashes. */
+function SetupCard({ course, hasModules }: { course: Course; hasModules: boolean | undefined }) {
+  const { t } = useI18n();
+  const materials = useQuery({ queryKey: ["materials", course.id], queryFn: () => api.materials(course.id) });
+  const members = useQuery({ queryKey: ["members", course.id], queryFn: () => api.members(course.id) });
+  const invite = useQuery({ queryKey: ["invite", course.id], queryFn: () => api.invite(course.id) });
+  if (course.status !== "active" || hasModules === undefined || !materials.data || !members.data || invite.data === undefined) {
+    return null;
+  }
+  const steps: { key: MessageKey; tab: string; done: boolean }[] = [
+    { key: "setup.modules", tab: "content", done: hasModules },
+    { key: "setup.materials", tab: "materials", done: materials.data.materials.length > 0 },
+    { key: "setup.classList", tab: "members", done: members.data.some((m) => m.role === "student") },
+    { key: "setup.invite", tab: "members", done: invite.data !== null },
+  ];
+  if (steps.every((s) => s.done)) return null;
+  return (
+    <Card>
+      <CardHeader><CardTitle>{t("setup.title")}</CardTitle><CardDescription>{t("setup.hint")}</CardDescription></CardHeader>
+      <CardContent>
+        <ol className="space-y-2 text-sm">
+          {steps.map((s, i) => (
+            <li key={s.key} className="flex items-center gap-3">
+              {s.done
+                ? <CheckCircle2 aria-hidden className="size-5 shrink-0 text-primary" />
+                : <Circle aria-hidden className="size-5 shrink-0 text-muted-foreground" />}
+              <Link to={`/courses/${course.id}/${s.tab}`}
+                    className={s.done ? "text-muted-foreground line-through underline-offset-4 hover:underline" : "font-medium text-primary underline-offset-4 hover:underline"}>
+                {`${i + 1}. ${t(s.key)}`}
+              </Link>
+              <span className="sr-only">({t(s.done ? "setup.done" : "setup.todo")})</span>
+            </li>
+          ))}
+        </ol>
+      </CardContent>
+    </Card>
+  );
+}
+
 /** Class overview: aggregates per module. Small groups come back suppressed from the API and are shown as such. */
 export default function Overview({ course }: { course: Course }) {
   const { t } = useI18n();
@@ -46,6 +86,7 @@ export default function Overview({ course }: { course: Course }) {
   return (
     <div className="space-y-6">
       <PageHeader title={t("overview.title")} description={t("overview.intro")} />
+      <SetupCard course={course} hasModules={modules.data ? modules.data.length > 0 : undefined} />
       <ErrorNote error={summary.error} />
       <UsageCard course={course} />
       <WeakTopicsCard course={course} />
