@@ -6,7 +6,7 @@ import { LanguageSwitch, useI18n } from "@/i18n";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 
 /** The pages outside the app shell (log in, join). From tablet width a brand panel sits on the left (Y5, v7 plan):
- *  what PACT is and three privacy points, in the words of the privacy notice. On a phone the panel is left out, so
+ *  what the product is and three privacy points, in the words of the privacy notice. On a phone the panel is left out, so
  *  the form stays on the first screen. The page h1 is the title above the card, as before. */
 export default function AuthLayout({ title, titleId, description, language = true, below, children }: {
   title: string; titleId: string; description?: ReactNode; language?: boolean; below?: ReactNode; children: ReactNode;
