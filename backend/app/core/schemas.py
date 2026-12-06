@@ -206,6 +206,29 @@ class CloudLabels(BaseModel):
     detail: Detail
 
 
+class RecordKc(BaseModel):
+    module: str  # the module's title
+    name: str  # the KC's name
+    band: str  # as on My progress: basic / intermediate / advanced / mastered
+
+
+class RecordQuiz(BaseModel):
+    title: str
+    score: int
+    total: int
+    wrong_kcs: list[str] = []  # names of the KCs of the wrongly answered questions
+
+
+class OwnRecord(BaseModel):
+    """Y18: the student's own learning record, for a question about it (question kind own_learning). Local
+    prompt only, like the rest of LearnerContext."""
+
+    kcs: list[RecordKc] = []
+    more_kcs: int = 0  # KCs left out to keep the prompt short (the strongest ones)
+    misconceptions: list[str] = []  # the open misconceptions, as the student sees them
+    quizzes: list[RecordQuiz] = []  # the latest attempts, newest first
+
+
 class LearnerContext(BaseModel):
     """Full learner view for the LOCAL model only. Never sent to the cloud."""
 
@@ -217,6 +240,8 @@ class LearnerContext(BaseModel):
     personalized: bool = True
     # V15: the student's own presentation request (scanned at save); below the instructor's rules
     answer_instruction: str = ""
+    # Y18: only for a question about the student's own learning
+    record: OwnRecord | None = None
 
     def to_cloud_labels(self) -> CloudLabels:
         return CloudLabels(

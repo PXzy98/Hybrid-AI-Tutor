@@ -73,7 +73,12 @@ class LearnerModel:
         if asked:  # the question touches known KCs: the weakest of them decides (design §6)
             return min((states[k].level for k in asked), key=LEVEL_ORDER.__getitem__)
         if not topic_kcs:
-            return "intermediate"
+            # a question about the whole course (no module chosen): every KC of the course, so the level
+            # matches My progress (Y18; it was always "intermediate")
+            topic_kcs = [k.id for code in self.content.topics() for k in self.content.kcs(code)]
+            if not topic_kcs:
+                return "intermediate"
+            states = {**self.knowledge.state(student_id, topic_kcs), **states}
         # TEMPORARY until the understand step (Step 11) tags questions with KCs: the topic's mean mastery,
         # with hysteresis against the last topic level
         mean = sum(states[k].p_mastery for k in topic_kcs) / len(topic_kcs)
