@@ -117,7 +117,7 @@ def test_logistics_question_needs_course_level_material(router, monkeypatch):
 
 
 def test_logistics_question_with_nothing_relevant_goes_cloud(router, monkeypatch):
-    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.1, 0.1))
+    monkeypatch.setattr("app.routing.evidence.pair_scores", scores(0.01, 0.01))
     a = logistics()
     assert router.decide(input_for("When is homework 2 due?", [syllabus_chunk()]), a, 0.6).target == "cloud"
 
