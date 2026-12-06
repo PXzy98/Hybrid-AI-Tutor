@@ -1,0 +1,126 @@
+{
+  "questions": 181,
+  "intended_local": 161,
+  "states": {
+    "before #189, before Y22, lr": {
+      "gate_agreement": 0.674,
+      "final_agreement": 0.359,
+      "final_local_share": 0.249,
+      "intended_local_sent_to_cloud": {
+        "gate": 46,
+        "evidence check": 70
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "before #189, after Y22, lr": {
+      "gate_agreement": 0.674,
+      "final_agreement": 0.453,
+      "final_local_share": 0.343,
+      "intended_local_sent_to_cloud": {
+        "gate": 46,
+        "evidence check": 53
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "before #189, option: relevance 0.1, no answerability, lr": {
+      "gate_agreement": 0.674,
+      "final_agreement": 0.635,
+      "final_local_share": 0.525,
+      "intended_local_sent_to_cloud": {
+        "gate": 46,
+        "evidence check": 20
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "before #189, before Y22, svm": {
+      "gate_agreement": 0.663,
+      "final_agreement": 0.359,
+      "final_local_share": 0.249,
+      "intended_local_sent_to_cloud": {
+        "gate": 48,
+        "evidence check": 68
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "before #189, after Y22, svm": {
+      "gate_agreement": 0.663,
+      "final_agreement": 0.442,
+      "final_local_share": 0.331,
+      "intended_local_sent_to_cloud": {
+        "gate": 48,
+        "evidence check": 53
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "before #189, option: relevance 0.1, no answerability, svm": {
+      "gate_agreement": 0.663,
+      "final_agreement": 0.624,
+      "final_local_share": 0.514,
+      "intended_local_sent_to_cloud": {
+        "gate": 48,
+        "evidence check": 20
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "after #189, before Y22, lr": {
+      "gate_agreement": 0.873,
+      "final_agreement": 0.442,
+      "final_local_share": 0.331,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 96,
+        "gate": 5
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "after #189, after Y22, lr": {
+      "gate_agreement": 0.873,
+      "final_agreement": 0.558,
+      "final_local_share": 0.448,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 75,
+        "gate": 5
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "after #189, option: relevance 0.1, no answerability, lr": {
+      "gate_agreement": 0.873,
+      "final_agreement": 0.829,
+      "final_local_share": 0.718,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 26,
+        "gate": 5
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "after #189, before Y22, svm": {
+      "gate_agreement": 0.867,
+      "final_agreement": 0.442,
+      "final_local_share": 0.331,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 95,
+        "gate": 6
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "after #189, after Y22, svm": {
+      "gate_agreement": 0.867,
+      "final_agreement": 0.564,
+      "final_local_share": 0.453,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 73,
+        "gate": 6
+      },
+      "intended_cloud_kept_local": 0
+    },
+    "after #189, option: relevance 0.1, no answerability, svm": {
+      "gate_agreement": 0.867,
+      "final_agreement": 0.823,
+      "final_local_share": 0.713,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 26,
+        "gate": 6
+      },
+      "intended_cloud_kept_local": 0
+    }
+  }
+}
