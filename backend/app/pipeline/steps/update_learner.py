@@ -20,8 +20,10 @@ HINTS = [
 
 
 def weak_evidence(ctx: RequestContext, content) -> list[Evidence]:
-    """Weak evidence from the understand step (design §5.1): confusion about the question's KCs and the
-    misconceptions the student stated. The facade caps it at one weak update per KC per request."""
+    """Weak evidence from the understand step (design §5.1): confusion about the question's main KC and the
+    misconceptions the student stated. The facade caps it at one weak update per KC per request and per day.
+    Confusion counts only against the first KC, the one the question is mainly about: half of the unwarranted
+    updates of X11 went to a second tagged KC (eval/understand-tagging/courses)."""
     u = ctx.understanding
     if u is None:
         return []
@@ -29,7 +31,7 @@ def weak_evidence(ctx: RequestContext, content) -> list[Evidence]:
     out = [Evidence(kc_id=mc.kc, kind="weak", signal="misconception", misconception_id=mc.id,
                     source="understand") for mc in stated if mc]
     if u.confusion:
-        out += [Evidence(kc_id=k, kind="weak", signal="confusion", source="understand") for k in u.kc_ids]
+        out += [Evidence(kc_id=k, kind="weak", signal="confusion", source="understand") for k in u.kc_ids[:1]]
     return out
 
 

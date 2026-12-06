@@ -95,7 +95,9 @@ learner:
                                       # KC-level BKT + prerequisites; simulated comparison in
                                       # eval/learner-sim/results/course_model.md); fit its parameters on real answers
   preference: simple                  # simple | ils (later)
-  weak_evidence: false                # off in the MVP; Beta turns it on after E1
+  # X11: on by default since 2026-12-06 (eval/understand-tagging/courses, eval/learner-sim/results/weak_x11.md);
+  # only with the student's consent; an admin can turn it off in the system settings
+  weak_evidence: true
   levels: { basic_below: 0.40, advanced_above: 0.70, hysteresis: 0.05 }
   recommender: { ready: 0.70, mastered: 0.90 }
   bkt_defaults: { p_init: 0.20, learn: 0.10, slip: 0.10, guess: 0.25 }

@@ -185,7 +185,7 @@ class CourseModelConfig(Section):
 class LearnerConfig(Section):
     knowledge: str = "bkt"
     preference: str = "simple"
-    weak_evidence: bool = False
+    weak_evidence: bool = True  # X11, see config.yaml
     personalize: bool = True  # False: every answer is unpersonalized (E3 "personalization off" condition)
     levels: LevelsConfig = LevelsConfig()
     recommender: RecommenderConfig = RecommenderConfig()

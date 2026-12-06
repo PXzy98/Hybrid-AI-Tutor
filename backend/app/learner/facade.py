@@ -4,6 +4,7 @@ It hides which KnowledgeModel / PreferenceModel is configured, applies the conse
 LearnerContext for the prompt builder. Everything here stays inside the privacy boundary; the cloud only
 ever sees LearnerContext.to_cloud_labels().
 """
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from sqlalchemy import Engine
@@ -22,6 +23,12 @@ if TYPE_CHECKING:
     from app.learner.checks import Graded
 
 LEVEL_ORDER: dict[Level, int] = {"basic": 0, "intermediate": 1, "advanced": 2}
+WEAK_CAP_HOURS = 24  # X11: at most one weak update per KC in this window
+
+
+def _aware(t: datetime) -> datetime:
+    """SQLite returns naive UTC timestamps; PostgreSQL returns aware ones."""
+    return t if t.tzinfo else t.replace(tzinfo=UTC)
 
 
 class LearnerModel:
@@ -97,18 +104,25 @@ class LearnerModel:
         return self.knowledge.update(student_id, evidence)
 
     def observe_request(self, student_id: str, evidence: list[Evidence]) -> list[KcState]:
-        """Evidence from one request: at most one weak update per KC (design §5.1)."""
+        """Evidence from one request: at most one weak update per KC (design §5.1), and none for a KC that had
+        one in the last WEAK_CAP_HOURS (X11: a student who keeps asking about a topic does not lose level on
+        every question)."""
         seen_weak: set[str] = set()
         out = []
         for ev in evidence:
             if ev.kind == "weak":
-                if ev.kc_id in seen_weak:
+                if ev.kc_id in seen_weak or self._weak_recently(student_id, ev.kc_id):
                     continue
                 seen_weak.add(ev.kc_id)
             state = self.observe(student_id, ev)
             if state:
                 out.append(state)
         return out
+
+    def _weak_recently(self, student_id: str, kc_id: str) -> bool:
+        since = datetime.now(UTC) - timedelta(hours=WEAK_CAP_HOURS)
+        return any(row.kind == "weak" and _aware(row.created_at) >= since
+                   for row in self.repo.evidence(student_id, kc_id))
 
     def apply_diagnostic(self, student_id: str, topic: str,
                          answers: list[tuple[str, str]]) -> tuple[dict[str, bool], list[str]]:

@@ -79,7 +79,7 @@ def test_config_shows_the_runtime_subset(dash):
     assert c["values"] == {"routing_threshold": 0.6, "show_routing_progress": True,
                            "checkers": ["grounding", "medical_safety", "pii_leak",
                                                                   "profile_leak"],
-                           "knowledge": c["values"]["knowledge"], "weak_evidence": False,
+                           "knowledge": c["values"]["knowledge"], "weak_evidence": True,
                            "levels": {"basic_below": 0.4, "advanced_above": 0.7, "hysteresis": 0.05},
                            "local_llm_url": c["values"]["local_llm_url"],
                            "local_llm_model": c["values"]["local_llm_model"]}
