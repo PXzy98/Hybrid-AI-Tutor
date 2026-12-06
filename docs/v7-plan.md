@@ -9,7 +9,7 @@ unchanged. New task IDs are `Y1`...; earlier IDs are kept.
 | Task | State |
 |---|---|
 | Y1 to Y7 interface redesign | merged (#190) |
-| Y8 to Y12 phone pages | open |
+| Y8 to Y12 phone pages | cancelled by Z on 2026-12-05 (Y8 design approved; Y9 to Y12 not built, #193 closed); the current narrow layout stays |
 | Y13 to Y16 newer OpenAI models | open |
 | Y17 to Y20 questions about the student's own learning | open |
 | Y21 course questions answered from the course documents | partly done in #189 (a course-information passage from the course record; logistics questions go local when the relevance check finds a course-level passage); the rest open |
@@ -45,7 +45,11 @@ Z chose to do all of it after Design Day, the low-risk part included, so the dem
 | Y6 | **AI assistant form**: draft kinds as selectable cards instead of a drop-down; "Material to use" as chips; model choice as two cards with their explanation; draft list with coloured status badges | The design shows quiz and knowledge-item drafts among the kinds, which today live on the Quizzes and Course content pages: decide whether to move them or keep the cards to the four tier 1 kinds; keyboard and screen-reader use of radio cards | decision recorded; tests for the form updated |
 | Y7 | **Design tokens**: the amber accent and the tinted icon colours as CSS variables (light and dark), so Y1 to Y6 use tokens, not hex values | dark mode contrast (4.5:1 for text) | tokens in `index.css`; contrast checked |
 
-### 1c. Phone pages (added by Z on 2026-11-30)
+### 1c. Phone pages (added by Z on 2026-11-30, cancelled by Z on 2026-12-05)
+
+**Cancelled.** Z dropped the phone pages from v7 on 2026-12-05. The Y8 frames were approved but Y9 to Y12 are not
+built (#193, the touch sizes of Y12, was closed without merging); the phone keeps today's narrow desktop layout.
+The section is kept as a record of what was planned; the Jira cards carry the label `cancelled`.
 
 Today the phone layout is the desktop layout made narrow: below 48rem the sidebar becomes a sheet behind a menu
 button (`AppShell.tsx`), wide tables scroll or pin their action column, and every page scrolls inside `main`.
@@ -61,8 +65,7 @@ approved by Z before any code.
 | Y11 | **Tables become cards on a phone** where a row is one thing (members, accounts, materials, quizzes, drafts): each row a card with its main fields and its actions in a menu | The same data and the same actions as the table; screen readers still get the field names; nothing the API hides becomes visible (rule 3) | tests render both forms; no action lost |
 | Y12 | **Touch and reading size**: tap targets at least 44 px, form fields at 16 px so iOS does not zoom, readable line length, dark mode contrast 4.5:1 | Changing sizes in shared `ui/` components touches every page on the desktop too | before/after screenshots of the desktop pages show no unwanted change |
 
-Order: Y8 (design) before any phone code; Y12 and Y7 together; then Y9, Y10, Y11. Each PR attaches
-screenshots at 375 px in en and fr, light and dark, and runs the browser test's phone section again.
+Planned order (no longer applies): Y8 (design) before any phone code; Y12 and Y7 together; then Y9, Y10, Y11.
 
 Order: Y7 first, then Y1 to Y4 (one PR each or Y1+Y2 together), then Y5 and Y6. Each PR: `npm run build && npm
 test`, screenshots attached, no API change (if one is needed, the OpenAPI step of AGENTS.md).
