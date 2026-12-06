@@ -118,7 +118,8 @@ class RouteStep(BaseStep):
         # from the routing decision: relevant ones if the evidence models ran, otherwise unverified ones.
         ctx.passages = select_passages(x, score.evidence, self.services.settings.routing,
                                        logistics=ctx.question_type == "logistics",
-                                       fresh=analysis.requires_fresh_evidence)
+                                       fresh=analysis.requires_fresh_evidence,
+                                       course=score.target == "local" and router.course_question(x, analysis))
         note = sources_note(ctx.passages, evidence is not None, score.evidence.checked)
         if note:
             ctx.warnings.append(note)

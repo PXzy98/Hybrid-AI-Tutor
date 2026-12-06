@@ -68,7 +68,8 @@ understand 1 to 2 s, rewrite 0.8 s, health check 0.3 s.
   model. On the Model connections card (administrators: system connections; instructors: their course's
   connections) it is the "Reasoning" field of an external OpenAI-compatible or Responses connection, and the API
   has it as `reasoning` (v2, additive). Local connections (vLLM, Ollama) keep thinking off: the server refuses any
-  other value for them, since thinking made local answers 5 to 7 times slower and could loop. Chat Completions sends it as `reasoning_effort`, the Responses API as `reasoning.effort`; `off` is
+  other value for them, since thinking made local answers 5 to 7 times slower and could loop. Chat Completions
+  sends it as `reasoning_effort`, the Responses API as `reasoning.effort`; `off` is
   `none`, or `minimal` on a model that refuses `none`; a model that refuses any effort gets none. As with the
   parameters above, the provider's 400 decides and the connection test stores the result.
 
