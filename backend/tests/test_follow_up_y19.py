@@ -21,7 +21,7 @@ EARLIER = ["What is a Thevenin equivalent circuit?"]
 
 @pytest.mark.parametrize("question", [
     "Explain it again more simply.", "Why is that?", "Can you give me a practice problem on this?",
-    "Why?", "And then?",
+    "Why?", "And then?", "Can you elaborate on that?", "Please clarify that.",
     "Now give me a question to check if I understood what you just explained.",
     "Explain the Thevenin equivalent again with an example.", "Can you summarize what we discussed?",
     "Based on the questions I asked here, what topic should I study next?",
@@ -35,6 +35,7 @@ def test_follow_ups(question):
     "How does this relate to superposition?",  # a pointer, but new course content of its own
     "Is that the same as the maximum power transfer theorem?",
     "What is hashing?",
+    "What is AI?", "What is AC?", "What is C?",  # short technical terms are content (review of #226)
 ])
 def test_self_contained_questions(question):
     assert not is_follow_up(question, EARLIER)
@@ -66,6 +67,8 @@ def test_a_self_contained_question_is_routed_on_its_own_words():
 def test_a_follow_up_keeps_the_earlier_questions():
     x = route_input(_ctx("Explain it again more simply."))
     assert x.conversation_context == EARLIER[0] and EARLIER[0] in x.contextual_question
+    assert route_input(_ctx("Can you elaborate on that?")).conversation_context == EARLIER[0]
+    assert route_input(_ctx("What is AI?")).conversation_context == ""
 
 
 # ------------------------------------------------------------------ the conversation, end to end
@@ -105,6 +108,8 @@ def test_a_cloud_answer_to_a_follow_up_says_it_did_not_see_the_conversation(clou
     again = _ask(cloud_world, alice, "Explain it again more simply.", first["conversation_id"])
     assert again["route_target"] == "cloud" and again["answer"] == "Cloud answer."
     assert CLOUD_NO_HISTORY_NOTE in again["warnings"]
+    clarify = _ask(cloud_world, alice, "Please clarify that.", first["conversation_id"])
+    assert CLOUD_NO_HISTORY_NOTE in clarify["warnings"]
     # the cloud still gets no earlier turn (CloudRequest has no history)
     assert "Thevenin" not in cloud_world.transport.calls[-1]["messages"][-1]["content"]
 

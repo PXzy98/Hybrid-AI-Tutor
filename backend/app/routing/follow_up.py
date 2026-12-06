@@ -28,7 +28,7 @@ ABOUT_CONVERSATION_RE = re.compile(
     r"|\bI(?:'ve|\s+have)?\s+asked\s+(?:here|so\s+far|earlier|before|today|you)\b"
     r"|\bmy\s+(?:earlier|previous|last|first)\s+questions?\b"
     r"|\bso\s+far\s+in\s+(?:this|our)\b", re.I)
-_WORD_RE = re.compile(r"[^\W\d_]{3,}", re.U)
+_WORD_RE = re.compile(r"[^\W\d_]+", re.U)  # short words too: "What is AI?", "What is C?" name content
 # words that carry no course content of their own: asking, explaining, pointing back
 _GENERIC = frozenset("""
 about above again also another answer answers anything because before being better briefly cannot could
@@ -41,6 +41,8 @@ very want what when where which while whole why will with words would write wrot
 and the how who you can did was are its not for any get see use ask way yes too all own our out may one let
 put try now check checking understood test quiz practice exercise exercises problem problems solve next study
 learn level harder don doesn didn isn aren wasn won couldn wouldn shouldn
+elaborate elaboration clarify clarification expand rephrase restate unpack break down go further
+a an i is it of to in on at by or as be do so me my we us up if no ok oh am t s d m ll re ve
 """.split())
 
 
