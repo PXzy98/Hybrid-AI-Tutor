@@ -49,6 +49,11 @@ SentenceTransformer(sys.argv[1], device='cpu', revision=R.get(sys.argv[1])); \
     "${EMBEDDING_MODEL}" "${RELEVANCE_MODEL}" "${ANSWERABILITY_MODEL}" \
     && chmod -R a+rX /opt/hf
 
+# security updates (Q12, Trivy in CI): the base image's Debian packages, and setuptools from PyPI instead of
+# the old copy the PyTorch index installs (it bundles a jaraco.context with a path traversal, CVE-2026-23949).
+# After the model layers, so a rebuild for a new fix keeps them cached.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*     && pip install --upgrade "setuptools>=84"
+
 # 3) trained routing weights, the bundled medical sources (MedlinePlus pages for RAG), application code,
 #    configuration, course content and the demo seed script
 COPY data/routing/models /app/models/routing

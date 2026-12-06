@@ -7,7 +7,8 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ .
 RUN npm run build
 
-FROM caddy:2.8-alpine
+# Caddy 2.11 on a current Alpine (Q12: the 2.8 image had fixable HIGH and CRITICAL findings)
+FROM caddy:2.11-alpine
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /web/dist /srv
 EXPOSE 80 443

@@ -46,6 +46,14 @@ understand 1 to 2 s, rewrite 0.8 s, health check 0.3 s.
   answer to it (with only `json_object` the model made up its own field names; #99). External connections get
   `json_object`. A caller may ask for more output tokens than the connection's limit for one call
   (`gateway.complete(..., max_tokens=...)`); structure drafts ask for 4,096.
+- **Newer OpenAI reasoning models** (v7 Y14): on Chat Completions they refuse `max_tokens` (they take
+  `max_completion_tokens`) and any `temperature` but the default. The provider's answer decides, never the model
+  name: when an OpenAI-compatible request gets HTTP 400 naming one of these two parameters, the client changes it,
+  sends the request again and keeps the new shape. The connection test starts from today's request each time
+  and stores the shape that worked in the connection's `options` (`{"token_param": "max_completion_tokens",
+  "temperature": false}`), so later calls are right the first time; the `.env` cloud model learns it on its first
+  request. A reasoning model that spends the test's five tokens on hidden reasoning (an empty answer cut off at the
+  limit) passes the test. DeepSeek, vLLM and Ollama get the request they got before.
 
 ## API
 

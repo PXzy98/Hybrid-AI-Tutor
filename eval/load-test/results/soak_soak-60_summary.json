@@ -1,0 +1,28 @@
+{
+ "api-1": {
+  "mem_start_mib": 1897.5,
+  "mem_end_mib": 1988.6,
+  "mem_max_mib": 1988.6
+ },
+ "db-1": {
+  "mem_start_mib": 36.8,
+  "mem_end_mib": 41.5,
+  "mem_max_mib": 42.1
+ },
+ "proxy-1": {
+  "mem_start_mib": 17.0,
+  "mem_end_mib": 19.3,
+  "mem_max_mib": 20.6
+ },
+ "worker-1": {
+  "mem_start_mib": 1074.2,
+  "mem_end_mib": 1074.2,
+  "mem_max_mib": 1099.8
+ },
+ "db_connections": {
+  "start": 5,
+  "end": 6,
+  "max": 6,
+  "gaps": 0
+ }
+}

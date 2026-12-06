@@ -51,7 +51,9 @@ function detailOf(body: unknown): string {
 
 async function failure(res: Response): Promise<ApiError> {
   const data = await res.json().catch(() => null);
-  return new ApiError(res.status, detailOf(data), typeof data?.code === "string" ? data.code : "",
+  // the proxy refuses an upload over its limit (25 MB) with an empty 413: the code lets the note say why (Q13)
+  const code = typeof data?.code === "string" ? data.code : res.status === 413 ? "too_large" : "";
+  return new ApiError(res.status, detailOf(data), code,
     typeof data?.retry_after_seconds === "number" ? data.retry_after_seconds : undefined);
 }
 

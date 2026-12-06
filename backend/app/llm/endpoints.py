@@ -63,20 +63,26 @@ def build_client(row: ModelEndpoint, encryption_key: str | None, *, timeout_s: f
     own = row.trust == "trusted_local"
     return OpenAICompatClient(row.base_url, key, row.model, timeout_s=timeout_s, max_tokens=max_tokens,
                               transport=pinned, thinking_off=own, schema_output=own,
-                              backend="local" if own else "cloud")
+                              backend="local" if own else "cloud", request_options=row.options)
 
 
 Tester = Callable[[ModelEndpoint, str | None], Awaitable[None]]  # raises when the connection does not work
 
 
 async def default_tester(row: ModelEndpoint, encryption_key: str | None) -> None:
-    from app.llm.base import LLMError
+    from app.llm.base import LLMCutOffEmpty, LLMError
 
     client = build_client(row, encryption_key, timeout_s=20, max_tokens=5)
-    try:
+    if row.kind == "openai_compat":  # found again from the default: the model may have changed
+        client.request_options.update(token_param="max_tokens", temperature=True)
+    try:  # a fixed prompt, never course text
         await client.complete([{"role": "user", "content": "Reply with the word OK."}], max_tokens=5)
+    except LLMCutOffEmpty:
+        pass  # a reasoning model spent the five tokens thinking: key, model and request were accepted
     except LLMError as e:
         raise EndpointError(f"the connection test failed ({type(e).__name__})") from e
+    if row.kind == "openai_compat":  # the request shape the provider accepted is kept for every later call
+        row.options = {**(row.options or {}), **client.request_options}
 
 
 def _validated(*, name: str, kind: str, base_url: str, model: str, trust: str,

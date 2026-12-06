@@ -21,8 +21,17 @@
 
 name: scholarmind
 
+# Container logs (task Q15): Docker keeps them without limit by default; at most 5 files of 10 MB per container.
+# They carry request ids and counts, never question text (rule 1).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 x-app: &app
   image: scholarmind-api
+  logging: *logging
   build:
     context: .
     dockerfile: backend/Dockerfile
@@ -51,6 +60,7 @@ services:
   db:
     # PostgreSQL (task Z3). The password comes from POSTGRES_PASSWORD in .env; the data lives in db-data.
     image: postgres:16-alpine
+    logging: *logging
     environment:
       POSTGRES_USER: tutor
       POSTGRES_DB: tutor
@@ -87,6 +97,7 @@ services:
   proxy:
     # Caddy: serves the frontend and forwards /api to the api service; HTTPS with a domain (deploy/Caddyfile)
     image: scholarmind-proxy
+    logging: *logging
     build:
       context: .
       dockerfile: deploy/proxy.Dockerfile
@@ -106,6 +117,7 @@ services:
   # ---- monitoring (task Z13): `docker compose --profile monitoring up -d`; not started otherwise ----------
   prometheus:
     image: prom/prometheus:v2.55.1
+    logging: *logging
     profiles: [monitoring]
     command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=30d"]
     volumes:
@@ -118,6 +130,7 @@ services:
 
   alertmanager:
     image: prom/alertmanager:v0.27.0
+    logging: *logging
     profiles: [monitoring]
     command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
     volumes:
@@ -127,6 +140,7 @@ services:
 
   grafana:
     image: grafana/grafana:11.3.0
+    logging: *logging
     profiles: [monitoring]
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
@@ -148,6 +162,7 @@ services:
   searxng:
     # self-hosted metasearch (docs/WEB_SEARCH.md); only the api calls it, with queries from search_query()
     image: searxng/searxng:2026.10.4-44b98e610
+    logging: *logging
     profiles: [searxng]
     environment:
       SEARXNG_SECRET: ${SEARXNG_SECRET:-}  # required by SearXNG: set it in .env (a long random string)

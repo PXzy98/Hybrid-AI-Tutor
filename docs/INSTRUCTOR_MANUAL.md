@@ -34,14 +34,24 @@ import the next class.
 **Course type** selects the **privacy profile**, the rules that remove personal data from questions before
 anything leaves the server:
 
-| Type | Use for |
+| Type (shown in the form) | Use for |
 |---|---|
-| `general` | the base rules only (names, e-mail addresses, phone numbers, IDs, keys and tokens) |
-| `medical_science` | adds the health rules: a question with a personal health detail stays local or goes to the cloud only as a general rewrite; answers carry a "not medical advice" note |
-| `life_science` | biology terms are not treated as personal health |
-| `ece` | engineering: also removes private network addresses and repository links; reminds students not to paste passwords or keys |
+| General (`general`) | the base rules only (names, e-mail addresses, phone numbers, IDs, keys and tokens) |
+| Medical science (health rules) (`medical_science`) | adds the health rules: a question with a personal health detail stays local or goes to the cloud only as a general rewrite; answers carry a "not medical advice" note |
+| Biomedical engineering (health rules) (`biomedical_engineering`) | the health rules of medical science and the engineering rules of electrical and computer engineering; signal and circuit values are not personal readings |
+| Life science (`life_science`) | biology terms are not treated as personal health |
+| Electrical and computer engineering (`ece`) | engineering: also removes private network addresses and repository links; reminds students not to paste passwords or keys |
+| Computer science (`computer_science`) | the rules of electrical and computer engineering, with a computing prompt |
 
-The list in the form comes from the server (one profile file per type). Choose it before students start asking.
+The list in the form comes from the server (one profile file per type; the administrator can limit it). **The
+type cannot be changed after the course is created**, so choose it in the form.
+
+**Set up this course.** A new course opens on **Class overview** with a list of what it still needs before
+students can use the tutor: **1. Add a module**, **2. Upload course material**, **3. Import the class list**,
+**4. Create an invitation code and send the join link**. Each step links to its page and is ticked when it is
+done; the list disappears when all four are done.
+
+![Set up this course: three steps to do, the invitation code done](manual/instructor/13_setup_checklist.png)
 
 ## 3. Modules
 
@@ -111,9 +121,11 @@ joins).
   student creates the account on the Join page with the invitation code, e-mail (which must be on your list),
   name and password; a student who already has an account logs in and enters only the code. The username is the part of the e-mail before the `@`. The **Import report** shows how many were
   added, are waiting for their invitation code, are unchanged or were rejected (with the row).
-- **Invitation code**: students join with it on the Join page. Shown with its expiry (120 days by default) and
-  how often it was used. **Create a new code** voids the old one. If the server cannot show an old code
-  ("The code cannot be shown again"), create a new one.
+- **Invitation code**: students join with it on the Join page. Only e-mail addresses on the class list can
+  join, so **import the class list first**. Shown with its expiry (120 days by default) and how often it was
+  used. **Copy the join link** copies the address of the Join page with the code filled in: send that link to
+  the students on the list. **Create a new code** voids the old one. A code is only shown right after it is
+  created; if the page says "The code cannot be shown again", create a new one.
 - **Reset password**: shows a temporary password once; the student must choose a new one at the next login.
 - **Remove** removes a member from the course.
 - **Add a co-instructor**: by e-mail; the person needs an instructor account.
