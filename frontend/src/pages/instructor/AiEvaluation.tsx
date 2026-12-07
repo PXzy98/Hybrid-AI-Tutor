@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
+import { useFormat } from "@/lib/format";
 
 const TYPES = ["concept", "application", "logistics"] as const;
 type Group = { questions?: number; local_score?: number | null; cloud_score?: number | null };
@@ -150,13 +151,14 @@ function ReviewForm({ course, evaluation, onChange }: { course: Course; evaluati
 
 function Report({ course, evaluation, onChange }: { course: Course; evaluation: Evaluation; onChange: (e: Evaluation) => void }) {
   const { t } = useI18n();
+  const fmt = useFormat();
   const report = evaluation.report as { overall?: Group; by_module?: Record<string, Group>; by_type?: Record<string, Group>; spot_checks?: number; spot_checks_agreeing?: number };
   const results = evaluation.results as unknown as Result[];
   const check = useMutation({
     mutationFn: (v: { q: number; agrees: boolean }) => api.spotCheck(course.id, evaluation.id, v.q, v.agrees),
     onSuccess: onChange,
   });
-  const score = (x: number | null | undefined) => (x == null ? "—" : x.toFixed(2));
+  const score = (x: number | null | undefined) => (x == null ? "—" : fmt.number(x, 2));
   const rows: [string, Group][] = [
     [t("eval.overall"), report.overall ?? {}],
     ...Object.entries(report.by_module ?? {}),
@@ -164,7 +166,7 @@ function Report({ course, evaluation, onChange }: { course: Course; evaluation: 
   ];
   return (
     <div className="space-y-4">
-      <Table aria-label={t("eval.report")}>
+      <Table label={t("eval.report")}>
         <TableHeader><TableRow><TableHead>{t("eval.group")}</TableHead><TableHead>{t("quiz.question")}</TableHead><TableHead>{t("eval.local")}</TableHead><TableHead>{t("eval.cloud")}</TableHead></TableRow></TableHeader>
         <TableBody>{rows.map(([name, g]) => (
           <TableRow key={name}><TableCell className="font-medium">{name}</TableCell><TableCell className="tabular-nums">{g.questions ?? 0}</TableCell>

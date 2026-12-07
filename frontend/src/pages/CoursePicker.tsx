@@ -12,7 +12,9 @@ export default function CoursePicker() {
   const courses = useCourses();
   const { data: me } = useMe();
   const { t } = useI18n();
-  const join = (
+  const staff = !!me && me.system_role !== "student";
+  // staff create courses (New course in the side bar) or are added to one; joining with a code is for students
+  const join = staff ? undefined : (
     <Button asChild variant="outline" size="sm"><Link to="/join"><KeyRound aria-hidden />{t("nav.join")}</Link></Button>
   );
   return (
@@ -21,7 +23,7 @@ export default function CoursePicker() {
       <ErrorNote error={courses.error} />
       {courses.isLoading && <Loading variant="cards" />}
       {courses.data?.length === 0 && (
-        <EmptyState icon={GraduationCap} title={t("picker.emptyTitle")} action={join}>{t("picker.empty")}</EmptyState>
+        <EmptyState icon={GraduationCap} title={t("picker.emptyTitle")} action={join}>{t(staff ? "picker.emptyStaff" : "picker.empty")}</EmptyState>
       )}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {courses.data?.map((c) => (

@@ -3,7 +3,7 @@ import { ListChecks, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
 import { api, type Course, type DraftBody, type Quiz, type QuizQuestion, type QuizResults } from "@/api/endpoints";
-import { EmptyState, ErrorNote, Loading, PageHeader, REQUIRED_LABEL, StatusText } from "@/components/common";
+import { EmptyState, ErrorNote, Loading, PageHeader, quizOption, REQUIRED_LABEL, StatusText } from "@/components/common";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -283,7 +283,7 @@ function EditorForm({ course, quiz, onClose, onCreated, saved, onSaved }: { cour
                     <div key={j} className="flex items-center gap-2">
                       <input type="radio" name={`qq-answer-${i}`} className="accent-primary" checked={q.answer === j}
                              aria-label={t("quiz.correctOption", { n: j + 1 })} onChange={() => setQuestion(i, { answer: j })} />
-                      {q.kind === "true_false" ? <span className="text-sm">{o}</span>
+                      {q.kind === "true_false" ? <span className="text-sm">{quizOption(q, j, t)}</span>
                         : <Input aria-label={t("quiz.optionN", { n: j + 1 })} value={o} required={j < 2 || q.answer === j}
                                  onChange={(e) => setQuestion(i, { options: (q.options ?? []).map((x, k) => (k === j ? e.target.value : x)) })} />}
                       {q.kind === "mcq" && (q.options ?? []).length > 2 && (

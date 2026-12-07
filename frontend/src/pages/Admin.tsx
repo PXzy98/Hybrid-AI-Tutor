@@ -19,12 +19,15 @@ import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useI18n } from "@/i18n";
 import { useFormat } from "@/lib/format";
+import { useDocumentTitle } from "@/lib/useDocumentTitle";
 
 /** System administration: instructor accounts, system settings and model connections. Only the link is hidden for
  * other roles; every request below is checked by the server. */
 export default function Admin() {
   const { t } = useI18n();
   const { data: me } = useMe();
+  // the page sets its title for everyone, also for the refusal a non-admin sees (PageHeader is not shown then)
+  useDocumentTitle(t("admin.title"));
   if (me && me.system_role !== "admin") return <p role="alert" className="text-destructive">{t("admin.forbidden")}</p>;
   return (
     <div className="space-y-6">
@@ -58,7 +61,7 @@ function UsageCard() {
               <StatCard label={t("usage.active7d")} value={show(data.active_students_7d)} />
               <StatCard label={t("usage.questions7d")} value={show(data.questions_7d)} />
             </div>
-            <Table aria-label={t("usage.perCourse")}>
+            <Table label={t("usage.perCourse")}>
               <TableHeader><TableRow>
                 <TableHead>{t("usage.course")}</TableHead><TableHead>{t("usage.enrolled")}</TableHead>
                 <TableHead>{t("usage.active7d")}</TableHead><TableHead>{t("usage.questions7d")}</TableHead><TableHead>{t("usage.questionsTotal")}</TableHead>
@@ -127,7 +130,7 @@ function StudentAccountsCard() {
         {students.isLoading && <Loading variant="table" />}
         {students.data && shown.length === 0 && <p className="text-sm text-muted-foreground">{t("admin.noStudents")}</p>}
         {shown.length > 0 && (
-          <Table aria-label={t("admin.students")}>
+          <Table label={t("admin.students")}>
             <TableHeader><TableRow>
               <TableHead>{t("members.name")}</TableHead><TableHead>{t("members.email")}</TableHead>
               <TableHead>{t("admin.courses")}</TableHead><TableHead>{t("admin.lastLogin")}</TableHead><TableHead>{t("members.status")}</TableHead>

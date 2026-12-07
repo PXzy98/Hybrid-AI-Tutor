@@ -20,9 +20,17 @@ function serverSentence(message: string, t: ReturnType<typeof useI18n>["t"]): st
     "options must differ": "error.optionsDiffer",
     "invalid username or password": "error.loginInvalid",
     "too many failed attempts; try again later": "error.loginLocked",
+    "the invitation code is invalid or expired, or this e-mail is not on the course list": "error.joinRefused",
   };
   const key = fixed[message.toLowerCase()] as MessageKey | undefined;
   return key ? t(key) : null;
+}
+
+/** The text of option `j` of a quiz question. True/false options are stored as "True" and "False", so they are
+ *  shown in the reader's language. */
+export function quizOption(q: { kind?: string; options?: string[] | null }, j: number, t: ReturnType<typeof useI18n>["t"]): string {
+  if (q.kind === "true_false" && (j === 0 || j === 1)) return t(j === 0 ? "quiz.true" : "quiz.false");
+  return (q.options ?? [])[j] ?? String(j + 1);
 }
 
 /** A failed request, shown with the server's English sentence (the codes below get a translated one). */

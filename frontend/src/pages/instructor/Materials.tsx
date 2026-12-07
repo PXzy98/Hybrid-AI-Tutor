@@ -88,7 +88,7 @@ export default function Materials({ course }: { course: Course }) {
                     ))}
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">{moduleName(m.module_id)}</TableCell>
-                  <TableCell className="hidden tabular-nums text-muted-foreground sm:table-cell">{Math.max(1, Math.round(m.size_bytes / 1024))} KB</TableCell>
+                  <TableCell className="hidden tabular-nums text-muted-foreground sm:table-cell">{t("unit.kb", { n: Math.max(1, Math.round(m.size_bytes / 1024)) })}</TableCell>
                   <TableCell className="hidden sm:table-cell"><ScanBadge status={m.scan_status} /></TableCell>
                   <TableCell className="text-right">
                     {m.source_url && (

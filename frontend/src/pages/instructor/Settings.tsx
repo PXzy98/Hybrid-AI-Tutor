@@ -138,6 +138,11 @@ function SettingsForm({ course, initial, justSaved, onSaved }:
   const { t } = useI18n();
   const qc = useQueryClient();
   const [values, setValues] = useState<CourseValues>(initial.values);
+  // a save remounts the form with the new version, which would drop the keyboard focus to the page: it goes back
+  // to the save button
+  useEffect(() => {
+    if (justSaved) document.getElementById(`settings-save-${course.id}`)?.focus();
+  }, []);  // eslint-disable-line react-hooks/exhaustive-deps -- only when this version's form appears
   const endpoints = useQuery({ queryKey: endpointsKey(course.id), queryFn: () => api.modelEndpoints(course.id) });
   const system = useQuery({ queryKey: ["system-endpoints", course.id], queryFn: () => api.systemEndpointsForCourse(course.id) });
   const pick = (trust: "trusted_local" | "external") => (endpoints.data ?? []).filter((e) => e.trust === trust);
@@ -235,7 +240,7 @@ function SettingsForm({ course, initial, justSaved, onSaved }:
       <ErrorNote error={conflict ? null : save.error} />
       {/* stays at the bottom of the content area while the groups scroll */}
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t bg-background py-3">
-        <Button loading={save.isPending} type="submit" disabled={save.isPending}>{save.isPending ? t("settings.saving") : t("settings.saveSettings")}</Button>
+        <Button id={`settings-save-${course.id}`} loading={save.isPending} type="submit" disabled={save.isPending}>{save.isPending ? t("settings.saving") : t("settings.saveSettings")}</Button>
         {dirty && !save.isPending && <span className="text-xs text-muted-foreground">{t("form.unsaved")}</span>}
         {!dirty && (save.isSuccess || justSaved) && <StatusText>{t("settings.saved")}</StatusText>}
       </div>

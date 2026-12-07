@@ -3,8 +3,10 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 // The wide table scrolls sideways inside its container, so the container takes focus (a keyboard user can scroll it
-// with the arrow keys); with a `label` it is also a named region.
-function Table({ className, label, ...props }: React.ComponentProps<"table"> & { label?: string }) {
+// with the arrow keys); with a `label` it is also a named region. An `aria-label` is taken as the label: on the
+// <table> itself it would leave the focusable container without a name.
+function Table({ className, label, "aria-label": ariaLabel, ...props }: React.ComponentProps<"table"> & { label?: string }) {
+  label = label ?? ariaLabel;
   return (
     <div
       tabIndex={0}
