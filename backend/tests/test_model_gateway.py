@@ -12,7 +12,7 @@ from app.llm.base import LLMUnavailable, ModelBusy
 from app.llm.endpoints import EndpointError, create_endpoint, delete_endpoint
 from app.llm.fake import FakeLLMClient
 from app.llm.gateway import TrustViolation, wait_notice
-from app.llm.ssrf import UnsafeEndpoint, check_endpoint_url
+from app.llm.ssrf import Rules, UnsafeEndpoint, check_endpoint_url, rules_from
 from app.storage.models import AuditLog, ModelEndpoint
 
 KEY = Fernet.generate_key().decode()
@@ -23,8 +23,6 @@ def _resolve(mapping):
     return lambda host: [ipaddress.ip_address(mapping.get(host, host))]
 
 
-def _ok(url, trust="external", **kw):
-    return check_endpoint_url(url, trust=trust, system=lambda: frozenset(), **kw)
 
 
 async def _passes(row, key):
@@ -43,19 +41,84 @@ def test_unsafe_addresses_are_rejected_for_every_trust_level(url):
             _ok(url, trust=trust)
 
 
-@pytest.mark.parametrize("url", ["http://10.0.0.5:11434", "http://192.168.2.25:11434", "http://127.0.0.1:11434"])
+OPEN = Rules(system_hosts=frozenset({"db", "api", "backend", "frontend"}), trusted_local_hosts=frozenset(),
+             blocked_networks=())
+
+
+def _ok(url, trust="external", rules=OPEN, **kw):
+    system = kw.pop("system", lambda: frozenset())
+    return check_endpoint_url(url, trust=trust, system=system, rules=rules, **kw)
+
+
+@pytest.mark.parametrize("url", ["http://10.0.0.5:11434", "http://192.168.2.25:11434"])
 def test_private_addresses_only_for_trusted_local_connections(url):
     assert _ok(url, trust="trusted_local") == url
     with pytest.raises(UnsafeEndpoint):
         _ok(url, trust="external")
 
 
+# ------------------------------------------------------------- acceptance M-31: the docker run deployment
+LAB = Rules(system_hosts=OPEN.system_hosts, trusted_local_hosts=frozenset({"10.0.0.5", "localhost"}),
+            blocked_networks=(ipaddress.ip_network("10.20.0.0/16"),))
+
+
+@pytest.mark.parametrize("url", ["http://backend:8000/v1", "http://frontend/api/v1", "http://[fd00:ec2::254]/",
+                                 "http://127.0.0.1:8000/v1", "http://[::1]:8000/v1"])
+def test_own_containers_loopback_and_aws_metadata_are_refused(url):
+    for trust in ("trusted_local", "external"):
+        with pytest.raises(UnsafeEndpoint):
+            _ok(url, trust=trust)
+
+
+def test_a_trusted_local_connection_only_to_an_allowed_host():
+    assert _ok("http://10.0.0.5:8000/v1", trust="trusted_local", rules=LAB) == "http://10.0.0.5:8000/v1"
+    with pytest.raises(UnsafeEndpoint, match="allows"):
+        _ok("http://10.0.0.6:8000/v1", trust="trusted_local", rules=LAB)
+    # a listed loopback host is allowed (a developer's model on the same machine)
+    loopback = _resolve({"localhost": "127.0.0.1"})
+    assert _ok("http://localhost:11434", trust="trusted_local", rules=LAB, resolve=loopback)
+    with pytest.raises(UnsafeEndpoint):  # an external connection never
+        _ok("http://localhost:11434", rules=LAB, resolve=loopback)
+
+
+def test_a_blocked_network_is_refused():
+    with pytest.raises(UnsafeEndpoint, match="blocks"):
+        _ok("http://db.internal:5432", trust="trusted_local", resolve=_resolve({"db.internal": "10.20.3.4"}),
+            rules=Rules(OPEN.system_hosts, frozenset({"db.internal"}), LAB.blocked_networks))
+
+
+def test_the_allow_list_defaults_to_the_host_of_vllm_base_url(use_config, monkeypatch):
+    monkeypatch.setenv("VLLM_BASE_URL", "http://gpu.lab.example:8000/v1")
+    rules = rules_from(use_config())
+    assert rules.trusted_local_hosts == {"gpu.lab.example"} and "backend" in rules.system_hosts
+    rules = rules_from(use_config({"llm": {"connections": {"trusted_local_hosts": ["10.0.0.5"]}}}))
+    assert rules.trusted_local_hosts == {"10.0.0.5"}
+
+
+def test_the_system_addresses_are_looked_up_again(monkeypatch):
+    import socket
+
+    from app.llm import ssrf
+
+    # only "db" is faked: the socket module is shared, and the test database is reached by name too
+    answers, real = iter(["10.1.0.2", "10.1.0.9"]), socket.getaddrinfo
+    monkeypatch.setattr(ssrf.socket, "getaddrinfo", lambda name, *a, **k: (
+        [(0, 0, 0, "", (next(answers), 0))] if name == "db" else real(name, *a, **k)))
+    monkeypatch.setattr(ssrf, "_own_host_names", lambda: set())
+    monkeypatch.setattr(ssrf, "_system_cache", (0.0, frozenset(), frozenset()))
+    first = ssrf._system_addresses(frozenset({"db"}))
+    assert first == {ipaddress.ip_address("10.1.0.2")} and ssrf._system_addresses(frozenset({"db"})) == first
+    at, names, cached = ssrf._system_cache  # a minute later: the container moved
+    monkeypatch.setattr(ssrf, "_system_cache", (at - ssrf.SYSTEM_TTL_SECONDS - 1, names, cached))
+    assert ssrf._system_addresses(frozenset({"db"})) == {ipaddress.ip_address("10.1.0.9")}
+
+
 def test_names_are_checked_by_what_they_resolve_to():
     with pytest.raises(UnsafeEndpoint):  # a public-looking name that resolves to cloud metadata
         _ok("https://models.example.org/v1", resolve=_resolve({"models.example.org": "169.254.169.254"}))
     with pytest.raises(UnsafeEndpoint):  # the address of one of the system's own services
-        check_endpoint_url("http://10.0.0.7:8000", trust="trusted_local",
-                           system=lambda: frozenset({ipaddress.ip_address("10.0.0.7")}))
+        _ok("http://10.0.0.7:8000", trust="trusted_local",
+            system=lambda: frozenset({ipaddress.ip_address("10.0.0.7")}))
     assert _ok(PUBLIC) == PUBLIC
 
 

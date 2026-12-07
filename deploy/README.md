@@ -119,6 +119,8 @@ network and publish none.
 | `SETTINGS_ENCRYPTION_KEY` | encrypts API keys stored in the app; keep it with the database backups |
 | `INSTRUCTOR_USERNAME`, `INSTRUCTOR_INITIAL_PASSWORD` | first account, created at the first start; changed at first login |
 | `FORWARDED_ALLOW_IPS` | optional: addresses allowed to set `X-Forwarded-For` (default every address, see rule 2 below) |
+| `LLM__CONNECTIONS__TRUSTED_LOCAL_HOSTS` | optional: hosts a trusted local model connection may use, as JSON (`["gpu.lab.example"]`); default the host of `VLLM_BASE_URL` |
+| `LLM__CONNECTIONS__BLOCKED_NETWORKS` | optional: networks no model connection may reach, as JSON, e.g. the VPC range of the database (`["10.0.0.0/16"]`) |
 
 Set in the image, do not override: `DATA_DIR=/app/var`, `RAG__MATERIALS_DIR=/app/var/topics`,
 `AUTH__COOKIE_SECURE=true`, `API__V1_ENABLED=false` (the production values of `docker-compose.prod.yml`).

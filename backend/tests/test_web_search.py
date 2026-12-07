@@ -410,3 +410,21 @@ def test_every_course_type_has_its_own_web_sources_in_the_shipped_config():
     search = shipped["websearch"]
     for name in profile_names():
         assert name in search["allowlist"] and name in search["searxng_engines"], name
+
+
+def test_the_configured_searxng_passes_the_address_check(use_config, monkeypatch):
+    """M-31 review: the model-connection rules (system host names, the trusted local allow-list) must not
+    refuse the deployment's own SearXNG. The real check, with only the name lookup replaced."""
+    import ipaddress
+
+    from app.llm import ssrf
+
+    monkeypatch.setenv("VLLM_BASE_URL", "http://gpu.lab.example:8000/v1")  # model connections: an allow-list
+    use_config({"websearch": {"provider": "searxng", "searxng_url": "http://searxng:8080"}})
+    monkeypatch.setattr(ssrf, "_addresses", lambda host: [ipaddress.ip_address("172.18.0.5")])
+    monkeypatch.setattr(ssrf, "_system_addresses", lambda names=None: frozenset())
+    from app.websearch import _check_url
+
+    _check_url("http://searxng:8080", "trusted_local")  # no UnsafeEndpoint
+    with pytest.raises(UnsafeEndpoint):  # as a model connection the same address is refused
+        ssrf.check_endpoint_url("http://searxng:8080/v1", trust="trusted_local")

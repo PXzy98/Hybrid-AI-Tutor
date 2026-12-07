@@ -26,9 +26,16 @@ understand 1 to 2 s, rewrite 0.8 s, health check 0.3 s.
   `TrustViolation` if trusted content would reach an external connection.
 - **Local-only courses** (`local_only`): no external connection is used, ever.
 - **SSRF**: at save time and before every call (`app/llm/ssrf.py`): http(s) only, no credentials in the URL, never
-  link-local (cloud metadata), multicast, unspecified or reserved addresses, never the system's own services
-  (`db`, `api`, `web`, `worker`, `proxy`, ... and their addresses); external connections also never private or
+  link-local (cloud metadata), the AWS metadata address `fd00:ec2::254`, multicast, unspecified or reserved
+  addresses, never the system's own services (`llm.connections.system_hosts`: `db`, `api`, `web`, `worker`,
+  `proxy`, `backend`, `frontend`, ..., the backend's own host name, and their addresses, looked up again after a
+  minute) and never a network of `llm.connections.blocked_networks`. External connections also never private or
   loopback addresses.
+- **Trusted local hosts**: a trusted local connection may only use a host of `llm.connections.trusted_local_hosts`;
+  left empty, that is the host of `VLLM_BASE_URL`. Loopback (`127.0.0.1`, `localhost`) only when listed. Set it
+  before the first start, e.g. `LLM__CONNECTIONS__TRUSTED_LOCAL_HOSTS=["gpu.lab.example","10.0.0.5"]` in `.env`
+  or `backend.env`, to allow another lab model server. With neither set (development) any private address is
+  allowed. An existing trusted local connection to a host that is not allowed fails at its next call.
 - **API keys**: encrypted with `SETTINGS_ENCRYPTION_KEY` (Fernet, `.env`), shown only as the last four
   characters; the app does not start when stored keys cannot be decrypted.
 - **Saving needs a successful connection test**; every create, change and delete is in `audit_log`. Deleting a
