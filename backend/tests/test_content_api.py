@@ -354,3 +354,29 @@ def test_a_misconception_is_deleted_only_when_nothing_refers_to_it(world):
         logged = db.exec(select(AuditLog).where(AuditLog.action == "content.misconception.delete")).all()
     assert [e.details for e in logged] == [{"misconception_id": mc}]  # IDs only, never the text
 
+
+
+def test_a_request_that_read_the_content_before_a_delete_records_nothing_of_the_misconception(world):
+    """Review of the delete: a question already running when the instructor deletes the misconception holds
+    the old content; its learner update must not leave a record of the deleted code."""
+    from app.core.schemas import Evidence
+    from app.learner.repository import LearnerRepository
+    from app.storage.models import EvidenceLog, LearnerMisconception
+
+    prof, url, services = world["prof"], world["url"], world["services"]
+    built = _build(prof, url)
+    mc = built["mc"]["id"]
+    options = {k: {"text": v["text"]} for k, v in OPTIONS.items()}  # untag it, so it can be deleted
+    item_url = f"{url}/check-items/{built['item']['id']}"
+    assert prof.patch(item_url, json={"options": options}).status_code == 200
+    repo = LearnerRepository(services.engine, world["course"])
+    assert prof.delete(f"{url}/misconceptions/{mc}").status_code == 204
+    stale = LearnerMisconception(student_id="sid-fictional", misconception_id="BP.MC1", kc_id="BP.2",
+                                 status="suspected", evidence_count=1)
+    assert repo.save_misconception(stale) is False
+    repo.log_evidence("sid-fictional", Evidence(kc_id="BP.2", kind="weak", signal="misconception",
+                                                misconception_id="BP.MC1", source="understand"))
+    with Session(services.engine) as db:
+        assert db.exec(select(LearnerMisconception)).all() == []
+        # the KC evidence stays, without the deleted misconception
+        assert [e.misconception_id for e in db.exec(select(EvidenceLog)).all()] == [None]

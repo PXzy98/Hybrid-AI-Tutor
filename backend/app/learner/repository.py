@@ -10,6 +10,7 @@ from sqlmodel import Session, col, select
 
 from app.core.schemas import Evidence, KcState, Preferences
 from app.storage.models import (
+    CatalogMisconception,
     Consent,
     EvidenceLog,
     LearnerKcState,
@@ -38,6 +39,19 @@ class LearnerRepository:
     def _db(self) -> Session:
         return Session(self.engine, expire_on_commit=False)
 
+    def _catalog_has(self, db: Session, code: str) -> bool:
+        """The course's catalog still has misconception `code`. The row is locked (FOR SHARE) until the
+        caller's commit, so an instructor's delete (which locks it FOR UPDATE and refuses while records refer
+        to it) either sees the record this transaction writes or has already removed the row: a request that
+        started before the delete never leaves a record of a deleted misconception. Without a course row
+        (the YAML seed of offline simulations) there is no catalog to check."""
+        if self.course_id is None:
+            return True
+        return db.exec(select(CatalogMisconception.id)
+                       .where(CatalogMisconception.course_id == self.course_id,
+                              CatalogMisconception.code == code)
+                       .with_for_update(read=True)).first() is not None
+
     # ------------------------------------------------------------------ KC state
     def states(self, student_id: str, kc_ids: list[str]) -> dict[str, KcState]:
         """Stored states for the given KCs (KCs never observed are simply missing)."""
@@ -64,6 +78,8 @@ class LearnerRepository:
                           source=ev.source, item_id=ev.item_id, correct=ev.correct, signal=ev.signal,
                           misconception_id=ev.misconception_id, weight=weight)
         with self._db() as db:
+            if row.misconception_id and not self._catalog_has(db, row.misconception_id):
+                row.misconception_id = None  # deleted meanwhile: the evidence still counts for its KC
             db.add(row)
             db.commit()
         return row.created_at
@@ -151,11 +167,16 @@ class LearnerRepository:
                 *self._mine(LearnerMisconception, student_id),
                 LearnerMisconception.misconception_id == misconception_id)).first()
 
-    def save_misconception(self, row: LearnerMisconception) -> None:
+    def save_misconception(self, row: LearnerMisconception) -> bool:
+        """Store the student's record of a misconception; False (nothing stored) when the instructor deleted
+        the misconception after the request had read the course content."""
         row.course_id, row.updated_at = self.course_id, utcnow()
         with self._db() as db:
+            if not self._catalog_has(db, row.misconception_id):
+                return False
             db.add(row)
             db.commit()
+        return True
 
     # -------------------------------------------------------------------- consent
     def consent(self, student_id: str) -> bool | None:

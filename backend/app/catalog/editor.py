@@ -356,7 +356,11 @@ class CatalogEditor:
         from app.storage.models import EvidenceLog, LearnerMisconception
 
         with self._db() as db:
-            row = _get(db, CatalogMisconception, course_id, misconception_id, "misconception")
+            _get(db, CatalogMisconception, course_id, misconception_id, "misconception")
+            # locked until the commit: a learner update that started before this delete waits for it, and one
+            # holding the row (LearnerRepository._catalog_has) has its record visible to the checks below
+            row = db.exec(select(CatalogMisconception).where(CatalogMisconception.id == misconception_id)
+                          .with_for_update()).one()
             items = db.exec(select(CheckItem.options).where(CheckItem.course_id == course_id)).all()
             if any(o.get("misconception") == row.code for options in items for o in (options or {}).values()
                    if isinstance(o, dict)):
