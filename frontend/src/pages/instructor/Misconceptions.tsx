@@ -96,7 +96,10 @@ function MisconceptionDialog({ course, misconception }: { course: Course; miscon
     correction: misconception?.correction ?? "", status: (misconception?.status === "draft" ? "draft" : "active") as "draft" | "active" };
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(initial);
-  const kcId = form.kc_id || kcs.data?.find((k) => k.status !== "retired")?.id || 0;
+  // retired KCs are offered only as the current KC of an existing misconception; a choice retired meanwhile
+  // falls back to the first active one, so the select never shows one KC while the form sends another
+  const offered = (k: { id: number; status: string }) => k.status !== "retired" || k.id === misconception?.kc_id;
+  const kcId = kcs.data?.some((k) => k.id === form.kc_id && offered(k)) ? form.kc_id : kcs.data?.find(offered)?.id || 0;
   const save = useMutation({
     mutationFn: () => misconception
       ? api.updateMisconception(course.id, misconception.id, { kc_id: kcId, statement: form.statement, correction: form.correction,
@@ -128,7 +131,7 @@ function MisconceptionDialog({ course, misconception }: { course: Course; miscon
           </DialogHeader>
           <div className="grid gap-1.5"><Label htmlFor={`${p}-kc`}>{t("content.kc")}</Label>
             <Select id={`${p}-kc`} value={kcId} onChange={(e) => setForm({ ...form, kc_id: Number(e.target.value) })}>
-              {kcs.data?.filter((k) => k.status !== "retired" || k.id === kcId).map((k) => <option key={k.id} value={k.id}>{k.code} {k.name}</option>)}
+              {kcs.data?.filter(offered).map((k) => <option key={k.id} value={k.id}>{k.code} {k.name}</option>)}
             </Select></div>
           <div className="grid gap-1.5"><Label htmlFor={`${p}-code`}>{t("misc.code")}</Label>
             <Input id={`${p}-code`} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })}

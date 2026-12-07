@@ -87,6 +87,36 @@ describe("course content (m-11)", () => {
   });
 });
 
+describe("a chosen knowledge component retired meanwhile (m-11, review of #254)", () => {
+  it("sends the KC the select shows, not the retired one", async () => {
+    let retired = false;
+    const kc = (id: number, code: string, name: string, status = "active") =>
+      ({ id, module_id: 10, code, name, definition: "", difficulty: "basic", status, prerequisite_ids: [] });
+    const calls = mockApi(instructorRoutes({
+      "GET /courses/1/kcs": () => [kc(5, "K1", "Resistance"), kc(6, "K2", "Power", retired ? "retired" : "active")],
+      "PATCH /courses/1/kcs/6": () => { retired = true; return kc(6, "K2", "Power", "retired"); },
+      "GET /courses/1/check-items": [],
+      "GET /courses/1/misconceptions": [],
+      "POST /courses/1/check-items": { id: 1 },
+    }));
+    renderApp("/courses/1/content");
+    const user = userEvent.setup();
+    const itemKc = await screen.findByLabelText("Knowledge component", { selector: "#it-kc" }, { timeout: 5000 });
+    await within(itemKc).findByRole("option", { name: "K2 Power" });
+    await user.selectOptions(itemKc, "6");
+    await user.click(screen.getByRole("button", { name: "Retire Power" }));
+    await confirmAction(user, "Retire");
+    await waitFor(() => expect(within(itemKc).queryByRole("option", { name: "K2 Power" })).toBeNull());
+    expect(itemKc).toHaveValue("5");
+    await user.type(screen.getByLabelText("Item code"), "Q1");
+    await user.type(screen.getByLabelText("Question"), "What is resistance?");
+    for (const c of ["A", "B", "C", "D"]) await user.type(document.getElementById(`it-opt-${c}`)!, `Option ${c}`);
+    await user.click(screen.getByRole("button", { name: "Add check item" }));
+    await waitFor(() => expect(calls.find((c) => c.method === "POST" && c.path === "/courses/1/check-items")?.body)
+      .toMatchObject({ kc_id: 5 }));
+  });
+});
+
 describe("members (m-8)", () => {
   it("says a pending member's name is given when the student joins", async () => {
     mockApi(instructorRoutes({

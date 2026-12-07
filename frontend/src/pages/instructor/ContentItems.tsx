@@ -250,11 +250,15 @@ function AddItemForm({ course, kcs, misconceptions, onCreated }: { course: Cours
   const blank = { kc_id: 0, code: "", level: "basic" as Difficulty, stem: "", answer: "A" as Choice, explanation: "",
     options: { A: "", B: "", C: "", D: "" }, tags: { A: "", B: "", C: "", D: "" } as Record<Choice, string> };
   const [form, setForm] = useState(blank);
-  const kcId = form.kc_id || kcs[0]?.id || 0;
+  // a chosen KC that is no longer offered (retired meanwhile) falls back to the first one, with its tags cleared:
+  // the select must never show one KC while the form sends another
+  const kept = kcs.some((k) => k.id === form.kc_id);
+  const kcId = kept ? form.kc_id : kcs[0]?.id || 0;
+  const tags = kept || !form.kc_id ? form.tags : blank.tags;
   const create = useMutation({
     mutationFn: () => api.createCheckItem(course.id, {
       kc_id: kcId, code: form.code, level: form.level, stem: form.stem, answer: form.answer, explanation: form.explanation,
-      options: Object.fromEntries(CHOICES.map((c) => [c, { text: form.options[c], misconception: c === form.answer ? null : form.tags[c] || null }])),
+      options: Object.fromEntries(CHOICES.map((c) => [c, { text: form.options[c], misconception: c === form.answer ? null : tags[c] || null }])),
     }),
     onSuccess: () => { setForm({ ...blank, kc_id: kcId }); onCreated(); },
   });
@@ -273,8 +277,8 @@ function AddItemForm({ course, kcs, misconceptions, onCreated }: { course: Cours
           <Label htmlFor={`it-opt-${c}`}>{t("content.option", { key: c })}</Label>
           <Textarea id={`it-opt-${c}`} rows={2} value={form.options[c]} onChange={(e) => setForm({ ...form, options: { ...form.options, [c]: e.target.value } })} required />
           {c !== form.answer && (
-            <MisconceptionSelect id={`it-mc-${c}`} choice={c} kcId={kcId} misconceptions={misconceptions} value={form.tags[c]}
-                                 onChange={(v) => setForm({ ...form, tags: { ...form.tags, [c]: v } })} />
+            <MisconceptionSelect id={`it-mc-${c}`} choice={c} kcId={kcId} misconceptions={misconceptions} value={tags[c]}
+                                 onChange={(v) => setForm({ ...form, kc_id: kcId, tags: { ...tags, [c]: v } })} />
           )}
         </div>
       ))}
