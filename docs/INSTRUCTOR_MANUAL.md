@@ -104,21 +104,32 @@ On **Course content**:
   **Definition**). Codes never change. Use **Retire** instead of deleting; status is draft, active or retired.
 - **Check items**: multiple choice questions shown under answers and in the diagnostic (**Knowledge component**,
   **Item code**, **Question**, options, **Correct answer**, **Explanation**). A course without check items skips
-  the diagnostic.
-- **Edit** (on each active KC and check item) changes the wording only: the name and definition of a KC, the
-  question, option texts and explanation of a check item. The code, the module, the correct answer and every
-  student's progress stay, so the quiz and class statistics keep counting the same item. Two active KCs of a
-  course cannot have the same name. To change what a KC or an item means, **Retire** it and add a new one.
-- Content you create counts as reviewed. AI-generated content is a draft until you accept it.
+  the diagnostic. Students see only active (published) items.
+- **Reviewing check items**: the list shows each item's status, level, KC and correct answer. Filter it by
+  **Module**, **Knowledge component**, **Status**, **Level**, or search a code or question; drafts are shown first
+  when there are any. **Review** opens one item in full (every option, the correct one marked, the explanation,
+  the KC, the level and the misconception each option reveals), with **Previous** and **Next** through the
+  filtered list. **Publish** makes a draft active; tick several items (or **Select all shown**) and use **Publish
+  selected drafts** or **Retire selected** to change many at once.
+- **Edit** (on each active KC and check item) changes the wording: the name and definition of a KC; the question,
+  option texts, explanation, level and the misconception each wrong option reveals of a check item. The code,
+  the module, the correct answer and every student's progress stay, so the quiz and class statistics keep
+  counting the same item. Two active KCs of a course cannot have the same name. To change what a KC or an item
+  means, **Retire** it and add a new one.
+- Content you create counts as reviewed. AI-generated and imported content can be a draft: publish it after you
+  checked it.
 - **Misconceptions**: the wrong ideas the tutor watches for, each tied to a knowledge component with the
   correction the tutor gives (**Code**, **Knowledge component**, **The wrong idea**, **Correction**). **Edit**
-  changes the wording; the code is fixed once created. Tag a check item option with a misconception so that a
-  student who picks it is noted as having that idea. Use **Retire** for one that is in use. The bin icon
+  changes the wording; the code is fixed once created. Tag a check item option with a misconception (the
+  **Misconception revealed by option** list under each wrong option, when you add or edit an item; it offers the
+  misconceptions of the item's KC) so that a student who picks it is noted as having that idea. Use **Retire** for one that is in use. The bin icon
   (**Delete misconception**, after a confirmation) removes one for good, but only while no check item option is
   tagged with it and no student has a record of it; otherwise the page says to retire it instead.
 - **Import and export (YAML)**: **Export** gives the modules, KCs, check items and misconceptions as a ZIP of
-  YAML files; **Import content** accepts the same layout, to seed a course or bring back a version reviewed
-  offline. The report says how many modules, KCs, check items and misconceptions were created.
+  YAML files; **Import content** accepts the same layout, only into a course that has no modules yet (to seed a
+  new course or to copy content into one). It does not update a course that already has content: review and
+  change that on this page. The report says how many modules, KCs, check items and misconceptions were
+  created.
 
 ## 6. Members, invitation codes, co-instructors
 
