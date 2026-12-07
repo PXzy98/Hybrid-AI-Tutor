@@ -115,7 +115,7 @@ network and publish none.
 | `PGPASSWORD` | the database password |
 | `VLLM_BASE_URL`, `VLLM_KEY` | the local model server (trusted local: it receives the original question text) |
 | `CLOUD_BASE_URL`, `CLOUD_API_KEY`, `CLOUD_MODEL` | the cloud model (sanitized questions only); empty key: local only |
-| `WEBSEARCH__PROVIDER` and its key | `openai` (`OPENAI_API_KEY`), `api` (`TAVILY_API_KEY`) or `off` |
+| `WEBSEARCH__PROVIDER` and its key | `openai` (`OPENAI_API_KEY`), `api` (`TAVILY_API_KEY`) or `off`; not `searxng` (Compose only) |
 | `SETTINGS_ENCRYPTION_KEY` | encrypts API keys stored in the app; keep it with the database backups |
 | `INSTRUCTOR_USERNAME`, `INSTRUCTOR_INITIAL_PASSWORD` | first account, created at the first start; changed at first login |
 | `FORWARDED_ALLOW_IPS` | optional: addresses allowed to set `X-Forwarded-For` (default every address, see rule 2 below) |
@@ -191,6 +191,10 @@ Set in the image, do not override: `DATA_DIR=/app/var`, `RAG__MATERIALS_DIR=/app
 (`deploy/run/healthcheck.sh`); if either process stops, the container exits and `--restart` starts it again.
 `docker logs backend` shows both (never question text). Metrics: `http://backend:8000/metrics` inside the
 network (section below); Prometheus, Grafana and SearXNG are not part of this deployment.
+
+**No SearXNG without Compose**: the self-hosted search (`WEBSEARCH__PROVIDER=searxng`) is only available in the
+full Compose deployment (`--profile searxng`, below). With two containers, web search uses `openai` or `api`, or
+is `off`.
 
 ## Monitoring and security scans (task Z13, part 1)
 
