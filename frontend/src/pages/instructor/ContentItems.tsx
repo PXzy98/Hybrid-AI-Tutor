@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { api, type CheckItemFull, type Course, type Difficulty, type Kc, type Misconception } from "@/api/endpoints";
 import { ErrorNote } from "@/components/common";
@@ -172,9 +172,14 @@ function ItemReviewDialog({ list, id, onId, kcById, misconceptions, busy, onChan
   const live = list.find((it) => it.id === id);
   const item = live ?? (held?.id === id ? held : null);
   const index = live ? list.indexOf(live) : -1;
+  // where the item was in the list: once Publish removes it, Next goes on to the item that took its place and
+  // Previous to the one before, instead of back to the start
+  const lastIndex = useRef(0);
+  useEffect(() => { if (index >= 0) lastIndex.current = index; }, [index]);
   const mcText = new Map(misconceptions.map((m) => [m.code, m.statement]));
+  const target = (d: -1 | 1) => index >= 0 ? list[index + d] : list[d === 1 ? lastIndex.current : lastIndex.current - 1];
   const go = (d: -1 | 1) => {
-    const next = index >= 0 ? list[index + d] : list.find((it) => it.id !== id);
+    const next = target(d);
     if (next) { setHeld(next); onId(next.id); }
   };
   const kc = item ? kcById.get(item.kc_id) : undefined;
@@ -213,8 +218,8 @@ function ItemReviewDialog({ list, id, onId, kcById, misconceptions, busy, onChan
             <div><span className="font-medium">{t("content.explanation")}:</span> {item.explanation || <span className="text-muted-foreground">{t("content.noExplanation")}</span>}</div>
           </div>
           <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-            <Button type="button" size="sm" variant="outline" disabled={index <= 0 && index !== -1} onClick={() => go(-1)}><ChevronLeft aria-hidden />{t("content.previous")}</Button>
-            <Button type="button" size="sm" variant="outline" disabled={index >= 0 && index >= list.length - 1} onClick={() => go(1)}>{t("content.next")}<ChevronRight aria-hidden /></Button>
+            <Button type="button" size="sm" variant="outline" disabled={!target(-1)} onClick={() => go(-1)}><ChevronLeft aria-hidden />{t("content.previous")}</Button>
+            <Button type="button" size="sm" variant="outline" disabled={!target(1)} onClick={() => go(1)}>{t("content.next")}<ChevronRight aria-hidden /></Button>
             <span className="ml-auto flex gap-2">
               {item.status === "draft" && <Button type="button" size="sm" disabled={busy} onClick={() => { setHeld({ ...item, status: "active" }); onChange([item.id], "active"); }}>{t("content.publish")}</Button>}
               {item.status !== "retired" && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setHeld({ ...item, status: "retired" }); onChange([item.id], "retired"); }}>{t("content.retire")}</Button>}

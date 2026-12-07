@@ -94,6 +94,27 @@ describe("reviewing and publishing check items", () => {
     expect(within(dialog).getByRole("button", { name: /Next/ })).toBeDisabled();
   });
 
+  it("goes on from where a published item was, not back to the start (review of #247)", async () => {
+    const third = { ...ITEMS[1], id: 4, code: "K2-q2", stem: "What is aliasing?" };
+    const items = [ITEMS[0], ITEMS[1], third, ITEMS[2]];
+    let published = false;  // the list the server returns after the PATCH has B active
+    mockApi(routes({
+      "GET /courses/1/check-items": () => items.map((it) => (published && it.id === 2 ? { ...it, status: "active" } : it)),
+      "PATCH /courses/1/check-items/2": () => { published = true; return { ...ITEMS[1], status: "active" }; },
+    }));
+    renderApp("/courses/1/content");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Review K1-q1: What is resistance measured in?" }));
+    let dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: /Next/ }));  // skip A, on to B
+    dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Review check item K2-q1");
+    await user.click(within(dialog).getByRole("button", { name: "Publish" }));
+    await waitFor(() => expect(screen.getByRole("dialog")).toHaveTextContent("No longer in the filtered list."));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Next/ }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Review check item K2-q2");  // C, not A again
+  });
+
   it("tags a wrong option with a misconception of the item's KC and changes the level", async () => {
     const calls = mockApi(routes({ "PATCH /courses/1/check-items/1": ITEMS[0] }));
     renderApp("/courses/1/content");
