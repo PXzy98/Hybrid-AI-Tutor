@@ -168,7 +168,6 @@ What Z did in other owners' areas (for their review): guide section 7.5.
 | Owner | Task | Why it matters |
 |---|---|---|
 | Z | production on Prof. Abbas's AWS (V10), the domain (V11), the production local model and the alert receiver (V12); then the Q12, Q13 and Q15 checklists and the browser test (V17) on the production site | waits for the AWS details |
-| Z | E4 privacy audit with the E6 cases reports LEAK (a lower-case self-given name and a grade statement reach the cloud; missed values stay in stored rows): fix the filter, re-run E6 and E4 (G1-57) | privacy, rule 1 and 2 |
 | T | routing, frontend and web search handover notes (T12, G1-177); review the T-component PRs done by Z (guide 7.5) | handover |
 | Z | the 30 revised diagnostic items, with the client; a manual screen reader check; the `vite` / `vitest` update | quality |
 | all | final report (about 12/20) and the handover to Prof. Abbas | course deliverable |

@@ -461,7 +461,7 @@ one of them. Task IDs keep their prefix across plans (a v5 `V10` is still `V10` 
 | [v6-plan.md](v6-plan.md) | 2026-11-24 (browser test) | `X1`..., `Q1`..., `M1`... | rename to ScholarMind AI, biomedical engineering course type, model behaviour fixes, the quality phase Q1 to Q16 before and after Design Day | all merged (X11 on by default, #230; S13 #231; T13 #228; M1 to M7 settled, #237) except Q9, which went to the next group |
 | [v7-plan.md](v7-plan.md) | 2026-11-30 | `Y1`... | interface redesign, newer OpenAI models, questions about the student's own learning, course questions answered from the course documents | all merged (Y19 option (c), #226; Y16: Z keeps DeepSeek for now, #233) except Y8 to Y12, cancelled |
 
-The work left is in [../TODO.md](../TODO.md): production (V10 to V12, V17), the E4 audit with the E6 cases,
+The work left is in [../TODO.md](../TODO.md): production (V10 to V12, V17),
 a manual screen reader check, the diagnostic items with the client, the `vite` / `vitest` update and the
 final report and handover. Jira project G1 tracks the same IDs. [HANDOVER.md](HANDOVER.md) says where each area
 stands.
@@ -744,6 +744,7 @@ reported by the CI scans.
 | Routing conditions (2026-12-07) | G1-99: the evidence check keeps its answerability condition (final agreement 0.87, #234); a course question the material does not answer stays local, answered as general knowledge (M2) |
 | Web search timeout (2026-12-07) | stays 30 s (M4; median 4.3 s, T13) |
 | Weak evidence (2026-12-06) | on by default (X11, #230) |
+| E4 with the E6 cases (2026-12-07) | not fixed: the remaining leaks (a lower-case self-given name, a grade relative to the class average) are phrasings students do not use with the tutor; the API v2 audit (Q11) has 0 leaks |
 
 **Open**:
 - whether the production local model runs all the time or only during class hours (V12).
