@@ -122,6 +122,16 @@ network and publish none.
 | `LLM__CONNECTIONS__TRUSTED_LOCAL_HOSTS` | optional: hosts a trusted local model connection may use, as JSON (`["gpu.lab.example"]`); default the host of `VLLM_BASE_URL` |
 | `LLM__CONNECTIONS__BLOCKED_NETWORKS` | optional: networks no model connection may reach, as JSON, e.g. the VPC range of the database (`["10.0.0.0/16"]`) |
 
+**Writing `backend.env`** (found in the acceptance test of 2026-12-07):
+
+- One `NAME=value` per line, **without quotes**. `docker run --env-file` keeps quotes as part of the value, so a
+  value copied from a `.env` written as `VLLM_BASE_URL="http://..."` must lose its quotes.
+- Make `SETTINGS_ENCRYPTION_KEY` with the built image (its entrypoint is not Python, so name it):
+  ```bash
+  docker run --rm --entrypoint python scholarmind-backend     -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+  ```
+- Keep `backend.env` readable by the deploying user only (`chmod 600`); never commit, paste or send it.
+
 Set in the image, do not override: `DATA_DIR=/app/var`, `RAG__MATERIALS_DIR=/app/var/topics`,
 `AUTH__COOKIE_SECURE=true`, `API__V1_ENABLED=false` (the production values of `docker-compose.prod.yml`).
 
@@ -165,6 +175,17 @@ Set in the image, do not override: `DATA_DIR=/app/var`, `RAG__MATERIALS_DIR=/app
    up by the lab and the deployer.
 9. **Backups**: the database (a `pg_dump`, or the managed database's snapshots) and `/app/var` together, with
    `SETTINGS_ENCRYPTION_KEY` kept apart. `scripts/backup.sh` and `restore.sh` are for the Compose stack only.
+
+**After the first start** (checked in the acceptance test):
+
+- `curl -fsS <address>/api/v1/health` answers; `<address>/` serves the web app and its response has a
+  `Content-Security-Policy` header.
+- `docker ps` shows a published port only on `frontend`.
+- `docker logs backend | grep deployment` prints nothing (docs/OPERATIONS.md: no deployment warning about the
+  model address or key).
+- Log in with `INSTRUCTOR_USERNAME` over HTTPS and choose the new password. A browser accepts the `Secure` cookie
+  on `http://localhost` for a trial on one machine, but scripts such as `scripts/build_demo.py` do not (403
+  `csrf_failed`): run them against the HTTPS address.
 
 **Health and logs**: the backend is healthy when the api answers and the worker's heartbeat is fresh
 (`deploy/run/healthcheck.sh`); if either process stops, the container exits and `--restart` starts it again.
