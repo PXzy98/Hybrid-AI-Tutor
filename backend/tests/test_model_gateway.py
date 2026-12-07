@@ -96,15 +96,20 @@ def test_the_allow_list_defaults_to_the_host_of_vllm_base_url(use_config, monkey
 
 
 def test_the_system_addresses_are_looked_up_again(monkeypatch):
+    import socket
+
     from app.llm import ssrf
 
-    answers = iter(["10.1.0.2", "10.1.0.9"])
-    monkeypatch.setattr(ssrf.socket, "getaddrinfo", lambda name, *a, **k: [(0, 0, 0, "", (next(answers), 0))])
+    # only "db" is faked: the socket module is shared, and the test database is reached by name too
+    answers, real = iter(["10.1.0.2", "10.1.0.9"]), socket.getaddrinfo
+    monkeypatch.setattr(ssrf.socket, "getaddrinfo", lambda name, *a, **k: (
+        [(0, 0, 0, "", (next(answers), 0))] if name == "db" else real(name, *a, **k)))
     monkeypatch.setattr(ssrf, "_own_host_names", lambda: set())
     monkeypatch.setattr(ssrf, "_system_cache", (0.0, frozenset(), frozenset()))
     first = ssrf._system_addresses(frozenset({"db"}))
     assert first == {ipaddress.ip_address("10.1.0.2")} and ssrf._system_addresses(frozenset({"db"})) == first
-    monkeypatch.setattr(ssrf.time, "monotonic", lambda: 10**9)  # a minute later: the container moved
+    at, names, cached = ssrf._system_cache  # a minute later: the container moved
+    monkeypatch.setattr(ssrf, "_system_cache", (at - ssrf.SYSTEM_TTL_SECONDS - 1, names, cached))
     assert ssrf._system_addresses(frozenset({"db"})) == {ipaddress.ip_address("10.1.0.9")}
 
 
