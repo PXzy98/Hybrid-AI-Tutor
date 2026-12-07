@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
+import { typeWords } from "@/lib/placeholders";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 
 /** The fixed sentences of the announcement and quiz endpoints in the UI's language (the server sentence is English). The
@@ -13,6 +14,8 @@ import { useDocumentTitle } from "@/lib/useDocumentTitle";
 function serverSentence(message: string, t: ReturnType<typeof useI18n>["t"]): string | null {
   const found = /^the privacy scan found student data: (.+)$/i.exec(message);
   if (found) return t("error.privacyFound", { types: found[1] });
+  const personal = /^remove personal details from the instruction: (.+)$/i.exec(message);
+  if (personal) return t("error.instructionPersonal", { types: typeWords(personal[1], t) });
   const fixed: Record<string, MessageKey> = {
     "the title cannot be empty": "error.titleEmpty",
     "the course is archived": "error.courseArchived",

@@ -64,7 +64,7 @@ export default function EndOfTerm({ course }: { course: Course }) {
             {early.data && (
               <div role="status" className="space-y-2 text-sm">
                 <p>{course.individual_view ? t("end.previewReady", { exported: early.data.students_exported }) : t("end.previewReadyStatistics")}</p>
-                <p>{t("end.expires", { date: fmt.dateTime(early.data.expires_at) })}</p>
+                <p>{t("end.expiresPreview", { date: fmt.dateTime(early.data.expires_at) })}</p>
                 <Button type="button" onClick={() => save.mutate(early.data.export_id)} disabled={save.isPending}>
                   <Download aria-hidden />{t("end.download")}
                 </Button>
@@ -114,7 +114,8 @@ export default function EndOfTerm({ course }: { course: Course }) {
           <p className="font-medium">{t("end.done")}</p>
           <p>{course.individual_view ? t("end.result", { exported: done.students_exported, removed: done.students_removed })
                                      : t("end.resultStatistics", { removed: done.students_removed })}</p>
-          <p>{t("end.expires", { date: fmt.dateTime(done.expires_at) })}</p>
+          {/* m-14: the final export is a new one; the preview's time is not this one */}
+          <p>{t("end.expiresFinal", { date: fmt.dateTime(done.expires_at) })}</p>
           <Button type="button" onClick={() => save.mutate(done.export_id)} disabled={save.isPending}><Download aria-hidden />{t("end.download")}</Button>
           <ErrorNote error={save.error} />
         </Alert>

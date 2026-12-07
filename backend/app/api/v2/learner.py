@@ -148,8 +148,27 @@ def _module_code(scope: CourseScope, module_id: int) -> str:
 
 
 def _kc_bands(learner: LearnerModel, code: str, states: dict[str, KcState]) -> list[KcBand]:
-    return [KcBand(kc_id=k.id, name=k.name, band=learner.band(states[k.id]))
+    """A topic with no evidence yet is "not_assessed": its prior is not something the student showed."""
+    return [KcBand(kc_id=k.id, name=k.name,
+                   band=learner.band(states[k.id]) if states[k.id].n_obs > 0 else "not_assessed")
             for k in learner.content.kcs(code)]
+
+
+_BAND_ORDER = {"basic": 0, "intermediate": 1, "advanced": 2, "mastered": 3}
+
+
+def _strongest_weakest(ranked: list[KcBand]) -> tuple[list[KcBand], list[KcBand]]:
+    """Up to three topics each, from the assessed ones ranked strongest first (m-10). A topic is only
+    "strongest" when its band is above the lowest band shown, and only "weakest" when it is below the highest,
+    so a small profile never lists the same band under both headings; with one band for all, neither list."""
+    if not ranked:
+        return [], []
+    order = [_BAND_ORDER.get(kc.band, 0) for kc in ranked]
+    low, high = min(order), max(order)
+    pairs = list(zip(ranked, order, strict=True))
+    strongest = [kc for kc, o in pairs if o > low][:3]
+    weakest = [kc for kc, o in reversed(pairs) if o < high and kc not in strongest][:3]
+    return strongest, weakest
 
 
 def _visibility(state) -> VisibilityOut:
@@ -282,8 +301,7 @@ def my_profile(access: CourseStudent, request: Request):
             misconceptions=[OpenMisconception.of(m) for m in learner.open_misconceptions(sid, kc_ids)]))
     assessed = [kc for module in out.modules for kc in module.kcs if states[kc.kc_id].n_obs > 0]
     ranked = sorted(assessed, key=lambda kc: (-states[kc.kc_id].p_mastery, kc.kc_id))
-    strongest = ranked[:min(3, (len(ranked) + 1) // 2)]
-    weakest = ranked[len(strongest):][-3:][::-1]
+    strongest, weakest = _strongest_weakest(ranked)
     # the overall band counts assessed topics only: a prior is not something the student showed
     overall = learner.course_band([states[kc.kc_id] for kc in assessed])
     out.course_summary = CourseSummary(overall_band=overall,

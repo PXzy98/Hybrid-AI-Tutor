@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { api, type Course, type OnboardingResult } from "@/api/endpoints";
@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useI18n } from "@/i18n";
+import { shuffleOptions } from "@/lib/shuffle";
 
 type Prefs = { sequencing?: "example_first" | "concept_first"; detail?: "concise" | "detailed" };
 
@@ -33,6 +34,9 @@ function OnboardingForm({ course }: { course: Course }) {
   const [skipPrefs, setSkipPrefs] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [skipDiagnostic, setSkipDiagnostic] = useState(false);
+  // options in a random order, shuffled once per load; the stored letter is still the one sent
+  const shuffled = useMemo(() => Object.fromEntries((info.data?.diagnostic ?? []).map((item) => [item.id, shuffleOptions(item.options)])),
+    [info.data]);
   const submit = useMutation({
     mutationFn: () => api.submitOnboarding(course.id, {
       consent: consent ?? info.data?.consent_given ?? null,
@@ -91,11 +95,11 @@ function OnboardingForm({ course }: { course: Course }) {
             <fieldset>
               <legend className="mb-2 text-sm"><span className="font-medium">{n + 1}.</span> {item.stem}</legend>
               <div className="space-y-2">
-                {Object.entries(item.options).sort(([a], [b]) => a.localeCompare(b)).map(([key, text]) => (
+                {shuffled[item.id].map(({ key, label, text }) => (
                   <label key={key} className={choiceRow(answers[item.id] === key)}>
                     <input type="radio" name={item.id} value={key} className="mt-0.5 accent-primary" checked={answers[item.id] === key}
                            onChange={() => setAnswers({ ...answers, [item.id]: key })} />
-                    <span><span className="font-medium">{key}.</span> {text}</span>
+                    <span><span className="font-medium">{label}.</span> {text}</span>
                   </label>
                 ))}
               </div>

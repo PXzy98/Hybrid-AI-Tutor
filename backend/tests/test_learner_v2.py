@@ -166,6 +166,24 @@ def test_course_profile_summarizes_both_modules(world, signals):
     }
     assert [m["code"] for m in profile["modules"]] == ["circuits", "signals"]
     assert "p_mastery" not in str(profile)
+    # m-10: the topic with no evidence is not shown as "basic"
+    assert {k["kc_id"]: k["band"] for m in profile["modules"] for k in m["kcs"]}["S.1"] == "not_assessed"
+
+
+def test_a_small_profile_does_not_list_one_band_as_strongest_and_weakest(world, signals):
+    """m-10: two assessed topics of the same band are neither strongest nor weakest."""
+    add_diagnostic_kc(world, signals, "S.2", "Quantization")
+    learner = CourseScopes(world.services).get(world.course).learner
+    learner.repo.save_state(world.sid, KcState(kc_id="C.1", p_mastery=0.2, level="basic", n_obs=2))
+    learner.repo.save_state(world.sid, KcState(kc_id="S.2", p_mastery=0.1, level="basic", n_obs=1))
+    alice = _login(world.app, "alice")
+    summary = alice.get(f"{world.url}/me/profile").json()["course_summary"]
+    assert summary["assessed_kcs"] == 2 and summary["strongest"] == [] and summary["weakest"] == []
+
+    learner.repo.save_state(world.sid, KcState(kc_id="C.1", p_mastery=0.6, level="intermediate", n_obs=3))
+    summary = alice.get(f"{world.url}/me/profile").json()["course_summary"]
+    assert [k["kc_id"] for k in summary["strongest"]] == ["C.1"]
+    assert [k["kc_id"] for k in summary["weakest"]] == ["S.2"]
 
 
 def test_without_consent_nothing_is_stored(world):

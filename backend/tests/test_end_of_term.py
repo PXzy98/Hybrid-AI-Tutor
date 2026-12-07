@@ -153,6 +153,7 @@ def test_an_export_can_be_taken_before_the_term_ends_without_deleting(world):
     assert audit[0]["details"]["export_id"] == early["export_id"]
     done = world.prof.post(f"{world.url}/end-term", json={"confirm": True}).json()
     assert done["export_id"] != early["export_id"]  # the end of term takes its own, final export
+    assert done["expires_at"] >= early["expires_at"]  # m-14: and its own download time
     _export(world, early["export_id"])  # the early one stays downloadable until it expires
 
 
