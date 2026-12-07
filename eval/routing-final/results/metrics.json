@@ -1,0 +1,138 @@
+{
+  "questions": 181,
+  "intended_local": 161,
+  "states": {
+    "before #189, before Y22, lr": {
+      "gate_agreement": 0.674,
+      "gate_local_requiring_evidence": 16,
+      "final_agreement": 0.663,
+      "final_local_share": 0.652,
+      "intended_local_sent_to_cloud": {
+        "gate": 46,
+        "evidence check": 6
+      },
+      "intended_cloud_kept_local": 9
+    },
+    "before #189, after Y22, lr": {
+      "gate_agreement": 0.674,
+      "gate_local_requiring_evidence": 16,
+      "final_agreement": 0.674,
+      "final_local_share": 0.663,
+      "intended_local_sent_to_cloud": {
+        "gate": 46,
+        "evidence check": 4
+      },
+      "intended_cloud_kept_local": 9
+    },
+    "before #189, option: relevance 0.1, no answerability, lr": {
+      "gate_agreement": 0.674,
+      "gate_local_requiring_evidence": 16,
+      "final_agreement": 0.691,
+      "final_local_share": 0.68,
+      "intended_local_sent_to_cloud": {
+        "gate": 46,
+        "evidence check": 1
+      },
+      "intended_cloud_kept_local": 9
+    },
+    "before #189, before Y22, svm": {
+      "gate_agreement": 0.663,
+      "gate_local_requiring_evidence": 13,
+      "final_agreement": 0.652,
+      "final_local_share": 0.652,
+      "intended_local_sent_to_cloud": {
+        "gate": 48,
+        "evidence check": 5
+      },
+      "intended_cloud_kept_local": 10
+    },
+    "before #189, after Y22, svm": {
+      "gate_agreement": 0.663,
+      "gate_local_requiring_evidence": 13,
+      "final_agreement": 0.657,
+      "final_local_share": 0.657,
+      "intended_local_sent_to_cloud": {
+        "gate": 48,
+        "evidence check": 4
+      },
+      "intended_cloud_kept_local": 10
+    },
+    "before #189, option: relevance 0.1, no answerability, svm": {
+      "gate_agreement": 0.663,
+      "gate_local_requiring_evidence": 13,
+      "final_agreement": 0.674,
+      "final_local_share": 0.674,
+      "intended_local_sent_to_cloud": {
+        "gate": 48,
+        "evidence check": 1
+      },
+      "intended_cloud_kept_local": 10
+    },
+    "after #189, before Y22, lr": {
+      "gate_agreement": 0.873,
+      "gate_local_requiring_evidence": 13,
+      "final_agreement": 0.862,
+      "final_local_share": 0.917,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 5,
+        "gate": 5
+      },
+      "intended_cloud_kept_local": 15
+    },
+    "after #189, after Y22, lr": {
+      "gate_agreement": 0.873,
+      "gate_local_requiring_evidence": 13,
+      "final_agreement": 0.873,
+      "final_local_share": 0.928,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 3,
+        "gate": 5
+      },
+      "intended_cloud_kept_local": 15
+    },
+    "after #189, option: relevance 0.1, no answerability, lr": {
+      "gate_agreement": 0.873,
+      "gate_local_requiring_evidence": 13,
+      "final_agreement": 0.884,
+      "final_local_share": 0.939,
+      "intended_local_sent_to_cloud": {
+        "gate": 5,
+        "evidence check": 1
+      },
+      "intended_cloud_kept_local": 15
+    },
+    "after #189, before Y22, svm": {
+      "gate_agreement": 0.867,
+      "gate_local_requiring_evidence": 13,
+      "final_agreement": 0.862,
+      "final_local_share": 0.917,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 4,
+        "gate": 6
+      },
+      "intended_cloud_kept_local": 15
+    },
+    "after #189, after Y22, svm": {
+      "gate_agreement": 0.867,
+      "gate_local_requiring_evidence": 13,
+      "final_agreement": 0.867,
+      "final_local_share": 0.923,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 3,
+        "gate": 6
+      },
+      "intended_cloud_kept_local": 15
+    },
+    "after #189, option: relevance 0.1, no answerability, svm": {
+      "gate_agreement": 0.867,
+      "gate_local_requiring_evidence": 13,
+      "final_agreement": 0.873,
+      "final_local_share": 0.928,
+      "intended_local_sent_to_cloud": {
+        "evidence check": 2,
+        "gate": 6
+      },
+      "intended_cloud_kept_local": 15
+    }
+  }
+}
