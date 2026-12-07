@@ -191,6 +191,7 @@ export const en = {
   "chat.copied": "Copied",
   "chat.stop": "Stop the answer",
   "chat.stopped": "You stopped this answer before it was finished. It is not saved in the conversation.",
+  "chat.askAgain": "Ask again",
   "chat.jump": "Jump to the latest message",
   "chat.sources": "Sources",
   "chat.cutOff": "This answer reached the length limit and stops early; ask a follow-up for the rest.",

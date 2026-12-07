@@ -34,6 +34,7 @@ export type Message =
   | { role: "history"; text: string; sources?: AskResponse["sources"]; target?: string | null; cutOff?: boolean;
       notes?: string[] }
   | { role: "error"; error: unknown; question?: string }
+  | { role: "stopped"; question: string }
   | { role: "routing"; trace: RoutingTrace };
 
 const NEAR_BOTTOM = 80;  // px: closer than this to the end counts as "reading the latest"
@@ -125,6 +126,15 @@ export default function MessageList({ courseId, messages, partial, queued, pendi
               {m.question && i === messages.length - 1 && !pending && (
                 <Button type="button" variant="outline" size="sm" onClick={() => onRetry(m.question as string)}>
                   <RotateCw aria-hidden />{t("app.retry")}
+                </Button>
+              )}
+            </div>
+          ) : m.role === "stopped" ? (
+            <div key={i} className="space-y-2">
+              <Alert variant="info" icon>{t("chat.stopped")}</Alert>
+              {i === messages.length - 1 && !pending && (
+                <Button type="button" variant="outline" size="sm" onClick={() => onRetry(m.question)}>
+                  <RotateCw aria-hidden />{t("chat.askAgain")}
                 </Button>
               )}
             </div>

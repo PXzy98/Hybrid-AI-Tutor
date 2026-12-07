@@ -164,12 +164,16 @@ function ChatPane({ course, initialConversation: initial, moduleId, onScopeChang
     onError: (error, input) => {
       setPartial("");
       setQueued(false);
-      // the student pressed Stop: no error message; the text so far stays, marked as stopped (m-7). It is not
-      // stored: the checks on the answer (personal data, profile, grounding) only run on a finished answer
+      // the student pressed Stop (m-7): no error, but a note that the answer was stopped and not saved, with
+      // "Ask again". The /ask/stream endpoint sends the answer only in `result`, after the checks, so there is
+      // usually no text yet; streamed `token` text, when a backend sends it, stays above the note. Nothing is
+      // stored: the checks on an answer (personal data, profile, grounding) only run on a finished one
       if (isAbort(error)) {
         updateTrace(input.traceId, { running: false, finishedAt: Date.now() });
         const text = streamed.current;
-        if (text.trim()) setMessages((prev) => [...prev, { role: "history", text: readablePlaceholders(text, t), notes: [t("chat.stopped")] }]);
+        setMessages((prev) => [...prev,
+          ...(text.trim() ? [{ role: "history" as const, text: readablePlaceholders(text, t) }] : []),
+          { role: "stopped" as const, question: input.question }]);
         return;
       }
       updateTrace(input.traceId, { running: false, finishedAt: Date.now(), error: (error as Error).message });
