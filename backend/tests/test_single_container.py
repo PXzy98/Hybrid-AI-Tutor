@@ -1,5 +1,5 @@
-"""Task V10: the single container's Caddyfile is made from the Compose one and keeps its headers and
-limits."""
+"""Tasks V10 and Z28: the Caddyfile of the single container and of the two-container frontend is made from the
+Compose one and keeps its headers and limits."""
 import runpy
 from pathlib import Path
 
@@ -35,3 +35,14 @@ def test_a_changed_compose_caddyfile_stops_the_build():
         assert "changed" in str(e)
     else:
         raise AssertionError("expected SystemExit")
+
+
+def test_two_container_frontend_takes_the_backend_address_and_proxies_from_the_environment():
+    """Task Z28: the `docker run` frontend reaches the backend by name and trusts no proxy by default."""
+    caddyfile = make(_compose(), "{$API_UPSTREAM:backend:8000}", "{$TRUSTED_PROXIES:127.0.0.1/32}")
+    assert "reverse_proxy {$API_UPSTREAM:backend:8000} {" in caddyfile
+    assert "trusted_proxies static {$TRUSTED_PROXIES:127.0.0.1/32}" in caddyfile
+    assert "header_up X-Forwarded-For {client_ip}" in caddyfile
+    dockerfile = (ROOT / "deploy" / "run" / "frontend.Dockerfile").read_text(encoding="utf-8")
+    assert "--upstream '{$API_UPSTREAM:backend:8000}'" in dockerfile
+    assert "--trusted '{$TRUSTED_PROXIES:127.0.0.1/32}'" in dockerfile
