@@ -1,9 +1,24 @@
 import type { AskResponse } from "@/api/endpoints";
 import { useI18n } from "@/i18n";
 
-/** The file name of a source without its internal folder path; a web address stays whole. */
+/** A web address without its tracking parameters (utm_source=openai and the like), or null for anything that is
+ *  not an http(s) address: only those become links. */
+export function webAddress(source: string): string | null {
+  if (!/^https?:\/\//i.test(source)) return null;
+  try {
+    const url = new URL(source);
+    for (const key of [...url.searchParams.keys()]) if (/^utm_/i.test(key)) url.searchParams.delete(key);
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/** The file name of a source without its internal folder path; a web address stays whole, without tracking
+ *  parameters. */
 export function sourceLabel(source: string): string {
-  return /^https?:\/\//i.test(source) ? source : source.split(/[\\/]/).pop() || source;
+  if (/^https?:\/\//i.test(source)) return webAddress(source) ?? source;
+  return source.split(/[\\/]/).pop() || source;
 }
 
 /** A readable title: no file-ordering prefix ("01 lecture 1", "10_intro"), underscores as spaces, a capital first
@@ -34,7 +49,11 @@ export default function Sources({ sources }: { sources: NonNullable<AskResponse[
             </span>
             <span className="min-w-0">
               <span className="sr-only">[{i + 1}] </span>
-              <span className="line-clamp-2 font-medium">{sourceTitle(s.title)}</span>
+              {/* m-6: a web source opens in a new tab; a course file has no address to open */}
+              {webAddress(s.source)
+                ? <a href={webAddress(s.source)!} target="_blank" rel="noopener noreferrer"
+                     className="line-clamp-2 font-medium text-primary underline underline-offset-2">{sourceTitle(s.title)}</a>
+                : <span className="line-clamp-2 font-medium">{sourceTitle(s.title)}</span>}
               {sourceLabel(s.source) !== s.title && <span title={sourceLabel(s.source)} className="block truncate text-muted-foreground">{sourceLabel(s.source)}</span>}
             </span>
           </li>

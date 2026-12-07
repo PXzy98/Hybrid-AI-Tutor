@@ -4,6 +4,8 @@ from app.core.registry import steps
 from app.core.schemas import RequestContext, StoredTurn, Turn
 from app.pipeline.base import BaseStep
 from app.pipeline.steps.generate import ANSWER_CUT_OFF_NOTE
+from app.pipeline.steps.route import settle_unconfirmed_sources
+from app.pipeline.steps.verify import REPLACED_WARNING
 from app.privacy.redact import redact_known
 from app.rag.sources import answer_sources
 from app.storage.models import RequestLog
@@ -19,6 +21,8 @@ class RecordStep(BaseStep):
     on_error = "skip"
 
     async def run(self, ctx: RequestContext) -> RequestContext:
+        # the final answer is known here: the sources it shows and the note under it follow its citations
+        settle_unconfirmed_sources(ctx, keep_for=REPLACED_WARNING)
         question = ctx.pii.sanitized_text if ctx.pii else WITHHELD
         # the answer may repeat PII that the local model saw: replace known values with placeholders
         answer = redact_known(ctx.answer or "", ctx.pii.entities) if ctx.pii else WITHHELD

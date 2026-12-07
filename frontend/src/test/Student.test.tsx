@@ -372,7 +372,7 @@ describe("chat composer and scrolling", () => {
     }
   });
 
-  it("stops a running answer quietly with the Stop button", async () => {
+  it("stops a running answer with the Stop button and keeps the text so far, marked as stopped (m-7)", async () => {
     mockApi(studentRoutes());
     interceptFetch("/ask/stream", async (init) => {
       const body = new ReadableStream<Uint8Array>({
@@ -390,7 +390,8 @@ describe("chat composer and scrolling", () => {
     expect(await screen.findByText("Partial words")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Stop the answer" }));
     expect(await screen.findByRole("button", { name: "Send" })).toBeInTheDocument();
-    expect(screen.queryByText("Partial words")).not.toBeInTheDocument();
+    expect(screen.getByText("Partial words")).toBeInTheDocument();
+    expect(screen.getByText("You stopped this answer before it was finished. It is not saved in the conversation.")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 

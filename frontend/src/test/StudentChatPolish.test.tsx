@@ -154,3 +154,17 @@ describe("My progress (Q1-13)", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Delete my data" })).toBeInTheDocument());
   });
 });
+
+describe("web sources (m-6)", () => {
+  it("opens a web source as a link without tracking parameters; a course file stays text", () => {
+    render(<I18nProvider lang="en"><Sources sources={[
+      { title: "Ohm's law", source: "https://example.org/ohm?utm_source=openai&id=3", kc_ids: [] },
+      { title: "Lecture 1", source: "materials/lecture1.pdf", kc_ids: [] },
+    ]} /></I18nProvider>);
+    const link = screen.getByRole("link", { name: "Ohm's law" });
+    expect(link).toHaveAttribute("href", "https://example.org/ohm?id=3");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByText("https://example.org/ohm?id=3")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Lecture 1" })).toBeNull();
+  });
+});

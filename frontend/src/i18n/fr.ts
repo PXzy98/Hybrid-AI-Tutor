@@ -190,6 +190,7 @@ export const fr: Messages = {
   "chat.copy": "Copier la réponse",
   "chat.copied": "Copié",
   "chat.stop": "Arrêter la réponse",
+  "chat.stopped": "Vous avez arrêté cette réponse avant la fin. Elle n’est pas enregistrée dans la conversation.",
   "chat.jump": "Aller au dernier message",
   "chat.sources": "Sources",
   "chat.cutOff": "Cette réponse a atteint la longueur maximale et s’arrête avant la fin ; posez une question de suivi pour la suite.",
