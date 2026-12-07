@@ -57,6 +57,96 @@ SEMANTIC_WEIGHT = 0.2
 SEMANTIC_FLOOR = 0.2
 SEMANTIC_ACCEPT = 0.4
 
+# A page that continues the previous slide carries the previous page's last sentence, at most this many
+# characters
+CONTINUED_CONTEXT_CHARS = 300
+# ... and takes the last place of the results when it scores at least this share of the page it continues
+CONTINUATION_SHARE = 0.8
+_TITLE_WORD = re.compile(r"[^\W\d_]{3,}")
+_LEADING_MARK = re.compile(r"^[^\w(\[\"'$]+")
+_LAST_SENTENCE = re.compile(r"(?<=[.!?;:])\s+|\s+[•▪●➢‣⁃◦]\s*")
+
+
+def _lines(page: str) -> list[str]:
+    return [" ".join(line.split()) for line in page.splitlines() if line.strip()]
+
+
+def with_continued_context(pages: list[str]) -> list[str]:
+    """PDF pages or slides of one file, where a page that continues the previous slide gets the previous
+    page's last sentence after its title, as one line "(continued) ...".
+
+    Slides split one list over several pages: "all biopotential amplifiers must meet certain basic
+    requirements" ends one slide, the next lists them ("They must have high input impedance ... at least
+    10 MΩ") without the words of the question, so a question about "the basic requirements" missed it
+    (acceptance m-28). A page continues the previous one when both start with the same title lines, after a
+    page number and the lines found on most pages of the file (school, course name), the title has words, and
+    each page has more than that title; the carried text must be a sentence. Such a page leaves out its page
+    number and those common lines, which hold no content; other pages are unchanged."""
+    lines = [_lines(page) for page in pages]
+    counts: dict[str, int] = {}
+    for page in lines:
+        for line in set(page):
+            counts[line] = counts.get(line, 0) + 1
+    common = {line for line, n in counts.items() if len(pages) >= 3 and n > len(pages) / 2}
+
+    def start(page: list[str]) -> int:
+        i = 0
+        while i < len(page) and (page[i] in common or page[i].isdecimal()):
+            i += 1
+        return i
+
+    out = list(pages)
+    for n in range(1, len(pages)):
+        at_before, at_now = start(lines[n - 1]), start(lines[n])
+        before, now = lines[n - 1][at_before:], lines[n][at_now:]
+        shared = 0
+        while shared < min(len(before), len(now)) and before[shared] == now[shared]:
+            shared += 1
+        # a title has words ("Biopotential Amplifiers"); labels of a figure repeated on both pages ("A B",
+        # "VS VS") are not one
+        if (not shared or shared >= len(now) or shared >= len(before)
+                or not any(len(_TITLE_WORD.findall(line)) >= 2 for line in now[:shared])):
+            continue
+        parts = [part for part in _LAST_SENTENCE.split(" ".join(before[shared:])) if part.strip()]
+        last = _LEADING_MARK.sub("", parts[-1]).strip()[-CONTINUED_CONTEXT_CHARS:] if parts else ""
+        if len(last) < 20 or not last.endswith((".", "!", "?", ":", ";")):  # a sentence, not figure text
+            continue
+        # the page number and the lines of most pages give way to the context line, so the page stays one
+        # passage as before (its content is unchanged)
+        out[n] = "\n".join([*now[:shared], f"(continued) {last}", *now[shared:]])
+    return out
+
+
+def _page_key(chunk: Chunk, offset: int = 0) -> tuple[str, str, int] | None:
+    for kind in ("page", "slide"):
+        number = chunk.metadata.get(kind)
+        if type(number) is int:
+            return chunk.source, kind, number + offset
+    return None
+
+
+def _top_with_continuation(passages: list[Chunk], scored: list[tuple[int, float]],
+                           k: int) -> list[tuple[int, float]]:
+    """The k best passages, where the page that continues one of the first k - 1 (`continues`, see
+    `with_continued_context`) takes the last place when it is not in them and scores at least
+    CONTINUATION_SHARE of the passage it continues: a list split over two slides is found together
+    (acceptance m-28). At most one such exchange, so the answer still sees other material."""
+    ranked = sorted(scored, key=lambda item: (-item[1], item[0]))
+    top = ranked[:k]
+    if len(top) < 2 or len(ranked) <= k:
+        return top
+    chosen = {i for i, _ in top}
+    for i, score in top[:-1]:
+        lead = _page_key(passages[i], 1)
+        if lead is None:
+            continue
+        follow = next(((j, s) for j, s in ranked[k:] if passages[j].metadata.get("continues")
+                       and _page_key(passages[j]) == lead and j not in chosen), None)
+        if follow is not None and follow[1] >= CONTINUATION_SHARE * score:
+            return [*top[:-1], follow]
+    return top
+
+
 # Z11 will supply a wrapper around scan_document(text, privacy_profile(course_type)).
 # It returns True only when the full extracted document is accepted for indexing.
 DocumentScanner = Callable[[str], bool]
@@ -165,8 +255,10 @@ class IndexedCourseRetriever:
             total += len(content.replace("\f", ""))
             if total > MAX_COURSE_CHARS:
                 raise DocumentError("The course exceeds the two-million-character text budget.")
-            pages = content.split("\f") if pdf or pptx else [content]
+            raw_pages = content.split("\f") if pdf or pptx else [content]
+            pages = with_continued_context(raw_pages) if pdf or pptx else raw_pages
             for number, body in enumerate(pages, 1):
+                continues = body != raw_pages[number - 1]
                 rows: list[tuple[str, str]] = []
                 if not (pdf or pptx):
                     body, rows = split_tables(body)  # one passage per table row, with its column names
@@ -184,6 +276,8 @@ class IndexedCourseRetriever:
                         meta["page"] = number
                     elif pptx:
                         meta["slide"] = number
+                    if continues:
+                        meta["continues"] = True  # retrieval lets it share the score of the page it continues
                     source_module = str(module_id) if module_id is not None else "_course"
                     kc_ids, level = (self.kc_tagger(course_id, module_id, text)
                                      if self.kc_tagger else ([], None))
@@ -374,7 +468,7 @@ class IndexedCourseRetriever:
                             elif _ASSESSMENT_FILE.search(chunk.source.rsplit("/", 1)[-1]):
                                 score *= ASSESSMENT_WEIGHT  # course-wide: lectures before homework and exams
                         accepted.append((i, score))
-                ranked = sorted(accepted, key=lambda item: (-item[1], item[0]))[:k]
+                ranked = _top_with_continuation(snap.passages, accepted, k)
                 return [snap.passages[i].model_copy(update={"score": round(float(score), 6)})
                         for i, score in ranked]
         except (OSError, ValueError, TypeError):
