@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { api, type CheckItem, type CheckResponse } from "@/api/endpoints";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
+import { shownLabel, shuffleOptions } from "@/lib/shuffle";
 import Band from "./Band";
 import { ErrorNote } from "./common";
 
@@ -28,7 +29,8 @@ export default function CheckCard({ courseId, item, onAnswered }: Props) {
     },
   });
   const result = answer.data;
-  const options = Object.entries(item.options).sort(([a], [b]) => a.localeCompare(b));
+  // shuffled once per card; the stored letter is still the one sent and graded
+  const [options] = useState(() => shuffleOptions(item.options));
 
   return (
     <form
@@ -43,7 +45,7 @@ export default function CheckCard({ courseId, item, onAnswered }: Props) {
         <legend className="mb-2 text-xs font-medium text-muted-foreground">{t("check.legend")}</legend>
         <p id={`${id}-stem`} className="mb-3 text-[0.9375rem]">{item.stem}</p>
         <div className="space-y-2">
-          {options.map(([key, text]) => {
+          {options.map(({ key, label, text }) => {
             const isKey = result?.correct_choice === key;
             const isWrongChoice = result && choice === key && !result.correct;
             return (
@@ -56,7 +58,7 @@ export default function CheckCard({ courseId, item, onAnswered }: Props) {
               >
                 <input type="radio" name={`${id}-choice`} value={key} checked={choice === key}
                        onChange={() => setChoice(key)} className="mt-0.5 accent-primary" />
-                <span className="flex-1"><span className="font-medium">{key}.</span> {text}</span>
+                <span className="flex-1"><span className="font-medium">{label}.</span> {text}</span>
                 {isKey && <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />}
                 {isWrongChoice && <X aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />}
               </label>
@@ -75,7 +77,7 @@ export default function CheckCard({ courseId, item, onAnswered }: Props) {
       {result && (
         <div role="status" className="mt-3 space-y-2 text-sm">
           <p className={`font-semibold ${result.correct ? "text-success" : "text-destructive"}`}>
-            {result.correct ? t("check.correct") : t("check.wrong", { choice: result.correct_choice })}
+            {result.correct ? t("check.correct") : t("check.wrong", { choice: shownLabel(options, result.correct_choice) })}
           </p>
           {result.explanation && <p>{result.explanation}</p>}
           <div className="flex flex-wrap items-center gap-2">

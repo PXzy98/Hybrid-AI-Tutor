@@ -11,6 +11,12 @@ const LOOSE = /[<[]\s*([A-Za-z]+(?:_[A-Za-z]+)*)_\d+\s*[>\]]/g;
 // fenced blocks and inline code: shown as written
 const CODE = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)/;
 
+/** The privacy filter's type names ("PERSON, STUDENT_ID") as words ("name, student number"), for a refusal. */
+export function typeWords(types: string, t: T): string {
+  return types.split(/,\s*/).map((type) => t(KNOWN.has(type) ? (`placeholder.${type}` as MessageKey) : "placeholder.other")
+    .replace(/^\[|\]$/g, "")).join(", ");
+}
+
 /** Stored conversations hold the sanitized text, where the privacy filter left markers like `<PERSON_1>`. In the
  *  student's view of past turns they read as a neutral token ("[name]") instead of raw markup. Code is left as
  *  written. Display only. */

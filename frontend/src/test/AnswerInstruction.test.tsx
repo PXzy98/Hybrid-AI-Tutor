@@ -35,7 +35,10 @@ describe("the student's own answer instruction (V15)", () => {
     const user = userEvent.setup();
     await user.type(await screen.findByRole("textbox", { name: "How answers should look" }), "Call me Ana");
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Remove personal details");
+    // m-9: the type is said in words, not as the filter's name
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Not saved: the text looks like it contains personal details (name). Describe how answers should look without them.");
+    expect(screen.getByText(/It applies to all your courses/)).toBeInTheDocument();
   });
 
   it("clears the refusal and the saved note as soon as the text changes", async () => {
@@ -49,7 +52,7 @@ describe("the student's own answer instruction (V15)", () => {
     const box = await screen.findByRole("textbox", { name: "How answers should look" });
     await user.type(box, "Call me Ana");
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Remove personal details");
+    expect(await screen.findByRole("alert")).toHaveTextContent("personal details");
     await user.type(box, "!");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
