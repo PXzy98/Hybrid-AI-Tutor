@@ -1,4 +1,4 @@
-/// <reference types="vitest" />
+/// <reference types="vitest/config" />
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
@@ -23,14 +23,18 @@ export default defineConfig({
   plugins: [katexWoff2Only(), react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // Q10: the framework in its own chunk keeps its hash across our releases, so a returning browser
         // only downloads the app code that changed (Caddy caches hashed assets for a year)
-        manualChunks: (id) =>
-          /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@tanstack)[\\/]/.test(id)
-            ? "framework"
-            : undefined,
+        codeSplitting: {
+          groups: [
+            {
+              name: "framework",
+              test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@tanstack)[\\/]/,
+            },
+          ],
+        },
       },
     },
   },

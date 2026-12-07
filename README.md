@@ -74,7 +74,7 @@ docker compose up -d --build
 
 ## Development
 
-Requirements: Python 3.12, Node 20+, PostgreSQL for the backend tests. On bash use `.venv/bin/` (Linux, macOS)
+Requirements: Python 3.12, Node 22.12+ (the frontend tests; building alone works from Node 20.19), PostgreSQL for the backend tests. On bash use `.venv/bin/` (Linux, macOS)
 or `.venv/Scripts/` (Git Bash) instead of `.venv\Scripts\`.
 
 ```powershell
