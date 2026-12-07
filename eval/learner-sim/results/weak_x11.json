@@ -1,0 +1,706 @@
+{
+  "harvard_cs50x/1": {
+    "course": {
+      "mae": 0.2258,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.5125,
+      "auc": 0.5295
+    },
+    "course+weak, before X11": {
+      "mae": 0.2094,
+      "delta": -0.0165,
+      "ci": 0.0054,
+      "band_accuracy": 0.5443,
+      "auc": 0.5235
+    },
+    "course+weak": {
+      "mae": 0.2093,
+      "delta": -0.0165,
+      "ci": 0.0053,
+      "band_accuracy": 0.542,
+      "auc": 0.5278
+    },
+    "course+weak+cap": {
+      "mae": 0.2129,
+      "delta": -0.0129,
+      "ci": 0.0056,
+      "band_accuracy": 0.5369,
+      "auc": 0.5278
+    },
+    "bkt": {
+      "mae": 0.2296,
+      "delta": 0.0038,
+      "ci": 0.0037,
+      "band_accuracy": 0.4836,
+      "auc": 0.5193
+    },
+    "bkt+weak": {
+      "mae": 0.211,
+      "delta": -0.0148,
+      "ci": 0.0057,
+      "band_accuracy": 0.5276,
+      "auc": 0.5169
+    }
+  },
+  "harvard_cs50x/2": {
+    "course": {
+      "mae": 0.2556,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4744,
+      "auc": 0.5583
+    },
+    "course+weak, before X11": {
+      "mae": 0.2472,
+      "delta": -0.0084,
+      "ci": 0.0068,
+      "band_accuracy": 0.4806,
+      "auc": 0.5681
+    },
+    "course+weak": {
+      "mae": 0.2468,
+      "delta": -0.0088,
+      "ci": 0.0071,
+      "band_accuracy": 0.4843,
+      "auc": 0.5676
+    },
+    "course+weak+cap": {
+      "mae": 0.2447,
+      "delta": -0.0109,
+      "ci": 0.0066,
+      "band_accuracy": 0.4868,
+      "auc": 0.5694
+    },
+    "bkt": {
+      "mae": 0.2695,
+      "delta": 0.0139,
+      "ci": 0.0028,
+      "band_accuracy": 0.4585,
+      "auc": 0.5596
+    },
+    "bkt+weak": {
+      "mae": 0.2576,
+      "delta": 0.002,
+      "ci": 0.0071,
+      "band_accuracy": 0.4719,
+      "auc": 0.5682
+    }
+  },
+  "mit_6_002_circuits/1": {
+    "course": {
+      "mae": 0.2676,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.385,
+      "auc": 0.5288
+    },
+    "course+weak, before X11": {
+      "mae": 0.2477,
+      "delta": -0.0199,
+      "ci": 0.0072,
+      "band_accuracy": 0.4217,
+      "auc": 0.5309
+    },
+    "course+weak": {
+      "mae": 0.248,
+      "delta": -0.0196,
+      "ci": 0.0072,
+      "band_accuracy": 0.4193,
+      "auc": 0.5306
+    },
+    "course+weak+cap": {
+      "mae": 0.2526,
+      "delta": -0.0151,
+      "ci": 0.0071,
+      "band_accuracy": 0.4103,
+      "auc": 0.5242
+    },
+    "bkt": {
+      "mae": 0.2711,
+      "delta": 0.0035,
+      "ci": 0.0042,
+      "band_accuracy": 0.3741,
+      "auc": 0.5212
+    },
+    "bkt+weak": {
+      "mae": 0.2542,
+      "delta": -0.0134,
+      "ci": 0.0068,
+      "band_accuracy": 0.3992,
+      "auc": 0.5158
+    }
+  },
+  "mit_6_002_circuits/2": {
+    "course": {
+      "mae": 0.2741,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.3659,
+      "auc": 0.5389
+    },
+    "course+weak, before X11": {
+      "mae": 0.2526,
+      "delta": -0.0215,
+      "ci": 0.0082,
+      "band_accuracy": 0.3905,
+      "auc": 0.5374
+    },
+    "course+weak": {
+      "mae": 0.2541,
+      "delta": -0.02,
+      "ci": 0.0078,
+      "band_accuracy": 0.3898,
+      "auc": 0.5421
+    },
+    "course+weak+cap": {
+      "mae": 0.257,
+      "delta": -0.0172,
+      "ci": 0.0078,
+      "band_accuracy": 0.3833,
+      "auc": 0.5382
+    },
+    "bkt": {
+      "mae": 0.2854,
+      "delta": 0.0113,
+      "ci": 0.0035,
+      "band_accuracy": 0.3454,
+      "auc": 0.5391
+    },
+    "bkt+weak": {
+      "mae": 0.2677,
+      "delta": -0.0065,
+      "ci": 0.0083,
+      "band_accuracy": 0.3666,
+      "auc": 0.5383
+    }
+  },
+  "mit_6_006_algorithms/1": {
+    "course": {
+      "mae": 0.2556,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4744,
+      "auc": 0.5583
+    },
+    "course+weak, before X11": {
+      "mae": 0.2472,
+      "delta": -0.0084,
+      "ci": 0.0068,
+      "band_accuracy": 0.4806,
+      "auc": 0.5681
+    },
+    "course+weak": {
+      "mae": 0.2468,
+      "delta": -0.0088,
+      "ci": 0.0071,
+      "band_accuracy": 0.4843,
+      "auc": 0.5676
+    },
+    "course+weak+cap": {
+      "mae": 0.2447,
+      "delta": -0.0109,
+      "ci": 0.0066,
+      "band_accuracy": 0.4868,
+      "auc": 0.5694
+    },
+    "bkt": {
+      "mae": 0.2695,
+      "delta": 0.0139,
+      "ci": 0.0028,
+      "band_accuracy": 0.4585,
+      "auc": 0.5596
+    },
+    "bkt+weak": {
+      "mae": 0.2576,
+      "delta": 0.002,
+      "ci": 0.0071,
+      "band_accuracy": 0.4719,
+      "auc": 0.5682
+    }
+  },
+  "mit_6_006_algorithms/2": {
+    "course": {
+      "mae": 0.2826,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.3438,
+      "auc": 0.537
+    },
+    "course+weak, before X11": {
+      "mae": 0.2676,
+      "delta": -0.015,
+      "ci": 0.0084,
+      "band_accuracy": 0.3652,
+      "auc": 0.5396
+    },
+    "course+weak": {
+      "mae": 0.2645,
+      "delta": -0.0181,
+      "ci": 0.0086,
+      "band_accuracy": 0.3704,
+      "auc": 0.5418
+    },
+    "course+weak+cap": {
+      "mae": 0.267,
+      "delta": -0.0156,
+      "ci": 0.0084,
+      "band_accuracy": 0.3626,
+      "auc": 0.5334
+    },
+    "bkt": {
+      "mae": 0.2896,
+      "delta": 0.0071,
+      "ci": 0.0036,
+      "band_accuracy": 0.3356,
+      "auc": 0.5401
+    },
+    "bkt+weak": {
+      "mae": 0.2742,
+      "delta": -0.0084,
+      "ci": 0.0091,
+      "band_accuracy": 0.3504,
+      "auc": 0.536
+    }
+  },
+  "mit_7_016_intro_biology/1": {
+    "course": {
+      "mae": 0.2467,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4689,
+      "auc": 0.527
+    },
+    "course+weak, before X11": {
+      "mae": 0.2292,
+      "delta": -0.0175,
+      "ci": 0.0067,
+      "band_accuracy": 0.5006,
+      "auc": 0.5337
+    },
+    "course+weak": {
+      "mae": 0.2294,
+      "delta": -0.0173,
+      "ci": 0.0068,
+      "band_accuracy": 0.5011,
+      "auc": 0.5307
+    },
+    "course+weak+cap": {
+      "mae": 0.2317,
+      "delta": -0.015,
+      "ci": 0.0068,
+      "band_accuracy": 0.4974,
+      "auc": 0.5336
+    },
+    "bkt": {
+      "mae": 0.2479,
+      "delta": 0.0013,
+      "ci": 0.0041,
+      "band_accuracy": 0.465,
+      "auc": 0.5306
+    },
+    "bkt+weak": {
+      "mae": 0.2287,
+      "delta": -0.018,
+      "ci": 0.0068,
+      "band_accuracy": 0.4985,
+      "auc": 0.5288
+    }
+  },
+  "mit_7_016_intro_biology/2": {
+    "course": {
+      "mae": 0.2306,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4941,
+      "auc": 0.5283
+    },
+    "course+weak, before X11": {
+      "mae": 0.214,
+      "delta": -0.0166,
+      "ci": 0.0054,
+      "band_accuracy": 0.5213,
+      "auc": 0.5264
+    },
+    "course+weak": {
+      "mae": 0.2148,
+      "delta": -0.0158,
+      "ci": 0.0053,
+      "band_accuracy": 0.5206,
+      "auc": 0.5289
+    },
+    "course+weak+cap": {
+      "mae": 0.216,
+      "delta": -0.0146,
+      "ci": 0.0053,
+      "band_accuracy": 0.5185,
+      "auc": 0.5269
+    },
+    "bkt": {
+      "mae": 0.2311,
+      "delta": 0.0005,
+      "ci": 0.0039,
+      "band_accuracy": 0.4616,
+      "auc": 0.5245
+    },
+    "bkt+weak": {
+      "mae": 0.2176,
+      "delta": -0.013,
+      "ci": 0.0055,
+      "band_accuracy": 0.4877,
+      "auc": 0.518
+    }
+  },
+  "mit_7_03_genetics/1": {
+    "course": {
+      "mae": 0.2493,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.466,
+      "auc": 0.5364
+    },
+    "course+weak, before X11": {
+      "mae": 0.2306,
+      "delta": -0.0187,
+      "ci": 0.0069,
+      "band_accuracy": 0.5014,
+      "auc": 0.5353
+    },
+    "course+weak": {
+      "mae": 0.2308,
+      "delta": -0.0185,
+      "ci": 0.007,
+      "band_accuracy": 0.5035,
+      "auc": 0.5315
+    },
+    "course+weak+cap": {
+      "mae": 0.2354,
+      "delta": -0.0139,
+      "ci": 0.0069,
+      "band_accuracy": 0.4922,
+      "auc": 0.5327
+    },
+    "bkt": {
+      "mae": 0.2506,
+      "delta": 0.0013,
+      "ci": 0.0038,
+      "band_accuracy": 0.455,
+      "auc": 0.5229
+    },
+    "bkt+weak": {
+      "mae": 0.2339,
+      "delta": -0.0154,
+      "ci": 0.0073,
+      "band_accuracy": 0.4856,
+      "auc": 0.5239
+    }
+  },
+  "mit_7_03_genetics/2": {
+    "course": {
+      "mae": 0.252,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4228,
+      "auc": 0.5288
+    },
+    "course+weak, before X11": {
+      "mae": 0.2378,
+      "delta": -0.0142,
+      "ci": 0.0058,
+      "band_accuracy": 0.4452,
+      "auc": 0.5226
+    },
+    "course+weak": {
+      "mae": 0.2376,
+      "delta": -0.0144,
+      "ci": 0.0058,
+      "band_accuracy": 0.446,
+      "auc": 0.5208
+    },
+    "course+weak+cap": {
+      "mae": 0.2413,
+      "delta": -0.0107,
+      "ci": 0.0055,
+      "band_accuracy": 0.4373,
+      "auc": 0.515
+    },
+    "bkt": {
+      "mae": 0.2553,
+      "delta": 0.0033,
+      "ci": 0.0043,
+      "band_accuracy": 0.3983,
+      "auc": 0.524
+    },
+    "bkt+weak": {
+      "mae": 0.2379,
+      "delta": -0.0141,
+      "ci": 0.0061,
+      "band_accuracy": 0.4333,
+      "auc": 0.5126
+    }
+  },
+  "mit_hst035_pathology/1": {
+    "course": {
+      "mae": 0.2707,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.3708,
+      "auc": 0.5466
+    },
+    "course+weak, before X11": {
+      "mae": 0.2519,
+      "delta": -0.0188,
+      "ci": 0.0076,
+      "band_accuracy": 0.3949,
+      "auc": 0.5432
+    },
+    "course+weak": {
+      "mae": 0.2508,
+      "delta": -0.0199,
+      "ci": 0.0076,
+      "band_accuracy": 0.3971,
+      "auc": 0.5398
+    },
+    "course+weak+cap": {
+      "mae": 0.2531,
+      "delta": -0.0176,
+      "ci": 0.0072,
+      "band_accuracy": 0.3971,
+      "auc": 0.5431
+    },
+    "bkt": {
+      "mae": 0.2926,
+      "delta": 0.0219,
+      "ci": 0.0031,
+      "band_accuracy": 0.3436,
+      "auc": 0.5447
+    },
+    "bkt+weak": {
+      "mae": 0.2716,
+      "delta": 0.001,
+      "ci": 0.0075,
+      "band_accuracy": 0.3692,
+      "auc": 0.5379
+    }
+  },
+  "mit_hst035_pathology/2": {
+    "course": {
+      "mae": 0.2697,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.3772,
+      "auc": 0.5471
+    },
+    "course+weak, before X11": {
+      "mae": 0.2504,
+      "delta": -0.0193,
+      "ci": 0.0077,
+      "band_accuracy": 0.403,
+      "auc": 0.5438
+    },
+    "course+weak": {
+      "mae": 0.2497,
+      "delta": -0.0199,
+      "ci": 0.0078,
+      "band_accuracy": 0.4047,
+      "auc": 0.5411
+    },
+    "course+weak+cap": {
+      "mae": 0.2518,
+      "delta": -0.0178,
+      "ci": 0.0075,
+      "band_accuracy": 0.404,
+      "auc": 0.5447
+    },
+    "bkt": {
+      "mae": 0.2919,
+      "delta": 0.0222,
+      "ci": 0.0032,
+      "band_accuracy": 0.3475,
+      "auc": 0.5451
+    },
+    "bkt+weak": {
+      "mae": 0.2704,
+      "delta": 0.0007,
+      "ci": 0.0077,
+      "band_accuracy": 0.3746,
+      "auc": 0.5394
+    }
+  },
+  "mit_hst151_pharmacology/1": {
+    "course": {
+      "mae": 0.2118,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.5701,
+      "auc": 0.5329
+    },
+    "course+weak, before X11": {
+      "mae": 0.1994,
+      "delta": -0.0124,
+      "ci": 0.0048,
+      "band_accuracy": 0.5909,
+      "auc": 0.5362
+    },
+    "course+weak": {
+      "mae": 0.1979,
+      "delta": -0.0139,
+      "ci": 0.0048,
+      "band_accuracy": 0.5919,
+      "auc": 0.5305
+    },
+    "course+weak+cap": {
+      "mae": 0.2008,
+      "delta": -0.011,
+      "ci": 0.0047,
+      "band_accuracy": 0.5851,
+      "auc": 0.5355
+    },
+    "bkt": {
+      "mae": 0.2132,
+      "delta": 0.0014,
+      "ci": 0.0039,
+      "band_accuracy": 0.5356,
+      "auc": 0.5114
+    },
+    "bkt+weak": {
+      "mae": 0.1972,
+      "delta": -0.0146,
+      "ci": 0.0048,
+      "band_accuracy": 0.5696,
+      "auc": 0.5286
+    }
+  },
+  "mit_hst151_pharmacology/2": {
+    "course": {
+      "mae": 0.2847,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.3384,
+      "auc": 0.5445
+    },
+    "course+weak, before X11": {
+      "mae": 0.265,
+      "delta": -0.0196,
+      "ci": 0.0073,
+      "band_accuracy": 0.3721,
+      "auc": 0.5316
+    },
+    "course+weak": {
+      "mae": 0.2667,
+      "delta": -0.018,
+      "ci": 0.0076,
+      "band_accuracy": 0.3745,
+      "auc": 0.5303
+    },
+    "course+weak+cap": {
+      "mae": 0.2676,
+      "delta": -0.0171,
+      "ci": 0.0078,
+      "band_accuracy": 0.37,
+      "auc": 0.5316
+    },
+    "bkt": {
+      "mae": 0.2924,
+      "delta": 0.0077,
+      "ci": 0.0031,
+      "band_accuracy": 0.3275,
+      "auc": 0.5385
+    },
+    "bkt+weak": {
+      "mae": 0.2765,
+      "delta": -0.0082,
+      "ci": 0.0077,
+      "band_accuracy": 0.3561,
+      "auc": 0.5325
+    }
+  },
+  "mit_res_6_007_signals/1": {
+    "course": {
+      "mae": 0.2444,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4635,
+      "auc": 0.5287
+    },
+    "course+weak, before X11": {
+      "mae": 0.2303,
+      "delta": -0.014,
+      "ci": 0.0065,
+      "band_accuracy": 0.4841,
+      "auc": 0.5275
+    },
+    "course+weak": {
+      "mae": 0.2326,
+      "delta": -0.0118,
+      "ci": 0.0065,
+      "band_accuracy": 0.4795,
+      "auc": 0.5273
+    },
+    "course+weak+cap": {
+      "mae": 0.2355,
+      "delta": -0.0088,
+      "ci": 0.0067,
+      "band_accuracy": 0.4766,
+      "auc": 0.5244
+    },
+    "bkt": {
+      "mae": 0.2506,
+      "delta": 0.0062,
+      "ci": 0.0035,
+      "band_accuracy": 0.4342,
+      "auc": 0.5256
+    },
+    "bkt+weak": {
+      "mae": 0.2365,
+      "delta": -0.0078,
+      "ci": 0.0068,
+      "band_accuracy": 0.4627,
+      "auc": 0.5224
+    }
+  },
+  "mit_res_6_007_signals/2": {
+    "course": {
+      "mae": 0.2578,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4278,
+      "auc": 0.5215
+    },
+    "course+weak, before X11": {
+      "mae": 0.2385,
+      "delta": -0.0193,
+      "ci": 0.0069,
+      "band_accuracy": 0.4617,
+      "auc": 0.5204
+    },
+    "course+weak": {
+      "mae": 0.2372,
+      "delta": -0.0206,
+      "ci": 0.007,
+      "band_accuracy": 0.466,
+      "auc": 0.5184
+    },
+    "course+weak+cap": {
+      "mae": 0.2403,
+      "delta": -0.0175,
+      "ci": 0.0069,
+      "band_accuracy": 0.4569,
+      "auc": 0.5183
+    },
+    "bkt": {
+      "mae": 0.2682,
+      "delta": 0.0104,
+      "ci": 0.0037,
+      "band_accuracy": 0.4033,
+      "auc": 0.5255
+    },
+    "bkt+weak": {
+      "mae": 0.2456,
+      "delta": -0.0121,
+      "ci": 0.0073,
+      "band_accuracy": 0.4446,
+      "auc": 0.5205
+    }
+  }
+}

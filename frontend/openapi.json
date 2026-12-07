@@ -3597,6 +3597,53 @@
         }
       }
     },
+    "/api/v2/courses/{course_id}/model-endpoints/system": {
+      "get": {
+        "tags": [
+          "model-endpoints"
+        ],
+        "summary": "List System For Course",
+        "description": "The system connections a course may choose in its settings (the settings check them again).",
+        "operationId": "course_system_model_endpoints_list",
+        "parameters": [
+          {
+            "name": "course_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Course Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SystemEndpointBrief"
+                  },
+                  "title": "Response Course System Model Endpoints List"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/courses/{course_id}/model-endpoints/{endpoint_id}": {
       "patch": {
         "tags": [
@@ -15118,6 +15165,49 @@
         ],
         "title": "SystemChoices",
         "description": "What the admin page may offer: the registered checkers (the required ones cannot be switched off), the\nregistered knowledge models and every course type (privacy profile) of this deployment."
+      },
+      "SystemEndpointBrief": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ollama",
+              "openai_compat",
+              "openai_responses"
+            ],
+            "title": "Kind"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "trust": {
+            "type": "string",
+            "enum": [
+              "trusted_local",
+              "external"
+            ],
+            "title": "Trust"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "model",
+          "trust"
+        ],
+        "title": "SystemEndpointBrief",
+        "description": "A system connection as a course's instructors see it, to choose it in the course settings: no address\nand nothing about the key (the admin manages it)."
       },
       "SystemSettingsIn": {
         "properties": {

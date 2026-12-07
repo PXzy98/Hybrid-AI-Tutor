@@ -37,6 +37,16 @@ class EndpointOut(BaseModel):
     reasoning: Reasoning
 
 
+class SystemEndpointBrief(BaseModel):
+    """A system connection as a course's instructors see it, to choose it in the course settings: no address
+    and nothing about the key (the admin manages it)."""
+    id: int
+    name: str
+    kind: Literal["ollama", "openai_compat", "openai_responses"]
+    model: str
+    trust: Literal["trusted_local", "external"]
+
+
 class EndpointIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     kind: Literal["ollama", "openai_compat", "openai_responses"]
@@ -153,6 +163,14 @@ async def test_system(request: Request, endpoint_id: int, user: Admin):
 def list_course(request: Request, access: CourseInstructor):
     return [_out(v) for v in registry.list_endpoints(request.app.state.services.engine,
                                                      course_id=access.course.id)]
+
+
+@router.get("/courses/{course_id}/model-endpoints/system", response_model=list[SystemEndpointBrief],
+            operation_id="course_system_model_endpoints_list")
+def list_system_for_course(request: Request, access: CourseInstructor):
+    """The system connections a course may choose in its settings (the settings check them again)."""
+    return [SystemEndpointBrief(id=v.id, name=v.name, kind=v.kind, model=v.model, trust=v.trust)
+            for v in registry.list_endpoints(request.app.state.services.engine, course_id=None)]
 
 
 @router.post("/courses/{course_id}/model-endpoints", response_model=EndpointOut, status_code=201,

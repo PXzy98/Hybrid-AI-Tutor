@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AskResponse } from "../api/endpoints";
-import { PageHeader } from "../components/common";
+import { Loading, PageHeader } from "../components/common";
 import { Table } from "../components/ui/table";
 import { I18nProvider } from "../i18n";
 import { documentTitle } from "../lib/useDocumentTitle";
@@ -38,6 +38,20 @@ describe("document title", () => {
     renderApp("/courses/1/quizzes");
     // the course page is loaded on demand (T16); under a full parallel run that can take over a second
     await vi.waitFor(() => expect(document.title).toBe("Quizzes · ECE 1000 · ScholarMind AI"), { timeout: 5000 });
+  });
+
+  it("says a page is loading, and a course that does not exist, instead of keeping the previous title", async () => {
+    document.title = "Chat · ECE 1000 · ScholarMind AI";
+    const loading = render(<I18nProvider lang="en"><Loading page /></I18nProvider>);
+    expect(document.title).toBe("Loading… · ScholarMind AI");
+    loading.unmount();
+    document.title = "Chat · ECE 1000 · ScholarMind AI";
+    render(<I18nProvider lang="en"><Loading /></I18nProvider>);  // a section loading inside a page keeps its title
+    expect(document.title).toBe("Chat · ECE 1000 · ScholarMind AI");
+
+    mockApi(studentRoutes());
+    renderApp("/courses/99/quizzes");
+    await vi.waitFor(() => expect(document.title).toBe("Course not available · ScholarMind AI"), { timeout: 5000 });
   });
 
   it("a section header mounted later keeps the course page's title", () => {

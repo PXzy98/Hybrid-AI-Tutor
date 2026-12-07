@@ -1,0 +1,43 @@
+{
+  "model": "Qwen3.5-9B",
+  "repeat": 1,
+  "questions": 107,
+  "by_kind": {
+    "first": 25,
+    "follow_up": 47,
+    "belief": 22,
+    "confused": 10,
+    "off_topic": 3
+  },
+  "failed_calls": 0,
+  "kc_top1_self_contained": 0.877,
+  "kc_none_self_contained": 0.018,
+  "kc_top1_follow_up": 0.723,
+  "kc_none_follow_up": 0.043,
+  "off_topic_no_kc": 1.0,
+  "misconception_precision": 1.0,
+  "misconception_recall": 1.0,
+  "confusion_precision": 0.833,
+  "confusion_recall": 1.0,
+  "follow_ups_read_as_confusion": 0.021,
+  "weak_before_x11": {
+    "updates": 37,
+    "warranted": 31,
+    "precision": 0.838,
+    "confusion": "9/15",
+    "misconception": "22/22",
+    "capped_updates": 29,
+    "capped_precision": 0.862
+  },
+  "weak_x11": {
+    "updates": 33,
+    "warranted": 30,
+    "precision": 0.909,
+    "confusion": "8/11",
+    "misconception": "22/22",
+    "capped_updates": 26,
+    "capped_precision": 0.962
+  },
+  "latency_p50_s": 0.867,
+  "latency_p95_s": 1.097
+}

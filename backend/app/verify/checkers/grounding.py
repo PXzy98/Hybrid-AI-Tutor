@@ -2,8 +2,11 @@
 
 Heuristic: an answer sentence counts as supported when at least 20% of its content words appear in one
 passage. If fewer than half of the sentences are supported, warn. A missing source or unsupported
-numeric claim warns rather than being labelled as verified. A reviewed misconception note appended by the
-restore step (Step 12) is catalog text, not generated text, so it is not checked.
+numeric claim warns rather than being labelled as verified; this also catches course details the local model
+adds to its examples ("Lecture 21 is on November 10th", browser test finding M1). Citation markers and list
+numbers are not numeric claims (G1-98: they made the numeric check warn on most answers). A reviewed
+misconception note appended by the restore step (Step 12) is catalog text, not generated text, so it is not
+checked.
 """
 
 import re
@@ -24,6 +27,14 @@ could should may might their there they them then than what when where which who
 more most less much many also into onto over under about after before because while does did done its
 our out own same such too very just only both each few other these those here been being""".split()
 )
+# not claims: citation markers ("[1]", "[2, 3]") and list or step numbers ("1.", "2)", "**3.**", "Step 4:")
+CITATION = re.compile(r"\[\d+(?:\s*[,–-]\s*\d+)*\]")
+LIST_NUMBER = re.compile(r"^\s*(?:[#>*-]+\s*)*(?:\*\*)?(?:step\s+)?\d+[.):](?:\*\*)?(?=\s|$)", re.I | re.M)
+
+
+def claim_text(answer: str) -> str:
+    """The answer without the numbers that only number a list or cite the material."""
+    return LIST_NUMBER.sub("", CITATION.sub("", answer))
 
 
 def content_words(text: str) -> set[str]:
@@ -60,7 +71,7 @@ class GroundingChecker:
         records = evidence_from_chunks(ctx.passages)
         missing_numbers = sum(
             check_numeric_claim(sentence, records).status == "numeric_evidence_missing"
-            for sentence in re.split(r"(?<=[.!?])\s+|\n+", generated)
+            for sentence in re.split(r"(?<=[.!?])\s+|\n+", claim_text(generated))
             if sentence.strip()
         )
         if missing_numbers:

@@ -49,7 +49,7 @@ export default function Members({ course }: { course: Course }) {
       <Card>
         <CardHeader><CardTitle>{t("members.title", { n: members.data?.length ?? 0 })}</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <Table label={t("members.title", { n: members.data?.length ?? 0 })}>
             <TableHeader><TableRow>
               <TableHead>{t("members.name")}</TableHead><TableHead>{t("members.email")}</TableHead>
               <TableHead>{t("members.role")}</TableHead><TableHead>{t("members.status")}</TableHead>

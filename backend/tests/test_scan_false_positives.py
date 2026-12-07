@@ -81,6 +81,17 @@ def test_student_numbers_still_block(text):
     assert "STUDENT_ID" in _blocking("general", text)
 
 
+@pytest.mark.parametrize("text", [
+    "my SIN is 123 456 789",
+    "SIN: 123-456-789",
+    "social insurance number 046454286",
+    "NAS 123 456 789",
+])
+def test_social_insurance_numbers_still_block(text):
+    # nine digits in a row are also a student number; either finding blocks the text
+    assert {"ID_NUMBER", "STUDENT_ID"} & set(_blocking("general", text))
+
+
 @pytest.mark.parametrize(("text", "kind"), [
     # a grade or a health detail next to a direct identifier of the student
     ("Extension request from student 300418277: I was sick with the flu last week.", "HEALTH_DETAIL"),

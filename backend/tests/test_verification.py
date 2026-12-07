@@ -139,6 +139,43 @@ def test_grounding(services):
     assert result.status == "warn" and result.detail.startswith("0% of 2")
 
 
+SYLLABUS = ["Problem set 3 is due on March 14 at 5 pm. Lecture 9 covers the extra water that salt makes the "
+            "body hold and the pressure it puts on blood vessels."]
+
+
+@pytest.mark.parametrize("answer", [
+    # details the model adds to an example (browser test finding M1) are numbers in no passage
+    "Salt makes the body hold extra water. For example, Lecture 21 on November 10th covers blood vessels.",
+    "Salt makes the body hold extra water. Problem set 4 asks about the pressure in blood vessels.",
+    "Salt makes the body hold extra water. Hand in problem set 3 by 11/20 at 9 am for the blood vessels.",
+    "Salt makes the body hold extra water. Lecture 2 explains the pressure inside blood vessels.",
+])
+def test_grounding_warns_on_course_details_in_no_passage(services, answer):
+    result = GroundingChecker(services).check(make_ctx(answer, passages=SYLLABUS))
+    assert result.status == "warn" and "numeric claims" in result.detail
+
+
+def test_grounding_passes_course_details_from_the_material(services):
+    answer = ("Problem set 3 is due on March 14 at 5 pm [1]. Lecture 9 covers the extra water salt makes the "
+              "body hold.")
+    assert GroundingChecker(services).check(make_ctx(answer, passages=SYLLABUS)).status == "pass"
+
+
+@pytest.mark.parametrize("answer", [
+    # G1-98: "[2]" and "3." were numeric claims absent from every passage, so nearly every answer warned
+    "1. Eating salt makes the body hold extra water [1].\n2. That extra water raises the pressure inside "
+    "blood vessels [1], [2].",
+    "**1.** Eating salt makes the body hold extra water [1, 2].\n### 2. Pressure\nStep 3: that extra water "
+    "raises the pressure inside blood vessels.",
+])
+def test_grounding_does_not_count_citations_and_list_numbers_as_numeric_claims(services, answer):
+    material = ["Salt makes the body hold extra water, which raises the pressure inside blood vessels."]
+    assert GroundingChecker(services).check(make_ctx(answer, passages=material)).status == "pass"
+    invented = answer + "\n3. About 45 percent of the extra water stays in blood vessels [1]."
+    result = GroundingChecker(services).check(make_ctx(invented, passages=material))
+    assert result.status == "warn" and "1 sentence(s) have numeric claims" in result.detail
+
+
 # ------------------------------------------------------------------------------ leak checks
 def cloud_ctx(question, raw=None):
     ctx = make_ctx(question=raw or question)

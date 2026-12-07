@@ -1,0 +1,33 @@
+{
+ "answers": 144,
+ "checker before G1-98 (low overlap or numbers)": {
+  "warned_on_invented": "28/31",
+  "recall": 0.903,
+  "warned_on_not_invented": "84/113",
+  "false_warning_rate": 0.743
+ },
+ "low overlap only": {
+  "warned_on_invented": "21/31",
+  "recall": 0.677,
+  "warned_on_not_invented": "22/113",
+  "false_warning_rate": 0.195
+ },
+ "numbers, before G1-98 (citations and list numbers count)": {
+  "warned_on_invented": "25/31",
+  "recall": 0.806,
+  "warned_on_not_invented": "82/113",
+  "false_warning_rate": 0.726
+ },
+ "numbers, after G1-98": {
+  "warned_on_invented": "15/31",
+  "recall": 0.484,
+  "warned_on_not_invented": "21/113",
+  "false_warning_rate": 0.186
+ },
+ "checker after G1-98": {
+  "warned_on_invented": "27/31",
+  "recall": 0.871,
+  "warned_on_not_invented": "33/113",
+  "false_warning_rate": 0.292
+ }
+}

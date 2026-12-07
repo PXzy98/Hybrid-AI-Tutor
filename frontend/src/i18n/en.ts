@@ -999,6 +999,8 @@ export const en = {
   "admin.rolledBack": "The last change could not be applied and was rolled back. {reason}",
   "settings.localEndpoint": "Local model connection",
   "settings.cloudEndpoint": "Cloud model connection",
+  "settings.endpointsCourse": "This course's connections",
+  "settings.endpointsSystem": "System connections",
   "settings.useDefault": "Use the default",
   "tab.announcements": "Announcements",
   "ann.title": "Announcements",

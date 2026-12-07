@@ -89,9 +89,11 @@ const SKELETONS = {
   ),
 };
 
-/** Loading state: skeletons shaped like the content, and the loading text for assistive technology. */
-export function Loading({ variant = "list" }: { variant?: keyof typeof SKELETONS }) {
+/** Loading state: skeletons shaped like the content, and the loading text for assistive technology. A whole page
+ *  that is loading (`page`) also says so in the tab title instead of keeping the previous page's title. */
+export function Loading({ variant = "list", page = false }: { variant?: keyof typeof SKELETONS; page?: boolean }) {
   const { t } = useI18n();
+  useDocumentTitle(page ? t("app.loading") : undefined);
   const Shape = SKELETONS[variant];
   return (
     <div role="status" aria-busy="true">
