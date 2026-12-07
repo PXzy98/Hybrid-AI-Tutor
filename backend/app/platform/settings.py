@@ -97,6 +97,12 @@ def _known_knowledge_models() -> list[str]:
     return knowledge_models.names()
 
 
+# the level limits in plain words (the admin page translates these sentences; ACC m-24)
+LEVEL_ORDER = "the basic level must end below the start of the advanced level, both between 0 and 1"
+LEVEL_BUFFER_RANGE = "the level buffer must be between 0 and 0.2"
+LEVEL_BAND_WIDTH = "the intermediate level must be at least twice as wide as the level buffer"
+
+
 def _between(name: str, value, low: float, high: float) -> None:
     if value is not None and not (isinstance(value, int | float) and low <= value <= high):
         raise SettingsError(f"{name} must be between {low} and {high}")
@@ -124,7 +130,9 @@ def validate_system(values: dict) -> dict:
         raise SettingsError("default_routing_method must be lr or svm")
     for name in ("level_basic_below", "level_advanced_above"):
         _between(name, out.get(name), 0, 1)
-    _between("level_hysteresis", out.get("level_hysteresis"), 0, 0.2)
+    if out.get("level_hysteresis") is not None and not (
+            isinstance(out["level_hysteresis"], int | float) and 0 <= out["level_hysteresis"] <= 0.2):
+        raise SettingsError(LEVEL_BUFFER_RANGE)
     if out.get("weak_evidence") is not None and not isinstance(out["weak_evidence"], bool):
         raise SettingsError("weak_evidence must be true or false")
     for name in ("local_llm_url", "local_llm_model"):  # an emptied field means the deployment's value (Q6)
@@ -278,19 +286,20 @@ class SettingsService:
 
     # --------------------------------------------------------------------------------------- write
     def check_levels(self, values: dict) -> None:
-        """The level thresholds as they will apply (null = config default) must still be ordered."""
-        from app.core.config import LevelsConfig
-
+        """The level thresholds as they will apply (null = config default) must still be ordered, and the
+        intermediate band must be at least twice the buffer wide: a level only changes a buffer past a
+        boundary, so a narrower band is one a student can hardly stay in."""
         base = self.base.learner.levels
-        try:
-            LevelsConfig(basic_below=base.basic_below if values.get("level_basic_below") is None
-                         else values["level_basic_below"],
-                         advanced_above=base.advanced_above if values.get("level_advanced_above") is None
-                         else values["level_advanced_above"],
-                         hysteresis=base.hysteresis if values.get("level_hysteresis") is None
-                         else values["level_hysteresis"])
-        except ValueError as e:
-            raise SettingsError("need 0 < level_basic_below < level_advanced_above < 1") from e
+        pick = lambda name, default: default if values.get(name) is None else values[name]  # noqa: E731
+        basic = pick("level_basic_below", base.basic_below)
+        advanced = pick("level_advanced_above", base.advanced_above)
+        buffer = pick("level_hysteresis", base.hysteresis)
+        if not 0 <= buffer <= 0.2:
+            raise SettingsError(LEVEL_BUFFER_RANGE)
+        if not 0 < basic < advanced < 1:
+            raise SettingsError(LEVEL_ORDER)
+        if advanced - basic < 2 * buffer - 1e-9:
+            raise SettingsError(LEVEL_BAND_WIDTH)
 
     def check_endpoints(self, values: dict, *, course_id: int | None) -> None:
         """A referenced connection exists, belongs to the system or this course, and a local one is trusted

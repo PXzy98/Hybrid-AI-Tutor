@@ -44,6 +44,12 @@ class AccountLocked(AccountError):
     pass
 
 
+class AccountDisabled(InvalidCredentials):
+    """The password is right but the account is deactivated. Only API v2 says so (a subclass, so API v1 and
+    other callers keep the generic refusal); a wrong password on a deactivated account stays generic, so the
+    answer tells nothing to someone who does not know the password."""
+
+
 class PasswordPolicyError(AccountError):
     pass
 
@@ -169,8 +175,12 @@ class AccountService:
                 raise InvalidCredentials() from None
         with self._db() as db:
             account = db.exec(select(Account).where(where)).first()
-            if account is None or not account.active:
+            if account is None:
                 passwords.burn_time(password)
+                raise InvalidCredentials()
+            if not account.active:
+                if passwords.verify_password(account.password_hash, password):
+                    raise AccountDisabled()
                 raise InvalidCredentials()
             now = utcnow()
             if account.locked_until and account.locked_until > now:

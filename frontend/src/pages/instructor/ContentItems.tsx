@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { api, type CheckItemFull, type Course, type Difficulty, type Kc, type Misconception } from "@/api/endpoints";
 import { ErrorNote } from "@/components/common";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,7 +66,11 @@ export function ItemsCard({ course }: { course: Course }) {
     },
     onSettled: () => void refresh(),
   });
-  const change = (ids: number[], to: "active" | "retired", done?: () => void) => {
+  const [confirm, confirmDialog] = useConfirm();
+  // retiring takes items out of every check for good, so it is asked first; publishing is not
+  const change = async (ids: number[], to: "active" | "retired", done?: () => void) => {
+    if (to === "retired" && !(await confirm({ title: t("confirm.retireItems", { count: ids.length }), body: t("confirm.retireItemsBody"),
+                                             action: t("content.retire"), destructive: true }))) return;
     setNotice("");
     setStatus.mutate({ ids, to }, { onSuccess: done });
   };
@@ -78,6 +83,7 @@ export function ItemsCard({ course }: { course: Course }) {
       <CardHeader><CardTitle>{t("content.items")}</CardTitle><CardDescription>{t("content.itemsHint")}</CardDescription></CardHeader>
       <CardContent className="space-y-4">
         <ErrorNote error={items.error ?? setStatus.error} />
+        {confirmDialog}
         {drafts > 0 && <p className="text-sm">{t("content.draftsWaiting", { count: drafts })}</p>}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="group" aria-label={t("content.filterItems")}>
           <div className="grid gap-1.5"><Label htmlFor="f-module">{t("content.module")}</Label>
@@ -158,7 +164,7 @@ export function ItemsCard({ course }: { course: Course }) {
         <ItemReviewDialog list={shown} id={reviewId} onId={setReviewId} kcById={kcById}
                           misconceptions={misconceptions.data ?? []} busy={setStatus.isPending} error={setStatus.error}
                           onChange={change} />
-        <AddItemForm course={course} kcs={kcs.data ?? []} misconceptions={misconceptions.data ?? []} onCreated={refresh} />
+        <AddItemForm course={course} kcs={(kcs.data ?? []).filter((k) => k.status !== "retired")} misconceptions={misconceptions.data ?? []} onCreated={refresh} />
       </CardContent>
     </Card>
   );

@@ -116,3 +116,11 @@ def test_only_the_admin_manages_student_accounts(world):
     assert anonymous.patch(target, json={"active": False}).status_code in (401, 403)
     assert anonymous.delete(target).status_code in (401, 403)
     assert _row(world, "bob")["active"] is True
+
+
+def test_the_list_names_the_courses_of_each_student(world):
+    """ACC m-26: the admin page shows the courses, not only how many."""
+    alice, bob = _row(world, "alice"), _row(world, "bob")
+    assert len(alice["course_codes"]) == alice["courses"] and len(bob["course_codes"]) == bob["courses"]
+    assert set(bob["course_codes"]) < set(alice["course_codes"])
+    assert alice["course_codes"] == sorted(alice["course_codes"])

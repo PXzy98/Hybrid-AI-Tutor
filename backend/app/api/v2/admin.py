@@ -10,7 +10,6 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import func
 from sqlmodel import Session, select
 
 from app.api.v2.errors import ApiError, ErrorCode
@@ -148,25 +147,30 @@ class AdminStudentOut(BaseModel):
     created_at: datetime
     last_login_at: datetime | None
     courses: int  # active course memberships
+    course_codes: list[str] = []  # the codes of those courses (added for the ACC test: the page lists them)
 
 
 class StudentPatch(BaseModel):
     active: bool
 
 
-def _student_out(a, courses: int) -> AdminStudentOut:
+def _student_out(a, codes: list[str]) -> AdminStudentOut:
     return AdminStudentOut(account_id=a.id, display_name=a.display_name, email=a.email, active=a.active,
                              must_change_password=a.must_change_password, created_at=a.created_at,
-                             last_login_at=a.last_login_at, courses=courses)
+                             last_login_at=a.last_login_at, courses=len(codes), course_codes=codes)
 
 
-def _memberships(request: Request) -> dict[int, int]:
+def _memberships(request: Request) -> dict[int, list[str]]:
+    """The codes of each student's active courses, in code order."""
+    out: dict[int, list[str]] = {}
     with Session(request.app.state.services.engine) as db:
-        rows = db.exec(select(CourseMember.account_id, func.count()).join(
+        rows = db.exec(select(CourseMember.account_id, Course.code).join(
             Course, Course.id == CourseMember.course_id).where(
             Course.status == "active", CourseMember.role == "student", CourseMember.status == "active",
-            CourseMember.account_id.is_not(None)).group_by(CourseMember.account_id)).all()
-    return dict(rows)
+            CourseMember.account_id.is_not(None)).order_by(Course.code)).all()
+    for account_id, code in rows:
+        out.setdefault(account_id, []).append(code)
+    return out
 
 
 def _student_error(e: AccountError) -> ApiError:
@@ -178,8 +182,8 @@ def _student_error(e: AccountError) -> ApiError:
 @router.get("/students", response_model=list[AdminStudentOut], operation_id="admin_students_list")
 def list_students(request: Request, _: Admin):
     """Every student account with its number of courses (V9: the accounts kept from term to term)."""
-    counts = _memberships(request)
-    return [_student_out(a, counts.get(a.id, 0)) for a in _accounts(request).list_students()]
+    codes = _memberships(request)
+    return [_student_out(a, codes.get(a.id, [])) for a in _accounts(request).list_students()]
 
 
 @router.patch("/students/{account_id}", response_model=AdminStudentOut,
@@ -190,7 +194,7 @@ def update_student(request: Request, account_id: int, body: StudentPatch, _: Adm
         account = _accounts(request).update_student(account_id, active=body.active)
     except AccountError as e:
         raise _student_error(e) from None
-    return _student_out(account, _memberships(request).get(account.id, 0))
+    return _student_out(account, _memberships(request).get(account.id, []))
 
 
 @router.post("/students/{account_id}/reset-password", response_model=TemporaryPasswordOut,

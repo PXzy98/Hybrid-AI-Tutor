@@ -2397,6 +2397,11 @@ export interface components {
             last_login_at: string | null;
             /** Courses */
             courses: number;
+            /**
+             * Course Codes
+             * @default []
+             */
+            course_codes?: string[];
         };
         /** AiDraftAcceptIn */
         AiDraftAcceptIn: {
@@ -6472,6 +6477,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MeOut"];
                 };
+            };
+            /** @description the password is right but the account is deactivated */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

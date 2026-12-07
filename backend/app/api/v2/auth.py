@@ -16,7 +16,7 @@ from app.api.v2.errors import ErrorCode, error
 from app.auth import csrf, ratelimit
 from app.auth import sessions as auth_sessions
 from app.auth.deps import CurrentUserDep
-from app.auth.service import AccountLocked, InvalidCredentials, PasswordPolicyError
+from app.auth.service import AccountDisabled, AccountLocked, InvalidCredentials, PasswordPolicyError
 from app.storage.models import Account, Course, CourseMember
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -88,6 +88,9 @@ def _login(services, response: Response, username: str, password: str):
     cfg = services.settings.auth
     try:
         account, token = services.accounts.login(username, password)
+    except AccountDisabled:
+        raise HTTPException(status.HTTP_403_FORBIDDEN,
+                            "this account is deactivated; ask an administrator to reactivate it") from None
     except InvalidCredentials:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, GENERIC_LOGIN_ERROR) from None
     except AccountLocked:
@@ -112,7 +115,8 @@ def get_csrf(request: Request, response: Response, services: ServicesDep):
 
 
 @router.post("/login", response_model=MeOut, operation_id="auth_login",
-             responses={429: {"description": "too many failed attempts"}})
+             responses={429: {"description": "too many failed attempts"},
+                        403: {"description": "the password is right but the account is deactivated"}})
 def login(body: LoginIn, request: Request, response: Response, services: ServicesDep):
     window, client = ratelimit.login_failures(request, services), ratelimit.client_address(request)
     wait = window.wait(client)

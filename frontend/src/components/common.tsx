@@ -20,6 +20,10 @@ function serverSentence(message: string, t: ReturnType<typeof useI18n>["t"]): st
     "options must differ": "error.optionsDiffer",
     "invalid username or password": "error.loginInvalid",
     "too many failed attempts; try again later": "error.loginLocked",
+    "this account is deactivated; ask an administrator to reactivate it": "error.accountDisabled",
+    "the basic level must end below the start of the advanced level, both between 0 and 1": "error.levelOrder",
+    "the level buffer must be between 0 and 0.2": "error.levelBuffer",
+    "the intermediate level must be at least twice as wide as the level buffer": "error.levelBand",
   };
   const key = fixed[message.toLowerCase()] as MessageKey | undefined;
   return key ? t(key) : null;

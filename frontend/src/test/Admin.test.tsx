@@ -4,6 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { COURSE, ME_INSTRUCTOR, ME_STUDENT, instructorRoutes, mockApi, reply, renderApp } from "./helpers";
 
+/** Presses the action of the confirmation dialog that opened last (ACC m-12). */
+async function confirmAction(user: ReturnType<typeof userEvent.setup>, name: string) {
+  const dialogs = await screen.findAllByRole("dialog");
+  await user.click(within(dialogs[dialogs.length - 1]).getByRole("button", { name }));
+}
+
+
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 const ME_ADMIN = { ...ME_INSTRUCTOR, account_id: 9, username: "ada", display_name: "Ada Admin", system_role: "admin" as const };
@@ -83,7 +90,10 @@ describe("system administration", () => {
   it("disables an account", async () => {
     const calls = mockApi(adminRoutes({ "PATCH /admin/instructors/2": (c: { body: unknown }) => ({ ...staff[1], ...(c.body as object) }) }));
     renderApp("/admin");
-    await userEvent.setup().click(await screen.findByRole("button", { name: "Deactivate Ida Instructor" }));
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Deactivate Ida Instructor" }));
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);  // asked first
+    await confirmAction(user, "Deactivate");
     await waitFor(() => expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ active: false }));
     expect(screen.getByRole("button", { name: "Deactivate Ada Admin" })).toBeDisabled(); // not your own account
   });
@@ -275,7 +285,9 @@ describe("course content", () => {
       "PATCH /courses/1/misconceptions/7": { id: 7, kc_id: 5, code: "MC1", statement: "Wrong idea", correction: "Right idea", status: "retired" },
     }));
     renderApp("/courses/1/content");
-    await userEvent.setup().click(await screen.findByRole("button", { name: "Retire MC1" }));
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Retire MC1" }));
+    await confirmAction(user, "Retire");
     await waitFor(() => expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ status: "retired" }));
   });
 
@@ -323,7 +335,9 @@ describe("course settings", () => {
       "POST /courses/1/archive": () => reply({ detail: "The course still has students. End the term first.", code: "conflict" }, 409),
     }));
     renderApp("/courses/1/settings");
-    await userEvent.setup().click(await screen.findByRole("button", { name: "Archive course" }));
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Archive course" }));
+    await confirmAction(user, "Archive course");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("The course was not archived. End the term first.");
     expect(alert).toHaveTextContent("The course still has students.");
@@ -511,7 +525,9 @@ describe("system settings with the lists of the deployment", () => {
     const group = await screen.findByRole("group", { name: "Answer checks" });
     const required = within(group).getByRole("checkbox", { name: "pii_leak (always on)" });
     expect(required).toBeChecked();
-    expect(required).toBeDisabled();
+    expect(required).toHaveAttribute("aria-disabled", "true");
+    await user.click(required);
+    expect(required).toBeChecked();  // cannot be unticked
     await user.click(within(group).getByRole("checkbox", { name: "citation" }));
     await user.selectOptions(screen.getByLabelText("Learner model"), "elo");
     expect(screen.getByRole("option", { name: "Deployment default (bkt)" })).toBeInTheDocument();

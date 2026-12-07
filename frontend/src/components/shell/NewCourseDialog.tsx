@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 import { api } from "@/api/endpoints";
 import { ErrorNote } from "@/components/common";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,8 @@ export default function NewCourseDialog() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ code: "", title: "", course_type: "general", term_label: "" });
   const types = useQuery({ queryKey: ["course-types"], queryFn: api.courseTypes, enabled: open });
+  // an empty list: the administrator turned course creation off (admin system settings)
+  const creationOff = types.data?.length === 0;
   const courseType = types.data?.includes(form.course_type) ? form.course_type : types.data?.[0] ?? form.course_type;
   const create = useMutation({
     mutationFn: () => api.createCourse({ ...form, course_type: courseType }),
@@ -54,6 +57,8 @@ export default function NewCourseDialog() {
             <DialogTitle>{t("course.new")}</DialogTitle>
             <DialogDescription>{t("course.newHint")}</DialogDescription>
           </DialogHeader>
+          {creationOff && <Alert variant="warning" role="status" icon>{t("course.creationOff")}</Alert>}
+          {!creationOff && (<>
           <div className="grid gap-1.5"><Label htmlFor="nc-code">{t("course.code")}</Label>
             <Input id="nc-code" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={form.code} onChange={set("code")} required /></div>
           <div className="grid gap-1.5"><Label htmlFor="nc-title">{t("course.title")}</Label>
@@ -66,7 +71,8 @@ export default function NewCourseDialog() {
           <div className="grid gap-1.5"><Label htmlFor="nc-term">{t("course.term")}</Label>
             <Input id="nc-term" value={form.term_label} onChange={set("term_label")} /></div>
           <ErrorNote error={create.error} />
-          <DialogFooter><Button type="submit" loading={create.isPending}>{t("course.create")}</Button></DialogFooter>
+          <DialogFooter><Button type="submit" loading={create.isPending} disabled={!types.data}>{t("course.create")}</Button></DialogFooter>
+          </>)}
         </form>
       </DialogContent>
     </Dialog>

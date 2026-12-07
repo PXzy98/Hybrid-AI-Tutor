@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useMe } from "@/auth";
 import { api, type Course, type ImportReport } from "@/api/endpoints";
 import { ErrorNote } from "@/components/common";
+import { useConfirm } from "@/components/ConfirmDialog";
 import ResetPasswordDialog from "@/components/ResetPasswordDialog";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,10 @@ export default function Members({ course }: { course: Course }) {
   const [temporary, setTemporary] = useState<{ name: string; password: string } | null>(null);
   const [pendingReset, setPendingReset] = useState<{ id: number; name: string } | null>(null);
   const remove = useMutation({ mutationFn: (id: number) => api.removeMember(course.id, id), onSuccess: refresh });
+  const [confirm, confirmDialog] = useConfirm();
+  const askRemove = async (id: number, name: string) => {
+    if (await confirm({ title: t("confirm.removeTitle", { name }), body: t("confirm.removeBody"), action: t("members.remove"), destructive: true })) remove.mutate(id);
+  };
   const reset = useMutation({
     mutationFn: async (m: { id: number; name: string }) => ({ name: m.name, password: (await api.resetMemberPassword(course.id, m.id)).temporary_password }),
     onSuccess: setTemporary,
@@ -44,6 +49,7 @@ export default function Members({ course }: { course: Course }) {
         </Alert>
       )}
       <ErrorNote error={members.error ?? remove.error ?? reset.error} />
+      {confirmDialog}
       <ResetPasswordDialog name={pendingReset?.name} onClose={() => setPendingReset(null)}
                            onConfirm={() => { if (pendingReset) reset.mutate(pendingReset); setPendingReset(null); }} />
       <Card>
@@ -58,7 +64,9 @@ export default function Members({ course }: { course: Course }) {
             <TableBody>
               {members.data?.map((m) => (
                 <TableRow key={m.id}>
-                  <TableCell className="font-medium">{m.display_name ?? m.username ?? "—"}</TableCell>
+                  {/* a pending row has no name: the class list's names are not stored, the student gives one when joining */}
+                  <TableCell className="font-medium">{m.display_name ?? m.username ?? (m.status === "pending"
+                    ? <span className="font-normal text-muted-foreground">{t("members.nameOnJoin")}</span> : "—")}</TableCell>
                   <TableCell>{m.email ?? "—"}</TableCell>
                   <TableCell>{t(`role.${m.role}`)}</TableCell>
                   <TableCell><Badge variant={m.status === "active" ? "success" : "secondary"}>{t(`members.status.${m.status}`)}</Badge></TableCell>
@@ -69,7 +77,7 @@ export default function Members({ course }: { course: Course }) {
                     {/* nobody removes themselves here; the server refuses it as well */}
                     {(m.account_id === null || m.account_id !== me.data?.account_id) && (
                       <Button type="button" size="sm" variant="outline" aria-label={t("members.removeFor", { name: m.display_name ?? m.email ?? "" })}
-                              onClick={() => remove.mutate(m.id)}>{t("members.remove")}</Button>
+                              onClick={() => void askRemove(m.id, m.display_name ?? m.email ?? "")}>{t("members.remove")}</Button>
                     )}
                   </TableCell>
                 </TableRow>

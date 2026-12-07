@@ -110,6 +110,15 @@ def _audit(db: Session, actor_id: int | None, action: str, course_id: int, detai
         db.add(AuditLog(account_id=actor_id, action=action, target=f"course:{course_id}", details=details))
 
 
+def _name_free(db: Session, course_id: int, name: str, kc_id: int | None = None) -> None:
+    """Two active KCs of a course may not share a name (case ignored), on create as on edit."""
+    q = select(Kc.name).where(Kc.course_id == course_id, Kc.status == "active")
+    if kc_id is not None:
+        q = q.where(Kc.id != kc_id)
+    if name.casefold() in {n.casefold() for n in db.exec(q).all()}:
+        raise CatalogConflict("another active KC of this course has this name")
+
+
 def _not_blank(value: str, what: str) -> None:
     if not value.strip():
         raise CatalogError(f"{what} cannot be empty")
@@ -244,6 +253,7 @@ class CatalogEditor:
                   definition: str = "", prerequisite_ids: list[int] = ()) -> tuple[Kc, list[int]]:
         with self._db() as db:
             _get(db, Module, course_id, module_id, "module")
+            _name_free(db, course_id, name.strip())
             kc = Kc(course_id=course_id, module_id=module_id, code=code.strip(), name=name.strip(),
                     definition=definition, difficulty=difficulty, status="active")
             db.add(kc)
@@ -271,10 +281,7 @@ class CatalogEditor:
                 if name in changes:
                     setattr(kc, name, changes[name].strip() if name == "name" else changes[name])
             if kc.status == "active" and ("name" in changes or "status" in changes):
-                others = db.exec(select(Kc.name).where(Kc.course_id == course_id, Kc.status == "active",
-                                                       Kc.id != kc.id)).all()
-                if kc.name.casefold() in {n.casefold() for n in others}:
-                    raise CatalogConflict("another active KC of this course has this name")
+                _name_free(db, course_id, kc.name, kc.id)
             db.add(kc)
             if "prerequisite_ids" in changes:
                 self._set_prerequisites(db, course_id, kc, changes["prerequisite_ids"])

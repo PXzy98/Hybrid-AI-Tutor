@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "@/api/client";
 import { api, type Course, type CourseSettings, type CourseValues } from "@/api/endpoints";
 import { ErrorNote, Loading, REQUIRED_LABEL, SaveHint, StatusText } from "@/components/common";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -86,6 +87,10 @@ function ArchiveCourse({ course }: { course: Course }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["courses"] }),
   });
   const refused = archive.error instanceof ApiError && archive.error.status === 409;
+  const [confirm, confirmDialog] = useConfirm();
+  const askArchive = async () => {
+    if (await confirm({ title: t("confirm.archiveTitle", { name: course.code }), body: t("archive.hint"), action: t("archive.button"), destructive: true })) archive.mutate();
+  };
   return (
     <Card>
       <CardHeader><CardTitle>{t("archive.title")}</CardTitle><CardDescription>{t("archive.hint")}</CardDescription></CardHeader>
@@ -94,7 +99,8 @@ function ArchiveCourse({ course }: { course: Course }) {
         <ErrorNote error={refused ? null : archive.error} />
         {course.status === "archived"
           ? <p className="text-sm text-muted-foreground">{t("archive.done")}</p>
-          : <Button type="button" variant="outline" onClick={() => archive.mutate()} loading={archive.isPending}>{t("archive.button")}</Button>}
+          : <Button type="button" variant="outline" onClick={() => void askArchive()} loading={archive.isPending}>{t("archive.button")}</Button>}
+        {confirmDialog}
       </CardContent>
     </Card>
   );
