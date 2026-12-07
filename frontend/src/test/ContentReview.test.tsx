@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { instructorRoutes, mockApi, renderApp } from "./helpers";
+import { instructorRoutes, mockApi, renderApp, reply } from "./helpers";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -113,6 +113,27 @@ describe("reviewing and publishing check items", () => {
     await waitFor(() => expect(screen.getByRole("dialog")).toHaveTextContent("No longer in the filtered list."));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Next/ }));
     expect(screen.getByRole("dialog")).toHaveTextContent("Review check item K2-q2");  // C, not A again
+  });
+
+  it("keeps a published item active in the dialog when retiring it fails (review of #247)", async () => {
+    let published = false;
+    mockApi(routes({
+      "GET /courses/1/check-items": () => ITEMS.map((it) => (published && it.id === 1 ? { ...it, status: "active" } : it)),
+      "PATCH /courses/1/check-items/1": (call: { body: unknown }) => {
+        if ((call.body as { status: string }).status === "retired") return reply({ detail: "The server is down." }, 500);
+        published = true;
+        return { ...ITEMS[0], status: "active" };
+      },
+    }));
+    renderApp("/courses/1/content");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Review K1-q1: What is resistance measured in?" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Publish" }));
+    await waitFor(() => expect(screen.getByRole("dialog")).toHaveTextContent("No longer in the filtered list."));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Retire" }));
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByText("The server is down.")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Retire" })).toBeInTheDocument();  // still active
   });
 
   it("tags a wrong option with a misconception of the item's KC and changes the level", async () => {

@@ -65,7 +65,10 @@ export function ItemsCard({ course }: { course: Course }) {
     },
     onSettled: () => void refresh(),
   });
-  const change = (ids: number[], to: "active" | "retired") => { setNotice(""); setStatus.mutate({ ids, to }); };
+  const change = (ids: number[], to: "active" | "retired", done?: () => void) => {
+    setNotice("");
+    setStatus.mutate({ ids, to }, { onSuccess: done });
+  };
   const toggle = (id: number) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const selectable = shown.filter((it) => it.status !== "retired");
   const allChosen = selectable.length > 0 && selectable.every((it) => selected.has(it.id));
@@ -153,7 +156,8 @@ export function ItemsCard({ course }: { course: Course }) {
           {items.data && all.length > 0 && shown.length === 0 && <li className="py-2 text-muted-foreground">{t("content.noItemsShown")}</li>}
         </ul>
         <ItemReviewDialog list={shown} id={reviewId} onId={setReviewId} kcById={kcById}
-                          misconceptions={misconceptions.data ?? []} busy={setStatus.isPending} onChange={change} />
+                          misconceptions={misconceptions.data ?? []} busy={setStatus.isPending} error={setStatus.error}
+                          onChange={change} />
         <AddItemForm course={course} kcs={kcs.data ?? []} misconceptions={misconceptions.data ?? []} onCreated={refresh} />
       </CardContent>
     </Card>
@@ -162,9 +166,10 @@ export function ItemsCard({ course }: { course: Course }) {
 
 /** One check item in full (all options, the correct one marked, the explanation, KC, level and misconception
  *  tags), with Previous / Next through the filtered list, so a set of drafts can be reviewed in one go. */
-function ItemReviewDialog({ list, id, onId, kcById, misconceptions, busy, onChange }: {
+function ItemReviewDialog({ list, id, onId, kcById, misconceptions, busy, error, onChange }: {
   list: CheckItemFull[]; id: number | null; onId: (id: number | null) => void; kcById: Map<number, Kc>;
-  misconceptions: Misconception[]; busy: boolean; onChange: (ids: number[], to: "active" | "retired") => void;
+  misconceptions: Misconception[]; busy: boolean; error: Error | null;
+  onChange: (ids: number[], to: "active" | "retired", done?: () => void) => void;
 }) {
   const { t } = useI18n();
   // the item stays open after Publish even when the status filter would now hide it: keep it until Next
@@ -183,6 +188,8 @@ function ItemReviewDialog({ list, id, onId, kcById, misconceptions, busy, onChan
     if (next) { setHeld(next); onId(next.id); }
   };
   const kc = item ? kcById.get(item.kc_id) : undefined;
+  // the held copy (shown once the status filter hides the item) changes only when the server accepted it
+  const setTo = (it: CheckItemFull, to: "active" | "retired") => onChange([it.id], to, () => setHeld({ ...it, status: to }));
   return (
     <Dialog open={id !== null && !!item} onOpenChange={(open) => { if (!open) onId(null); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
@@ -217,12 +224,13 @@ function ItemReviewDialog({ list, id, onId, kcById, misconceptions, busy, onChan
             </ol>
             <div><span className="font-medium">{t("content.explanation")}:</span> {item.explanation || <span className="text-muted-foreground">{t("content.noExplanation")}</span>}</div>
           </div>
+          <ErrorNote error={error} />
           <div className="flex flex-wrap items-center gap-2 border-t pt-3">
             <Button type="button" size="sm" variant="outline" disabled={!target(-1)} onClick={() => go(-1)}><ChevronLeft aria-hidden />{t("content.previous")}</Button>
             <Button type="button" size="sm" variant="outline" disabled={!target(1)} onClick={() => go(1)}>{t("content.next")}<ChevronRight aria-hidden /></Button>
             <span className="ml-auto flex gap-2">
-              {item.status === "draft" && <Button type="button" size="sm" disabled={busy} onClick={() => { setHeld({ ...item, status: "active" }); onChange([item.id], "active"); }}>{t("content.publish")}</Button>}
-              {item.status !== "retired" && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setHeld({ ...item, status: "retired" }); onChange([item.id], "retired"); }}>{t("content.retire")}</Button>}
+              {item.status === "draft" && <Button type="button" size="sm" disabled={busy} onClick={() => setTo(item, "active")}>{t("content.publish")}</Button>}
+              {item.status !== "retired" && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setTo(item, "retired")}>{t("content.retire")}</Button>}
             </span>
           </div>
         </>)}
