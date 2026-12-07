@@ -66,6 +66,7 @@ differs difference differences similar same versus
 # "why is that faster?": a demonstrative after these, with one word after it, is the subject of a predicate
 _COPULAS = frozenset("is was are were isn wasn aren weren does do did doesn didn".split())
 _WH = frozenset("what which who whose".split())
+_BE = frozenset("is was isn wasn s".split())  # "is it", "it is", "it's"
 
 
 def about_conversation(question: str) -> bool:
@@ -102,13 +103,14 @@ def _points_back(question: str, new: set[str]) -> bool:
     question after "is"/"does" is a predicate, not a noun it determines ("why is that faster?", but not "what
     is this theorem?"). A pronoun after a new word of
     the question itself points to that word ("what are arteries, and what do they carry?"), and "what does
-    it mean" points to nothing."""
+    it mean" and "why is it dark at night?" point to nothing."""
     words = [m.group().lower() for m in _WORD_RE.finditer(question)]
     for i, w in enumerate(words):
         if any(earlier in new for earlier in words[:i]):
             return False
         if w in PRONOUNS:
-            if w == "it" and i + 1 < len(words) and words[i + 1] in ("mean", "means", "meant"):
+            if w == "it" and (i + 1 < len(words) and words[i + 1] in ("mean", "means", "meant")
+                              or _dummy_it(words, i, new)):
                 continue
             return True
         if w in DEMONSTRATIVES:
@@ -117,3 +119,14 @@ def _points_back(question: str, new: set[str]) -> bool:
                     i + 2 == len(words) and i > 0 and words[i - 1] in _COPULAS and words[0] not in _WH):
                 return True
     return False
+
+
+def _dummy_it(words: list[str], i: int, new: set[str]) -> bool:
+    """"it" as the subject of "is" that stands for nothing: new content after its predicate ("why is it dark
+    at night?", "is it true that current flows?"). "Why is it faster?", "is it always true?" point back."""
+    if not (i > 0 and words[i - 1] in _BE) and not (i + 1 < len(words) and words[i + 1] in _BE):
+        return False
+    rest = words[i + 1:]
+    if rest and rest[0] in _BE:
+        rest = rest[1:]
+    return any(w in new for w in rest[1:])

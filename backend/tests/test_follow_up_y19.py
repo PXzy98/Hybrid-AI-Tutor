@@ -49,6 +49,7 @@ SEARCH = ["What is the difference between binary search and linear search?"]
     "Can you explain that more simply, with a small example?", "Can you give a real-world example of that?",
     "Explain it with an analogy.", "Why is that faster?", "Can you show that in code?",
     "What is its time complexity?", "Can you explain it in Python?", "Is that always true?",
+    "Why is it faster?", "Is it always true?",
 ])
 def test_a_pronoun_follow_up_may_add_a_few_words(question):
     """Acceptance M-6: a follow-up that points back with a pronoun may add up to two words of its own."""
@@ -66,6 +67,7 @@ def test_new_content_after_a_pointer_stays_self_contained(question):
 @pytest.mark.parametrize("question", [
     "What is a list?", "What is code?", "What is a table?",  # presentation words are content on their own
     "What is this theorem?", "Explain that algorithm.",  # a demonstrative before a new noun is a determiner
+    "Why is it dark at night?", "Is it true that current flows?",  # "it" that stands for nothing
 ])
 def test_review_of_249_these_stay_self_contained(question):
     assert not is_follow_up(question, ["What is binary search?"])
