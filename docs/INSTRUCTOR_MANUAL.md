@@ -113,7 +113,9 @@ On **Course content**:
 - **Misconceptions**: the wrong ideas the tutor watches for, each tied to a knowledge component with the
   correction the tutor gives (**Code**, **Knowledge component**, **The wrong idea**, **Correction**). **Edit**
   changes the wording; the code is fixed once created. Tag a check item option with a misconception so that a
-  student who picks it is noted as having that idea. Use **Retire** for one that is in use.
+  student who picks it is noted as having that idea. Use **Retire** for one that is in use. The bin icon
+  (**Delete misconception**, after a confirmation) removes one for good, but only while no check item option is
+  tagged with it and no student has a record of it; otherwise the page says to retire it instead.
 - **Import and export (YAML)**: **Export** gives the modules, KCs, check items and misconceptions as a ZIP of
   YAML files; **Import content** accepts the same layout, to seed a course or bring back a version reviewed
   offline. The report says how many modules, KCs, check items and misconceptions were created.
@@ -152,7 +154,9 @@ joins).
 - **Routing preference**: **Let the router decide**, **Prefer the local model** or **Prefer the cloud model**.
 - **Show routing steps in the student chat**.
 - **Local model connection** and **Cloud model connection**: which model answers. Keep the defaults unless your
-  administrator named another connection.
+  administrator named another connection. Each list has two groups: **This course's connections** (below) and
+  **System connections**, the ones the administrator set up for every course (shown with their model name).
+  A local list only offers trusted local connections, a cloud list only external ones.
 - **Model connections** (lower on the page): connections that only this course uses, for example the
   department's own model server or a cloud API with the course's own key. **Add connection**: **Name**, **Type**,
   **Address (URL)**, **Model**, **Trust level** and an optional **API key**; saving tests that the service answers.
@@ -374,8 +378,12 @@ says who does what each term.
 - **Local model URL** and **Local model name**: the model server used when a course has no connection of its
   own (empty: the deployment's value). **Default local connection** and **Default cloud connection**: a system
   connection (below) to use instead.
-- **Enabled course types**: the types offered in **New course** (section 2). Empty: every type. Existing courses
-  keep their type.
+- **Enabled course types**: tick the types offered in **New course** (section 2). All ticked: every type, also
+  types added later; none ticked turns course creation off. Existing courses keep their type.
+- **Answer checks**: the checks run on every answer before a student sees it, ticked from the deployment's list.
+  The privacy and safety checks are marked **(always on)** and cannot be unticked.
+- **Learner model**: how the tutor estimates a student's level, chosen from the deployment's models;
+  **Deployment default** keeps the value of the configuration file.
 Each field shows its default. Saving applies the change to every process of the server; while that runs the
 page says so and **Save** is disabled, and a change that cannot be applied is rolled back with the reason. If
 someone else saved first, you are asked to look at their change before saving again.
