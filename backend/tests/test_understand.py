@@ -1,6 +1,7 @@
 """Step 11: the understand step, weak evidence and implicit preference hints (design §5.1, §7.1, §11 E1)."""
 import json
 from contextlib import ExitStack
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -124,8 +125,16 @@ def test_check_question_follows_the_tagged_kc(dev):
     assert ask(api, "How can it lead to a stroke?")["check_item"]["kc_id"] == "HBP.4"
 
 
-def test_weak_evidence_is_off_by_default(dev):
+def test_weak_evidence_is_on_by_default(dev):
+    """X11: on by default since 2026-12-06; the switch stays in the admin settings."""
     api = dev()
+    api.understand_llm.replies = [reply(k=["HBP.1"], t="check_my_answer", c=True, m=["HBP.MC5"])]
+    ask(api, "I'm lost. The bottom number is when the heart stops, right?")
+    assert [r.kc_id for r in weak_rows(api)] == ["HBP.1"]
+
+
+def test_weak_evidence_can_be_turned_off(dev):
+    api = dev({"learner": {"weak_evidence": False}})
     api.understand_llm.replies = [reply(k=["HBP.1"], t="check_my_answer", c=True, m=["HBP.MC5"])]
     ask(api, "I'm lost. The bottom number is when the heart stops, right?")
     assert weak_rows(api) == []
@@ -137,8 +146,26 @@ def test_weak_evidence_is_capped_at_one_update_per_kc(dev):
     api.understand_llm.replies = [reply(k=["HBP.1", "HBP.2"], t="check_my_answer", c=True, m=["HBP.MC5"])]
     ask(api, "I'm lost. The bottom number is when the heart stops, right?")
     rows = weak_rows(api)
-    assert sorted(r.kc_id for r in rows) == ["HBP.1", "HBP.2"]
+    # X11: confusion counts only against the first KC, so HBP.2 gets nothing
+    assert [r.kc_id for r in rows] == ["HBP.1"]
     assert all(r.source == "understand" for r in rows)
+
+
+def test_weak_evidence_is_capped_at_one_update_per_kc_per_day(dev):
+    api = dev({"learner": {"weak_evidence": True}})
+    api.understand_llm.replies = [reply(k=["HBP.1"], t="definition", c=True)] * 2
+    ask(api, "I'm lost, what is systolic?")
+    ask(api, "Still lost: what is systolic pressure?")
+    assert [r.kc_id for r in weak_rows(api)] == ["HBP.1"]  # the second question changes nothing
+    # a day later it counts again
+    with Session(api.services.engine) as db:
+        for row in weak_rows(api):
+            row.created_at -= timedelta(hours=25)
+            db.add(row)
+        db.commit()
+    api.understand_llm.replies = [reply(k=["HBP.1"], t="definition", c=True)]
+    ask(api, "I'm lost again, what is systolic?")
+    assert len(weak_rows(api)) == 2
 
 
 def test_no_weak_evidence_without_consent(dev):

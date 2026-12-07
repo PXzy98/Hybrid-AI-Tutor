@@ -99,7 +99,7 @@ Design Day (2026-12-03). v7 section 0 is the open list; the guide's section 7.0 
 | X10, X10b biomedical engineering | merged (#180, #188): course type with its own routing heads and held-out set, health and engineering privacy rules | `app/privacy/profiles/biomedical_engineering.yaml`, `data/routing/models/biomedical_engineering/`, `eval/routing-bme/` |
 | X12 JSON schema in the instructions | merged (#186) | `app/llm/openai_compat.py` |
 | X8 drafts may write new examples | PR #213 in review | `app/instructor_ai/drafts.py`, `eval/x8-drafts/` |
-| X11 weak evidence | evaluated again (#182), stays off (`learner.weak_evidence: false`) | v6 section 4 |
+| X11 weak evidence | evaluated again on ECE/CS with vLLM; on by default since 2026-12-06 (first KC only, one weak update per KC per day; `eval/understand-tagging/courses/report.md`) | v6 section 4 |
 | V10 one container | merged (#185); production on AWS waits for Prof. Abbas (V10 to V12) | `deploy/single/` |
 | V13b capacity with the shipped limit 8 | merged (#183): 25 to 30 answers a minute at 32 students, 0 refused | `docs/GPU_COST.md` |
 | Z22, Z22c privacy tests | merged (#179, #184): fresh medical held-out set holdout6 | `eval/privacy-filter/` |

@@ -58,6 +58,7 @@ class RunConfig:
     name: str
     knowledge: str = "bkt"
     weak_evidence: bool = False
+    weak_cap_steps: int = 0  # X11: at most one weak update per KC in this many interactions (0: no cap)
     bkt: dict = field(default_factory=dict)  # overrides of learner.bkt_defaults (sensitivity sweep)
 
 
@@ -163,6 +164,9 @@ def run(base: Settings, content: ContentStore, topic: str, cfg: RunConfig, stude
     truncate_all(url)  # every configuration starts from empty learner tables
     engine = make_engine(url)
     learner = build_learner_model(settings, engine, content)
+    # no simulated time passes, so the facade's wall-clock cap would block every later weak update; the
+    # simulation applies its own cap in interactions (weak_cap_steps)
+    learner._weak_recently = lambda student_id, kc_id: False
     lv = settings.learner.levels
     kc_ids = [k.id for k in content.kcs(topic)]
     res = RunResult(config=cfg, mae_by_step=[[] for _ in range(interactions)])
@@ -173,6 +177,7 @@ def run(base: Settings, content: ContentStore, topic: str, cfg: RunConfig, stude
         diag = [(i.id, answer(rng, i, st)) for i in diagnostic_items(content, topic)]
         learner.apply_diagnostic(st.sid, topic, diag)
         student_errors = []
+        last_weak: dict[str, int] = {}  # KC -> step of its last weak update (the cap of X11)
         for step in range(interactions):
             for kc in kc_ids:  # forgetting
                 st.mastery[kc] *= 1 - FORGET
@@ -182,9 +187,12 @@ def run(base: Settings, content: ContentStore, topic: str, cfg: RunConfig, stude
             if cfg.weak_evidence and rng.random() < ASK_RATE \
                     and rng.random() < 0.15 + 0.45 * (1 - st.mastery[kc]):
                 tagged = rng.choice([k for k in kc_ids if k != kc]) if rng.random() < noise else kc
-                learner.observe_request(st.sid, [Evidence(kc_id=tagged, kind="weak", signal="confusion",
-                                                          source="understand")])
-                states = learner.knowledge.state(st.sid, kc_ids)
+                if not cfg.weak_cap_steps or step - last_weak.get(tagged, -cfg.weak_cap_steps) \
+                        >= cfg.weak_cap_steps:
+                    last_weak[tagged] = step
+                    learner.observe_request(st.sid, [Evidence(kc_id=tagged, kind="weak", signal="confusion",
+                                                              source="understand")])
+                    states = learner.knowledge.state(st.sid, kc_ids)
             item = choose_item(content, learner.repo, st.sid, kc, states[kc].level, learner.tracker.open_ids(st.sid))
             if item is None:  # everything answered "today": reuse the least recently answered item
                 answered = learner.repo.answered_items(st.sid)

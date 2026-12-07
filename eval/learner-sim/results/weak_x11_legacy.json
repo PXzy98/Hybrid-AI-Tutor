@@ -1,0 +1,222 @@
+{
+  "asthma": {
+    "course": {
+      "mae": 0.2565,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4159,
+      "auc": 0.5233
+    },
+    "course+weak, before X11": {
+      "mae": 0.2405,
+      "delta": -0.016,
+      "ci": 0.0104,
+      "band_accuracy": 0.4342,
+      "auc": 0.5256
+    },
+    "course+weak": {
+      "mae": 0.2423,
+      "delta": -0.0142,
+      "ci": 0.01,
+      "band_accuracy": 0.4299,
+      "auc": 0.5235
+    },
+    "course+weak+cap": {
+      "mae": 0.2458,
+      "delta": -0.0107,
+      "ci": 0.0093,
+      "band_accuracy": 0.4196,
+      "auc": 0.5179
+    },
+    "bkt": {
+      "mae": 0.2711,
+      "delta": 0.0146,
+      "ci": 0.0048,
+      "band_accuracy": 0.3992,
+      "auc": 0.5228
+    },
+    "bkt+weak": {
+      "mae": 0.2526,
+      "delta": -0.0039,
+      "ci": 0.0103,
+      "band_accuracy": 0.4165,
+      "auc": 0.5261
+    }
+  },
+  "high_blood_pressure": {
+    "course": {
+      "mae": 0.2484,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4423,
+      "auc": 0.5306
+    },
+    "course+weak, before X11": {
+      "mae": 0.2327,
+      "delta": -0.0157,
+      "ci": 0.0106,
+      "band_accuracy": 0.483,
+      "auc": 0.5158
+    },
+    "course+weak": {
+      "mae": 0.2291,
+      "delta": -0.0193,
+      "ci": 0.0104,
+      "band_accuracy": 0.4883,
+      "auc": 0.5019
+    },
+    "course+weak+cap": {
+      "mae": 0.2342,
+      "delta": -0.0142,
+      "ci": 0.0096,
+      "band_accuracy": 0.4818,
+      "auc": 0.5008
+    },
+    "bkt": {
+      "mae": 0.2571,
+      "delta": 0.0088,
+      "ci": 0.0042,
+      "band_accuracy": 0.4372,
+      "auc": 0.5259
+    },
+    "bkt+weak": {
+      "mae": 0.2337,
+      "delta": -0.0146,
+      "ci": 0.011,
+      "band_accuracy": 0.478,
+      "auc": 0.5065
+    }
+  },
+  "migraine": {
+    "course": {
+      "mae": 0.2538,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4258,
+      "auc": 0.5242
+    },
+    "course+weak, before X11": {
+      "mae": 0.2366,
+      "delta": -0.0173,
+      "ci": 0.0101,
+      "band_accuracy": 0.4452,
+      "auc": 0.5185
+    },
+    "course+weak": {
+      "mae": 0.2385,
+      "delta": -0.0153,
+      "ci": 0.0096,
+      "band_accuracy": 0.4441,
+      "auc": 0.5149
+    },
+    "course+weak+cap": {
+      "mae": 0.2412,
+      "delta": -0.0126,
+      "ci": 0.0089,
+      "band_accuracy": 0.4394,
+      "auc": 0.51
+    },
+    "bkt": {
+      "mae": 0.2703,
+      "delta": 0.0165,
+      "ci": 0.0044,
+      "band_accuracy": 0.4031,
+      "auc": 0.5249
+    },
+    "bkt+weak": {
+      "mae": 0.2524,
+      "delta": -0.0014,
+      "ci": 0.01,
+      "band_accuracy": 0.424,
+      "auc": 0.5191
+    }
+  },
+  "pneumonia": {
+    "course": {
+      "mae": 0.253,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4224,
+      "auc": 0.5217
+    },
+    "course+weak, before X11": {
+      "mae": 0.2365,
+      "delta": -0.0165,
+      "ci": 0.0098,
+      "band_accuracy": 0.4449,
+      "auc": 0.5175
+    },
+    "course+weak": {
+      "mae": 0.2382,
+      "delta": -0.0148,
+      "ci": 0.0091,
+      "band_accuracy": 0.4385,
+      "auc": 0.5216
+    },
+    "course+weak+cap": {
+      "mae": 0.2402,
+      "delta": -0.0128,
+      "ci": 0.0089,
+      "band_accuracy": 0.4367,
+      "auc": 0.5166
+    },
+    "bkt": {
+      "mae": 0.2692,
+      "delta": 0.0162,
+      "ci": 0.0037,
+      "band_accuracy": 0.4057,
+      "auc": 0.5213
+    },
+    "bkt+weak": {
+      "mae": 0.2533,
+      "delta": 0.0003,
+      "ci": 0.0097,
+      "band_accuracy": 0.4148,
+      "auc": 0.5201
+    }
+  },
+  "type2_diabetes": {
+    "course": {
+      "mae": 0.2565,
+      "delta": 0.0,
+      "ci": 0.0,
+      "band_accuracy": 0.4159,
+      "auc": 0.5233
+    },
+    "course+weak, before X11": {
+      "mae": 0.2405,
+      "delta": -0.016,
+      "ci": 0.0104,
+      "band_accuracy": 0.4342,
+      "auc": 0.5256
+    },
+    "course+weak": {
+      "mae": 0.2423,
+      "delta": -0.0142,
+      "ci": 0.01,
+      "band_accuracy": 0.4299,
+      "auc": 0.5235
+    },
+    "course+weak+cap": {
+      "mae": 0.2458,
+      "delta": -0.0107,
+      "ci": 0.0093,
+      "band_accuracy": 0.4196,
+      "auc": 0.5179
+    },
+    "bkt": {
+      "mae": 0.2711,
+      "delta": 0.0146,
+      "ci": 0.0048,
+      "band_accuracy": 0.3992,
+      "auc": 0.5228
+    },
+    "bkt+weak": {
+      "mae": 0.2526,
+      "delta": -0.0039,
+      "ci": 0.0103,
+      "band_accuracy": 0.4165,
+      "auc": 0.5261
+    }
+  }
+}
