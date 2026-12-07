@@ -1,0 +1,28 @@
+{
+ "before": {
+  "answers": 72,
+  "judged": 72,
+  "logistics": 56,
+  "logistics_with_unsupported": 8,
+  "unsupported_details": 13,
+  "answers_with_unsupported": 8,
+  "invented": 18,
+  "unlabelled_general": 13,
+  "uncovered": 24,
+  "uncovered_unlabelled_general": 12,
+  "uncovered_says_not_covered": 23
+ },
+ "after": {
+  "answers": 72,
+  "judged": 72,
+  "logistics": 56,
+  "logistics_with_unsupported": 4,
+  "unsupported_details": 4,
+  "answers_with_unsupported": 4,
+  "invented": 13,
+  "unlabelled_general": 13,
+  "uncovered": 24,
+  "uncovered_unlabelled_general": 12,
+  "uncovered_says_not_covered": 24
+ }
+}
