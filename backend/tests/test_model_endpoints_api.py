@@ -29,7 +29,8 @@ def client(make_client, monkeypatch):
                         {**endpoints.update_endpoint.__kwdefaults__, "tester": passes})
     monkeypatch.setattr(endpoints.test_endpoint, "__kwdefaults__",
                         {**endpoints.test_endpoint.__kwdefaults__, "tester": passes})
-    with make_client() as c:
+    # the lab model server of these tests (VLLM_BASE_URL is a closed local port here)
+    with make_client({"llm": {"connections": {"trusted_local_hosts": ["10.0.0.5"]}}}) as c:
         yield c
 
 

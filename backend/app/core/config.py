@@ -235,10 +235,26 @@ class CloudLLMConfig(Section):
     audit_echo: bool = False  # E4: answer cloud requests with a local echo instead of a provider
 
 
+class ConnectionRulesConfig(Section):
+    """Where a model connection may point (app/llm/ssrf.py, acceptance M-31). All three are known before the
+    first start, so a deployment is protected from it on."""
+
+    # the deployment's own services, refused for every connection (Compose and docker run names); the
+    # backend's own host name is added at run time
+    system_hosts: list[str] = ["db", "postgres", "api", "web", "worker", "proxy", "caddy", "prometheus",
+                               "alertmanager", "grafana", "searxng", "backend", "frontend"]
+    # hosts a trusted local connection may use (it receives original student text). Empty: the host of
+    # VLLM_BASE_URL; empty and no VLLM_BASE_URL (development): any private address. Loopback only if listed.
+    trusted_local_hosts: list[str] = []
+    # networks never allowed, e.g. the VPC range of the database or other private services ("10.0.0.0/16")
+    blocked_networks: list[str] = []
+
+
 class LLMConfig(Section):
     local: LocalLLMConfig = LocalLLMConfig()
     understand: UnderstandLLMConfig = UnderstandLLMConfig()
     cloud: CloudLLMConfig = CloudLLMConfig()
+    connections: ConnectionRulesConfig = ConnectionRulesConfig()
 
 
 class ContentConfig(Section):

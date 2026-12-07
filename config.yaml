@@ -128,6 +128,9 @@ llm:
   local: { model: "Qwen3.5-9B", temperature: 0.2, max_tokens: 2048, timeout_s: 120 }   # 2048: 1024 cut long answers (V22); 120: V13
   understand: { model: "Qwen3.5-9B", timeout_s: 5 }
   cloud: { timeout_s: 60, max_tokens: 8192, fallback_to_local: true, history_turns: 0 }   # reasoning tokens count
+  # where model connections may point (docs/MODEL_CONNECTIONS.md "Rules"); the defaults are in app/core/config.py:
+  # system_hosts = the Compose and docker run service names, trusted_local_hosts empty = the host of VLLM_BASE_URL
+  connections: { trusted_local_hosts: [], blocked_networks: [] }
 
 limits:
   settings:
