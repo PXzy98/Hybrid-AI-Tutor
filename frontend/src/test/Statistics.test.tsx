@@ -56,7 +56,7 @@ describe("class statistics (V2)", () => {
       "GET /admin/instructors": [], "GET /admin/settings": { values: {}, version: 1, apply_state: "applied" }, "GET /admin/model-endpoints": [],
     });
     renderApp("/admin");
-    const table = await screen.findByRole("table", { name: "Use per course" });
+    const table = await screen.findByRole("region", { name: "Use per course" });
     const bio = within(table).getByText("BIO 1000").closest("tr")!;
     expect(within(bio).getAllByText("hidden")).toHaveLength(3);
     expect(within(bio).getByText("archived")).toBeInTheDocument();

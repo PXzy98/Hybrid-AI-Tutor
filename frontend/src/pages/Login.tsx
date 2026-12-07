@@ -1,6 +1,6 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import { api } from "@/api/endpoints";
 import { useMe, useResetSession } from "@/auth";
@@ -12,19 +12,28 @@ import { Label } from "@/components/ui/label";
 import { useI18n } from "@/i18n";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 
+/** Where to go after the login: the page that sent the visitor here (a deep link), if it is a page of this app. */
+export function afterLogin(state: unknown): string {
+  const from = (state as { from?: unknown } | null)?.from;
+  if (typeof from !== "string" || !from.startsWith("/") || from.startsWith("//") || from.startsWith("/login")) return "/courses";
+  return from === "/" ? "/courses" : from;
+}
+
 export default function Login() {
   const { data: me } = useMe();
   const navigate = useNavigate();
+  const location = useLocation();
   const resetSession = useResetSession();
   const { t } = useI18n();
   useDocumentTitle(t("login.submit"));
+  const next = afterLogin(location.state);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState(false);
 
-  if (me) return <Navigate to={me.must_change_password ? "/change-password" : "/courses"} replace />;
+  if (me) return <Navigate to={me.must_change_password ? "/change-password" : next} replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -33,7 +42,7 @@ export default function Login() {
     try {
       const account = await api.login(username, password);
       resetSession(account);
-      navigate(account.must_change_password ? "/change-password" : "/courses", { replace: true });
+      navigate(account.must_change_password ? "/change-password" : next, { replace: true });
     } catch (err) {
       setError(err);
     } finally {

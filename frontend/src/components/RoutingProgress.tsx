@@ -7,6 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { useI18n, type T } from "@/i18n";
 import { en, type MessageKey } from "@/i18n/en";
 import { fr } from "@/i18n/fr";
+import { useFormat } from "@/lib/format";
 
 export type RoutingTrace = {
   id: string; method: string; visible: boolean; events: Progress[]; running: boolean;
@@ -129,13 +130,14 @@ export default function RoutingProgress({ trace }: { trace: RoutingTrace }) {
 /** The values shown at Design Day: method, status words, timings and the raw routing scores. */
 function TechnicalDetails({ trace, events, elapsed, lang }: { trace: RoutingTrace; events: Progress[]; elapsed: number; lang: string }) {
   const { t } = useI18n();
+  const fmt = useFormat();
   const d = trace.details;
   const target = d?.target;
   return (
     <div className="mt-2 space-y-2 text-xs">
       <div className="flex items-center justify-between gap-3">
         <strong>{t("routing.title", { method: trace.method.toUpperCase() })}</strong>
-        <span className="tabular-nums text-muted-foreground">{t(trace.running ? "routing.running" : trace.error ? "routing.failed" : "routing.finished")} · {(elapsed / 1000).toFixed(2)} s</span>
+        <span className="tabular-nums text-muted-foreground">{t(trace.running ? "routing.running" : trace.error ? "routing.failed" : "routing.finished")} · {fmt.number(elapsed / 1000, 2)} s</span>
       </div>
       <ul className="space-y-1">
         {STAGES.map((id) => {
@@ -148,7 +150,7 @@ function TechnicalDetails({ trace, events, elapsed, lang }: { trace: RoutingTrac
             <li key={id}>
               <div className="flex items-center justify-between gap-3">
                 <span>{t(`routing.stage.${id}`)} <span className="ml-1 text-muted-foreground">{STATUSES.includes(state) ? t(`routing.status.${state}` as MessageKey) : state}</span></span>
-                {duration != null && duration >= 0.5 && <span className="tabular-nums text-muted-foreground">{(duration / 1000).toFixed(3)} s</span>}
+                {duration != null && duration >= 0.5 && <span className="tabular-nums text-muted-foreground">{fmt.number(duration / 1000, 3)} s</span>}
               </div>
               {raw && <p className="text-muted-foreground">{raw}</p>}
             </li>
@@ -158,8 +160,8 @@ function TechnicalDetails({ trace, events, elapsed, lang }: { trace: RoutingTrac
       {d && (
         <div className="border-t pt-2">
           {target && <strong>{t("routing.selected", { target: t(target === "local" ? "chat.local" : "chat.cloud") })}</strong>}
-          {d.analysis && <span>{t("routing.cloudNeed", { p: ((d.analysis.cloud_probability ?? 0) * 100).toFixed(1) })}</span>}
-          {d.evidence && <p>{t("routing.evidence", { status: EVIDENCE_STATUSES.includes(d.evidence.status) ? t(`routing.evidenceStatus.${d.evidence.status}` as MessageKey) : d.evidence.status, p: ((d.evidence.coverage ?? 0) * 100).toFixed(0) })}</p>}
+          {d.analysis && <span>{t("routing.cloudNeed", { p: fmt.number((d.analysis.cloud_probability ?? 0) * 100, 1) })}</span>}
+          {d.evidence && <p>{t("routing.evidence", { status: EVIDENCE_STATUSES.includes(d.evidence.status) ? t(`routing.evidenceStatus.${d.evidence.status}` as MessageKey) : d.evidence.status, p: fmt.number((d.evidence.coverage ?? 0) * 100) })}</p>}
           {d.analysis?.label_origin === "prototype_policy" && <p className="mt-1 text-warning">{t("routing.prototype")}</p>}
         </div>
       )}

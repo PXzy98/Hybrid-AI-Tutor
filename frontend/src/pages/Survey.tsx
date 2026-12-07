@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
+import { useFormat } from "@/lib/format";
 import { fromLocalInput, toLocalInput } from "./instructor/Quizzes";
 
 const ITEMS = ["helpfulness", "material_relevance", "clarity", "source_confidence", "learning_effect"] as const;
@@ -38,6 +39,7 @@ function WindowBadge({ survey }: { survey: SurveyData }) {
 
 function InstructorSurvey({ course, survey }: { course: Course; survey: SurveyData }) {
   const { t } = useI18n();
+  const fmt = useFormat();
   const qc = useQueryClient();
   const [opens, setOpens] = useState(toLocalInput(survey.opens_at));
   const [closes, setCloses] = useState(toLocalInput(survey.closes_at));
@@ -71,7 +73,7 @@ function InstructorSurvey({ course, survey }: { course: Course; survey: SurveyDa
               <Table label={t("survey.results")}>
                 <TableHeader><TableRow><TableHead>{t("survey.item")}</TableHead><TableHead>{t("survey.mean")}</TableHead></TableRow></TableHeader>
                 <TableBody>{ITEMS.map((k) => (
-                  <TableRow key={k}><TableCell>{t(`survey.q.${k}` as MessageKey)}</TableCell><TableCell className="tabular-nums">{r.means?.[k]?.toFixed(2) ?? "—"}</TableCell></TableRow>
+                  <TableRow key={k}><TableCell>{t(`survey.q.${k}` as MessageKey)}</TableCell><TableCell className="tabular-nums">{r.means?.[k] != null ? fmt.number(r.means[k], 2) : "—"}</TableCell></TableRow>
                 ))}</TableBody>
               </Table>
             )}

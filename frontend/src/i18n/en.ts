@@ -4,6 +4,7 @@
 export const en = {
   "app.name": "ScholarMind AI",
   "app.loading": "Loading…",
+  "unit.kb": "{n} KB",
   "app.unreachable": "The server is not reachable. Please try again later.",
   "app.retry": "Try again",
   "app.serverUnreachable": "The server is not reachable.",
@@ -70,6 +71,7 @@ export const en = {
   "error.loginInvalid": "Invalid username or password.",
   "error.loginLocked": "Too many failed attempts. Try again later.",
   "error.courseArchived": "The course is archived.",
+  "error.joinRefused": "The invitation code is invalid or expired, or this e-mail address is not on the course list.",
   "error.announcementGone": "This announcement no longer exists.",
   "error.optionsDiffer": "Two options of a question are the same.",
   "form.charCount": "{n} / {max} characters",
@@ -117,6 +119,7 @@ export const en = {
   "picker.title": "My courses",
   "picker.emptyTitle": "No courses yet",
   "picker.empty": "Join a course with the invitation code your instructor gave you.",
+  "picker.emptyStaff": "Create a course with New course in the side bar, or ask the instructor of a course to add you as a co-instructor.",
 
   "course.new": "New course",
   "course.newHint": "You become the instructor of the new course.",
@@ -657,6 +660,8 @@ export const en = {
   "quiz.questionKind": "Question type",
   "quiz.mcq": "Multiple choice",
   "quiz.trueFalse": "True or false",
+  "quiz.true": "True",
+  "quiz.false": "False",
   "quiz.noKc": "No knowledge component",
   "quiz.options": "Options (select the correct one)",
   "quiz.optionN": "Option {n}",
