@@ -1251,6 +1251,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/courses/{course_id}/model-endpoints/system": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List System For Course
+         * @description The system connections a course may choose in its settings (the settings check them again).
+         */
+        get: operations["course_system_model_endpoints_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/courses/{course_id}/model-endpoints/{endpoint_id}": {
         parameters: {
             query?: never;
@@ -5229,6 +5249,29 @@ export interface components {
             /** Mean Source Confidence */
             mean_source_confidence?: number | null;
         };
+        /**
+         * SystemEndpointBrief
+         * @description A system connection as a course's instructors see it, to choose it in the course settings: no address
+         *     and nothing about the key (the admin manages it).
+         */
+        SystemEndpointBrief: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ollama" | "openai_compat" | "openai_responses";
+            /** Model */
+            model: string;
+            /**
+             * Trust
+             * @enum {string}
+             */
+            trust: "trusted_local" | "external";
+        };
         /** SystemSettingsIn */
         SystemSettingsIn: {
             values: components["schemas"]["SystemValues"];
@@ -8133,6 +8176,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EndpointOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    course_system_model_endpoints_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemEndpointBrief"][];
                 };
             };
             /** @description Validation Error */

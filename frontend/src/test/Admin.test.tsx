@@ -330,6 +330,32 @@ describe("follow-up fixes", () => {
     expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
   });
 
+  it("offers the system's connections next to the course's own, grouped and without addresses", async () => {
+    const own = { ...endpoint, id: 9, course_id: 1, name: "Course cloud" };
+    const calls = mockApi(instructorRoutes({
+      "GET /courses/1/settings": { values: { visibility_mode: "B", local_only: false, routing_preference: "default", show_routing_progress: true, local_endpoint_id: null, cloud_endpoint_id: null }, version: 2 },
+      "GET /courses/1/model-endpoints": [own],
+      "GET /courses/1/model-endpoints/system": [
+        { id: 4, name: "Lab server", kind: "openai_compat", model: "fictional-large", trust: "external" },
+        { id: 5, name: "Lab vLLM", kind: "openai_compat", model: "fictional-small", trust: "trusted_local" },
+      ],
+      "PUT /courses/1/settings": (c: { body: { values: unknown } }) => ({ values: c.body.values, version: 3 }),
+    }));
+    renderApp("/courses/1/settings");
+    const user = userEvent.setup();
+    const cloudSelect = await screen.findByLabelText("Cloud model connection");
+    const systemGroup = await within(cloudSelect).findByRole("group", { name: "System connections" });
+    expect(within(systemGroup).getByRole("option", { name: "Lab server (fictional-large)" })).toBeInTheDocument();
+    expect(within(within(cloudSelect).getByRole("group", { name: "This course's connections" })).getByRole("option", { name: "Course cloud" })).toBeInTheDocument();
+    const localSelect = screen.getByLabelText("Local model connection");
+    expect(within(localSelect).queryByRole("option", { name: /Lab server/ })).not.toBeInTheDocument();
+    await user.selectOptions(localSelect, "Lab vLLM (fictional-small)");
+    await user.selectOptions(cloudSelect, "Lab server (fictional-large)");
+    await user.click(screen.getByRole("button", { name: "Save settings" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
+    expect(calls.find((c) => c.method === "PUT")!.body).toMatchObject({ values: { local_endpoint_id: 5, cloud_endpoint_id: 4 } });
+  });
+
   it("polls while a change is applying, keeps Save disabled, then shows the result", async () => {
     let polls = 0;
     mockApi(adminRoutes({

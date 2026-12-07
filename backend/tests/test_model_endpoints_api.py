@@ -75,6 +75,29 @@ def test_course_connections_belong_to_the_course_instructors(client):
     assert other == []  # course connections are not system connections
 
 
+def test_course_instructors_see_the_system_connections_without_address_or_key(client):
+    course = CourseRef(id=client.app.state.services.content.course_id, code="MED 0000", title="Demo",
+                       course_type="medical_science")
+    directory = FakeCourseDirectory()
+    directory.add(CourseAccess(course=course, account_id=2, role="instructor", student_id=None))
+    directory.add(CourseAccess(course=course, account_id=3, role="student", student_id="sid-3"))
+    client.app.state.course_directory = directory
+    system = _as(client, _user("admin")).post("/api/v2/admin/model-endpoints", json=BODY).json()
+    url = f"/api/v2/courses/{course.id}/model-endpoints/system"
+    r = _as(client, _user("instructor", 2)).get(url)
+    assert r.status_code == 200
+    assert r.json() == [{"id": system["id"], "name": "Course GPT", "kind": "openai_compat", "model": "gpt-x",
+                         "trust": "external"}]
+    assert "93.184.216.34" not in r.text and "1234" not in r.text and "sk-secret" not in r.text
+    assert _as(client, _user("student", 3)).get(url).status_code == 404
+    assert _as(client, _user("instructor", 9)).get(url).status_code == 404  # not a member
+    client.app.dependency_overrides.pop(require_any)
+    assert client.get(url).status_code == 401  # logged out
+    # the course may choose it: the course settings accept a system connection
+    settings = client.app.state.services.settings_service
+    settings.check_endpoints({"cloud_endpoint_id": system["id"]}, course_id=course.id)
+
+
 def test_a_stored_connection_can_be_tested_again(client, monkeypatch):
     admin = _as(client, _user("admin"))
     created = admin.post("/api/v2/admin/model-endpoints", json=BODY).json()

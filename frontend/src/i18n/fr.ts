@@ -990,6 +990,8 @@ export const fr: Messages = {
   "admin.rolledBack": "Le dernier changement n’a pas pu être appliqué et a été annulé. {reason}",
   "settings.localEndpoint": "Connexion au modèle local",
   "settings.cloudEndpoint": "Connexion au modèle infonuagique",
+  "settings.endpointsCourse": "Connexions de ce cours",
+  "settings.endpointsSystem": "Connexions du système",
   "settings.useDefault": "Utiliser la valeur par défaut",
   "tab.announcements": "Annonces",
   "ann.title": "Annonces",
