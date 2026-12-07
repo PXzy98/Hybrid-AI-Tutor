@@ -52,8 +52,7 @@ class MisconceptionTracker:
             row.status, row.evidence_count = "confirmed", row.evidence_count + 1
         else:  # new, or reopened after it was resolved
             row.status, row.evidence_count = "suspected", 1
-        self.repo.save_misconception(row)
-        return row.status
+        return row.status if self.repo.save_misconception(row) else None
 
     def distractor_chosen(self, student_id: str, mc_id: str) -> str | None:
         """A check answer picked a distractor tagged with this misconception: strong evidence."""
@@ -62,8 +61,7 @@ class MisconceptionTracker:
             return None
         row.evidence_count = row.evidence_count + 1 if row.status in OPEN else 1
         row.status = "confirmed"
-        self.repo.save_misconception(row)
-        return row.status
+        return row.status if self.repo.save_misconception(row) else None
 
     def answered_correctly(self, student_id: str, item: Item) -> list[str]:
         """A correct answer on an item whose distractors target open misconceptions resolves them."""
@@ -72,8 +70,8 @@ class MisconceptionTracker:
             row = self.repo.misconception(student_id, mc_id)
             if row is not None and row.status in OPEN:
                 row.status = "resolved"
-                self.repo.save_misconception(row)
-                resolved.append(mc_id)
+                if self.repo.save_misconception(row):
+                    resolved.append(mc_id)
         return resolved
 
     def open_ids(self, student_id: str) -> set[str]:

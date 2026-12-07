@@ -294,6 +294,13 @@ def update_misconception(request: Request, misconception_id: int, body: Misconce
                                                          actor_id=access.account_id))
 
 
+@router.delete("/courses/{course_id}/misconceptions/{misconception_id}", status_code=204,
+               operation_id="misconceptions_delete",
+               responses={409: {"description": "a check item or a student's record refers to it: retire it"}})
+def delete_misconception(request: Request, misconception_id: int, access: CourseInstructor):
+    _editor(request).delete_misconception(access.course.id, misconception_id, actor_id=access.account_id)
+
+
 # ---------------------------------------------------------------------------------- YAML import/export
 class ImportCountsOut(BaseModel):
     modules: int

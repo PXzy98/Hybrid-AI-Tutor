@@ -1050,7 +1050,8 @@ export interface paths {
         get: operations["misconceptions_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete Misconception */
+        delete: operations["misconceptions_delete"];
         options?: never;
         head?: never;
         /** Update Misconception */
@@ -7704,6 +7705,43 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MisconceptionOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    misconceptions_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                misconception_id: number;
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description a check item or a student's record refers to it: retire it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

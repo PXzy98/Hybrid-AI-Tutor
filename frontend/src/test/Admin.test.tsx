@@ -278,6 +278,37 @@ describe("course content", () => {
     await userEvent.setup().click(await screen.findByRole("button", { name: "Retire MC1" }));
     await waitFor(() => expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ status: "retired" }));
   });
+
+  const misconceptionRoutes = (extra = {}) => instructorRoutes({
+    "GET /courses/1/kcs": [{ id: 5, module_id: 10, code: "K1", name: "Resistance", definition: "", difficulty: "basic", status: "active", prerequisite_ids: [] }],
+    "GET /courses/1/check-items": [],
+    "GET /courses/1/misconceptions": [{ id: 7, kc_id: 5, code: "MC1", statement: "Wrong idea", correction: "Right idea", status: "active" }],
+    ...extra,
+  });
+
+  it("deletes a misconception nothing refers to after a confirmation", async () => {
+    const calls = mockApi(misconceptionRoutes({ "DELETE /courses/1/misconceptions/7": () => reply(undefined, 204) }));
+    renderApp("/courses/1/content");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Delete MC1" }));
+    expect(calls.some((c) => c.method === "DELETE")).toBe(false);
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete misconception" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "DELETE" && c.path.endsWith("/misconceptions/7"))).toBe(true));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("says to retire a misconception that is in use when the server refuses to delete it", async () => {
+    mockApi(misconceptionRoutes({
+      "DELETE /courses/1/misconceptions/7": () => reply({ detail: "a check item option is tagged with this misconception; retire it instead", code: "conflict" }, 409),
+    }));
+    renderApp("/courses/1/content");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Delete MC1" }));
+    const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Delete misconception" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Retire it instead.");
+    expect(within(dialog).getByRole("button", { name: "Delete misconception" })).toBeDisabled();
+  });
 });
 
 describe("course settings", () => {
