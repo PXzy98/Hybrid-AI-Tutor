@@ -311,7 +311,7 @@ Highlights:
 ### 4.8 Visibility modes (chosen per course by the instructor)
 
 The plan to make mode B usable by the student's choice (opt-in, refusing safe, no differencing) is
-[design/individual-view.md](design/individual-view.md) (task V23, not yet built).
+[design/individual-view.md](design/individual-view.md) (task V23, dropped by Z on 2026-12-07; kept for a later team).
 
 **v5 (V1, decision of 2026-11-17): instructors see class statistics only.** `learner.instructor_individual_view`
 is `false` (the default): every course runs in mode A, mode B cannot be chosen (HTTP 422), a course stored in
@@ -450,19 +450,20 @@ data); users build against the fakes without waiting for the real implementation
 The v5 tasks (`V1`... and the v4 tasks still open) are in [v5-plan.md](v5-plan.md); they follow the rules of
 this guide.
 
-### 7.0 After v4: the v5, v6 and v7 plans (state of 2026-12-06)
+### 7.0 After v4: the v5, v6 and v7 plans (state of 2026-12-07)
 
 The task lists after v4 are plans next to this guide. They add tasks, never rules: section 2 applies to every
 one of them. Task IDs keep their prefix across plans (a v5 `V10` is still `V10` in v7).
 
-| Plan | Written | IDs | What it covers | State on 2026-12-06 |
+| Plan | Written | IDs | What it covers | State on 2026-12-07 |
 |---|---|---|---|---|
-| [v5-plan.md](v5-plan.md) | 2026-11-17 (meeting with Prof. Abbas and Prof. Ismaeel) | `V1`... | statistics-only instructor view, privacy notice, drafts from a free request, web pages as material, closed loop, accounts from term to term, announcements, routing per course type | all merged except V10 to V12 (production) and V19's per-type report |
-| [v6-plan.md](v6-plan.md) | 2026-11-24 (browser test) | `X1`..., `Q1`..., `M1`... | rename to ScholarMind AI, biomedical engineering course type, model behaviour fixes, the quality phase Q1 to Q16 before and after Design Day | X1 to X7, X9 to X10b, X12 and Q1, Q3 to Q8, Q11 to Q16 merged; X8, Q10 and the first-use part of Q2 in review; Q9, X11, S13, T13 open |
-| [v7-plan.md](v7-plan.md) | 2026-11-30 | `Y1`... | interface redesign, newer OpenAI models, questions about the student's own learning, course questions answered from the course documents | Y1 to Y7, Y17, Y18, Y20, Y24, Y25 merged; Y19 proposal merged (decision open); Y8 to Y12 cancelled; Y13 to Y16, Y21 to Y23 open |
+| [v5-plan.md](v5-plan.md) | 2026-11-17 (meeting with Prof. Abbas and Prof. Ismaeel) | `V1`... | statistics-only instructor view, privacy notice, drafts from a free request, web pages as material, closed loop, accounts from term to term, announcements, routing per course type | all merged except V10 to V12 (production); V19's per-type report merged (#221); V23 dropped (Z, 2026-12-07) |
+| [v6-plan.md](v6-plan.md) | 2026-11-24 (browser test) | `X1`..., `Q1`..., `M1`... | rename to ScholarMind AI, biomedical engineering course type, model behaviour fixes, the quality phase Q1 to Q16 before and after Design Day | all merged (X11 on by default, #230; S13 #231; T13 #228; M1 to M7 settled, #237) except Q9, which went to the next group |
+| [v7-plan.md](v7-plan.md) | 2026-11-30 | `Y1`... | interface redesign, newer OpenAI models, questions about the student's own learning, course questions answered from the course documents | all merged (Y19 option (c), #226; Y16: Z keeps DeepSeek for now, #233) except Y8 to Y12, cancelled |
 
-**v7 is the one open list** after Design Day: its section 0 has the state of every group and section 2 the
-items carried over from v6. Jira project G1 tracks the same IDs. [HANDOVER.md](HANDOVER.md) says where each area
+The work left is in [../TODO.md](../TODO.md): production (V10 to V12, V17),
+a manual screen reader check, the diagnostic items with the client, the `vite` / `vitest` update and the
+final report and handover. Jira project G1 tracks the same IDs. [HANDOVER.md](HANDOVER.md) says where each area
 stands.
 
 ### 7.1 Zhenyan Xing (Z)
@@ -735,14 +736,18 @@ reported by the CI scans.
 | Language | Chinese only in functional code and test data that handle Chinese input, without changing English behaviour; never in comments or in Markdown outside `docs/`; `*_zh.md` companions allowed in `docs/` (rule 14) |
 | Future maintainers | the student team that takes over the project |
 | Product name (2026-11-25, 2026-12-04) | ScholarMind AI (v6 X9); PACT only for the Design Day registration (X9r), back to ScholarMind AI after it (X9s, #191) |
-| Instructor view (2026-11-17) | class statistics only by default (v5 V1): the individual view (mode B) stays in the code, switched off by `learner.instructor_individual_view`; turning it on needs Prof. Abbas's agreement (v7 V23) |
+| Instructor view (2026-11-17, 2026-12-07) | class statistics only (v5 V1): the individual view (mode B) stays in the code, switched off by `learner.instructor_individual_view`; V23 (the individual view by the student's choice) dropped by Z on 2026-12-07 |
 | Deployment (2026-12-01) | the Compose stack and one container for plain `docker run` (#185); production on Prof. Abbas's AWS when he gives the details (V10 to V12) |
 | Phone pages (2026-12-05) | cancelled (v7 Y8 to Y12); the current narrow layout stays |
-| Cloud model (2026-11-30) | the current connection stays until Y16 has measured a newer OpenAI model; Z decides the switch |
+| Cloud model (2026-11-30, 2026-12-06) | Y16 measured a newer OpenAI model with an independent judge (#224, #233); Z keeps DeepSeek for now |
+| Follow-ups (2026-12-06) | Y19 option (c): a follow-up is routed with its conversation (#226) |
+| Routing conditions (2026-12-07) | G1-99: the evidence check keeps its answerability condition (final agreement 0.87, #234); a course question the material does not answer stays local, answered as general knowledge (M2) |
+| Web search timeout (2026-12-07) | stays 30 s (M4; median 4.3 s, T13) |
+| Weak evidence (2026-12-06) | on by default (X11, #230) |
+| E4 with the E6 cases (2026-12-07) | not fixed: the remaining leaks (a lower-case self-given name, a grade relative to the class average) are phrasings students do not use with the tutor; the API v2 audit (Q11) has 0 leaks |
 
 **Open**:
-- whether the production local model runs all the time or only during class hours (V12);
-- Y19: how the route may change within one conversation (proposal merged in #201, Z decides).
+- whether the production local model runs all the time or only during class hours (V12).
 
-**Not now**: a Chinese interface, ethics approval, disk encryption outside the AWS volume (V10), comparing cloud
+**Not now**: a Chinese interface, the individual view by the student's choice (V23), ethics approval, disk encryption outside the AWS volume (V10), comparing cloud
 providers. Daily backups and a tested restore are done (Q15).

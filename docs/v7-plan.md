@@ -4,20 +4,20 @@ Work for after Design Day (2026-12-03). Code is frozen from 2026-12-01 until Des
 before 12/4. The guide's rules ([v4-implementation-guide.md](v4-implementation-guide.md) section 2) apply
 unchanged. New task IDs are `Y1`...; earlier IDs are kept.
 
-## 0. Status on 2026-12-05
+## 0. Status on 2026-12-07
 
 | Task | State |
 |---|---|
 | Y1 to Y7 interface redesign | merged (#190) |
 | Y8 to Y12 phone pages | cancelled by Z on 2026-12-05 (Y8 design approved; Y9 to Y12 not built, #193 closed); the current narrow layout stays |
-| Y13 to Y16 newer OpenAI models | open |
-| Y17 to Y20 questions about the student's own learning | open |
-| Y21 course questions answered from the course documents | partly done in #189 (a course-information passage from the course record; logistics questions go local when the relevance check finds a course-level passage); the rest open |
-| Y22 to Y24 | open |
+| Y13 to Y16 newer OpenAI models | merged (#220, #214, #223, #224, #233); Z keeps DeepSeek as the cloud model for now |
+| Y17 to Y20 questions about the student's own learning | merged (#202, #205, #226, #197); Y19 with option (c) |
+| Y21 course questions answered from the course documents | merged (#189, #215) |
+| Y22 to Y25 | merged (#229, #226, #199, #198) |
+| V23, carried over from v6 | dropped by Z on 2026-12-07 |
 | Product name | ScholarMind AI again after Design Day (#191, X9s) |
 
-The full list of open work across v5, v6, v7 and Jira: `docs/REMAINING_WORK_zh.md` (team copy, not in the
-repository).
+Every v7 task is closed. The work left after it is in [../TODO.md](../TODO.md).
 
 ## 1. Interface redesign (decided by Z on 2026-11-30; phone pages added the same day)
 

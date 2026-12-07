@@ -1,6 +1,6 @@
 # Individual view by the student's choice (task V23, design for review)
 
-State: design only, agreed in principle by Z on 2026-11-21. **Prof. Abbas decided on 2026-11-17 that
+State: design only, agreed in principle by Z on 2026-11-21; not built, dropped by Z on 2026-12-07. **Prof. Abbas decided on 2026-11-17 that
 instructors see class statistics only in this version; this design is switched off until he agrees.** The code
 stays behind `learner.instructor_individual_view` (default `false`, V1); nothing here changes a deployment
 where the switch is off.

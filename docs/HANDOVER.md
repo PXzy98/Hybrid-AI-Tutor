@@ -1,6 +1,6 @@
 # Handover (task Z14)
 
-State of the v4 work on 2026-11-17, of v5 on 2026-11-20 and of v6 and v7 on 2026-12-06, for whoever continues it. The rules, owners and task list are in
+State of the v4 work on 2026-11-17, of v5 on 2026-11-20 and of v6 and v7 on 2026-12-07, for whoever continues it. The rules, owners and task list are in
 [v4-implementation-guide.md](v4-implementation-guide.md) (the source of truth); this page says where things
 stand and where to look. Running the system: [OPERATIONS.md](OPERATIONS.md).
 
@@ -17,7 +17,7 @@ stand and where to look. Running the system: [OPERATIONS.md](OPERATIONS.md).
 | Containers, proxy, metrics, CI scans | [../deploy/README.md](../deploy/README.md) |
 | Deploying and running | [OPERATIONS.md](OPERATIONS.md) |
 | Using the app (students) | [STUDENT_MANUAL.md](STUDENT_MANUAL.md) |
-| Using the app (instructors, TA note) | [INSTRUCTOR_MANUAL.md](INSTRUCTOR_MANUAL.md) |
+| Using the app (instructors, administration) | [INSTRUCTOR_MANUAL.md](INSTRUCTOR_MANUAL.md) |
 | How the code came about | pull requests; the v3 build log [history/IMPLEMENTATION_LOG.md](history/IMPLEMENTATION_LOG.md) |
 
 ## 2. State per area
@@ -53,10 +53,10 @@ stand and where to look. Running the system: [OPERATIONS.md](OPERATIONS.md).
 | S11 retrieval evaluation | merged (#72): all eight packs | `eval/course-rag-packs/` |
 | T4 ECE and CS routing evaluation | merged (#75); retrained candidates not adopted | `eval/routing-ece/` |
 | T5 question type (concept / logistics) | merged (#80): own weight file, set by the route step; logistics questions search course-level files first | `app/routing/question_type.py`, `app/rag/course_retriever.py` |
-| S14 course retrieval: paraphrases and misspellings | merged (#136): stemming, typo correction, logistics synonyms, course-wide weight for homework and exams, semantic step (embeddings stored with the index; `rag.semantic_retrieval`; courses get them at their next rebuild) | `app/rag/course_retriever.py`, `app/rag/query_text.py`, `app/rag/encoder.py` |
+| S14 course retrieval: paraphrases and misspellings | merged (#136): stemming, typo correction, logistics synonyms, course-wide weight for homework and exams, semantic step (embeddings stored with the index; `rag.semantic_retrieval`; courses get them at their next rebuild); single digits as index words (V22) fixed `circ-28`; a badly garbled question can still miss (accepted) | `app/rag/course_retriever.py`, `app/rag/query_text.py`, `app/rag/encoder.py` |
 | T9 demo build | merged (#69): the demo courses from the packs through API v2 | `scripts/build_demo.py` |
 | F1 frontend on API v2 (carries T6, T7, T8) | merged (#71, #78; UI upgrade #81 to #85): student and instructor dashboards, admin, model connections, quizzes, survey, materials | `frontend/`, `docs/design/ui-upgrade.md` |
-| T11 accessibility and renaming, T12 manuals | merged (#74, #101, #73); the product was named PACT (Privacy-Aware Course Tutor), renamed ScholarMind AI on 2026-11-25 (X9); routing, frontend and web search handover notes still open | `docs/ACCESSIBILITY.md`, `docs/STUDENT_MANUAL.md`, `docs/INSTRUCTOR_MANUAL.md` |
+| T11 accessibility and renaming, T12 manuals | merged (#74, #101, #73); the product was named PACT (Privacy-Aware Course Tutor), renamed ScholarMind AI on 2026-11-25 (X9); manuals updated for v7 (#207, #240); routing, frontend and web search handover notes still open | `docs/ACCESSIBILITY.md`, `docs/STUDENT_MANUAL.md`, `docs/INSTRUCTOR_MANUAL.md` |
 | T13 web search | merged (#88, #90, #92 to #94): modes `off`, `openai` (the default), hosted `api` (Tavily) and self-hosted `searxng`; runs for cloud answers that need recent information, query from `search_query()`, allow-listed sites per course type; evaluated on 79 questions (G1-106: OpenAI 48 of 59, Tavily 40, no search 30) | `app/websearch/`, `app/pipeline/steps/web_search.py`, [WEB_SEARCH.md](WEB_SEARCH.md) |
 
 ### v5 (2026-11-20)
@@ -87,7 +87,7 @@ tasks for whoever takes over (V18, Z22b, V19, Z22c).
 | Z22b privacy rules (only redact more) | merged (#139): prefixed credential names, Bearer, URL passwords, passwords in prose, private addresses before a full stop, `git@` remotes; E6 identical | `app/privacy/recognizers/engineering.py`, `eval/privacy-filter/results/z22b/` |
 | V20 course announcements | merged (#144; approved by Z on 2026-11-21): plain text, pinned first, latest three on the student's course home; privacy-scanned before storing, audited without text, no writes in an archived course; no e-mail or unread markers | `app/api/v2/announcements.py`, migration 0018, `frontend/src/pages/Announcements.tsx` |
 
-### v6 and v7 (2026-12-06)
+### v6 and v7 (2026-12-07)
 
 [v6-plan.md](v6-plan.md) came from the browser test of 2026-11-24, [v7-plan.md](v7-plan.md) from the week before
 Design Day (2026-12-03). v7 section 0 is the open list; the guide's section 7.0 has the overview.
@@ -98,27 +98,35 @@ Design Day (2026-12-03). v7 section 0 is the open list; the guide's section 7.0 
 | X1 to X7 model and page fixes from the browser test | merged (#167 to #173): web passages labelled as web sources, unverified passages still reach the prompt, the privacy override shown in the routing panel, the course part of a question with a health detail answered, who counts in "most asked topics", file names as sources, a "busy" notice | `app/prompts/`, `app/routing/`, `frontend/` |
 | X10, X10b biomedical engineering | merged (#180, #188): course type with its own routing heads and held-out set, health and engineering privacy rules | `app/privacy/profiles/biomedical_engineering.yaml`, `data/routing/models/biomedical_engineering/`, `eval/routing-bme/` |
 | X12 JSON schema in the instructions | merged (#186) | `app/llm/openai_compat.py` |
-| X8 drafts may write new examples | PR #213 in review | `app/instructor_ai/drafts.py`, `eval/x8-drafts/` |
-| X11 weak evidence | evaluated again on ECE/CS with vLLM; on by default since 2026-12-06 (first KC only, one weak update per KC per day; `eval/understand-tagging/courses/report.md`) | v6 section 4 |
+| X8 drafts may write new examples | merged (#213): facts stay from the material | `app/instructor_ai/drafts.py`, `eval/x8-drafts/` |
+| X11 weak evidence | merged (#230): on by default (first KC only, one weak update per KC per day); on the eight packs the course model's error is lower on 16 of 16 topics | `eval/understand-tagging/courses/report.md`, `eval/learner-sim/` |
 | V10 one container | merged (#185); production on AWS waits for Prof. Abbas (V10 to V12) | `deploy/single/` |
 | V13b capacity with the shipped limit 8 | merged (#183): 25 to 30 answers a minute at 32 students, 0 refused | `docs/GPU_COST.md` |
 | Z22, Z22c privacy tests | merged (#179, #184): fresh medical held-out set holdout6 | `eval/privacy-filter/` |
 | Q1 walk-through, Q3 brand, Q4 accessibility | merged (#176 to #178, #195, #194) | `frontend/` |
-| Q2 first use | manuals with screenshots merged (#207); setup list, course type names and join link in PR #217 | `docs/*_MANUAL.md`, `frontend/src/pages/instructor/Overview.tsx` |
+| Q2 first use | merged (#207, #217, #240): manuals with screenshots, setup list, course type names, join link | `docs/*_MANUAL.md`, `frontend/src/pages/instructor/Overview.tsx` |
 | Q5 retest, Q6 failure behaviour | merged (#200, #204, #206) | `eval/regression/` |
 | Q8 soak, Q12 security check, Q13 attack checks, Q15 backups | merged (#208, #209, #210, #212); each a checklist or script to run again on the production site | `eval/load-test/SOAK_Q8.md`, `scripts/check_deployment.py`, `eval/security/`, `scripts/backup.sh`, `scripts/restore.sh` |
-| Q10 frontend delivery | PR #216 in review: long cache only for existing assets, reload once after a new build | `deploy/Caddyfile`, `frontend/src/chunkReload.ts` |
+| Q10 frontend delivery | merged (#216, T16 #106): long cache only for existing assets, reload once after a new build, pages and KaTeX loaded on demand | `deploy/Caddyfile`, `frontend/src/chunkReload.ts` |
 | Q11 end-to-end privacy audit (E4 on API v2) | merged (#187): 288 questions, 0 leaks | `eval/privacy-audit/` |
-| Q9 speed | open | v6 section 2a |
+| Q9 speed | went to the next group | v6 section 2a |
 | #189 routing for every subject | merged: course information as evidence, logistics questions local when a course-level passage is found, the T4 heads as the shared heads | `app/routing/`, `data/routing/models/` |
 | Y1 to Y7 interface redesign | merged (#190) | `frontend/` |
 | Y8 to Y12 phone pages | cancelled by Z on 2026-12-05 | v7 section 1c |
 | Y17, Y18, Y20 questions about the student's own learning | merged (#202, #205, #197): they stay local and the local prompt gets the student's own record | `app/routing/question_type.py`, `app/learner/own_record.py`, `eval/own-learning/` |
-| Y19 follow-ups in a conversation | proposal merged (#201); Z decides | `docs/design/follow-up-routing.md` |
+| Y19, Y23 follow-ups in a conversation | merged (#201 proposal, #226 option (c), also G1-75 and G1-76): a follow-up (refers back, a few words without content, or about the conversation) is routed with the conversation | `docs/design/follow-up-routing.md`, `app/routing/follow_up.py` |
 | Y24, Y25 privacy fixes | merged (#199, #198): lecture numbers are not addresses; French lead words cut only as whole words (G1-57) | `app/privacy/recognizers/` |
 | G1-58 medical safety check | merged (#196): textbook answers to general questions pass | `app/verify/checkers/medical_safety.py` |
-| Y13 to Y16 newer OpenAI models | Y14 in review (#214); Y13, Y15, Y16 open | `app/llm/` |
-| Y21 to Y23 course questions and conversation context | open (#189 did part of Y21) | v7 section 1f |
+| Y13 to Y16 newer OpenAI models | merged (#214, #220, #223, #224, #233): Responses API connection kind, reasoning setting, measured against the current cloud model with an independent judge; Z keeps DeepSeek for now | `app/llm/`, `eval/y16-cloud-models/` |
+| Y21, Y22 course questions | merged (#215, #229): questions about the course itself answered locally from its files; evidence relevance threshold 0.1 | `app/routing/course_question.py`, `eval/course-questions/` |
+| C1, C2 course home and module picker | merged (#222, #225) | `frontend/` |
+| S13 one onboarding per course | merged (#231): one diagnostic per course, a course summary on My progress and in the instructor's view | `app/learner/`, `frontend/` |
+| V19 per-type report | merged (#221): routing heads before and after #189 per course type | `eval/routing-v19/` |
+| T13 web search evaluation | merged (#228): the shipped step after X1; M3 fixed, M4 timeout stays 30 s (median 4.3 s; Z, 2026-12-07) | `eval/web-search/` |
+| M1, M2 grounded answers | merged (#237): no course details from nowhere, general knowledge labelled; M3 to M7 settled | `app/prompts/base_system.md`, `eval/answer-grounding/` |
+| G1-58, G1-59, G1-98, G1-99 | merged (#196, #235, #238, #234): medical check, misconception tagging 14/14, citation markers not claims, final routing agreement 0.87 (Z keeps the conditions) | `eval/` |
+| Z25b SIN false positive | merged (#236): a journal volume and article number is not a SIN; E6 unchanged | `app/privacy/recognizers/` |
+| Web audit and admin page gaps | merged (#239, #241, #242, #243): table names, loading titles, KaTeX woff2; checkers, learner model and course types as lists; system connections for instructors; deleting an unused misconception | `frontend/`, `app/api/v2/` |
 
 ## 3. Decisions taken during the work (not obvious from the code)
 
@@ -160,11 +168,8 @@ What Z did in other owners' areas (for their review): guide section 7.5.
 | Owner | Task | Why it matters |
 |---|---|---|
 | Z | production on Prof. Abbas's AWS (V10), the domain (V11), the production local model and the alert receiver (V12); then the Q12, Q13 and Q15 checklists and the browser test (V17) on the production site | waits for the AWS details |
-| Z | Y19 decision; Y13, Y15, Y16 (newer OpenAI models, measured before any switch); Q9 speed | v7 section 0 |
-| Z, T | Y21 to Y23 (course questions, the evidence check, conversation context), V19 before/after report per course type, T13 web search evaluation | routing quality |
-| S | S13 one onboarding and diagnostic per course; G1-98 unsupported claims in answers | learner model, verification |
 | T | routing, frontend and web search handover notes (T12, G1-177); review the T-component PRs done by Z (guide 7.5) | handover |
-| Z | V23 individual view by the student's choice: Z approves the design, Prof. Abbas agrees before real students use it | off by default |
+| Z | the 30 revised diagnostic items, with the client; a manual screen reader check; the `vite` / `vitest` update | quality |
 | all | final report (about 12/20) and the handover to Prof. Abbas | course deliverable |
 
 ## 5. Working on the code
