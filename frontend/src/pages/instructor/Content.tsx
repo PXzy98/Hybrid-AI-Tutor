@@ -13,12 +13,12 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
 import { capitalize } from "@/lib/utils";
-import { ItemEditDialog, KcEditDialog, itemLabel } from "./ContentEdit";
+import { KcEditDialog } from "./ContentEdit";
+import { ItemsCard } from "./ContentItems";
 import ContentTransfer from "./ContentTransfer";
 import Misconceptions from "./Misconceptions";
 
 const LEVELS: Difficulty[] = ["basic", "intermediate", "advanced"];
-const CHOICES = ["A", "B", "C", "D"] as const;
 
 /** Course management: modules, knowledge components (KCs), check items, misconceptions and YAML import/export. */
 export default function Content({ course }: { course: Course }) {
@@ -190,75 +190,6 @@ function KcsCard({ course }: { course: Course }) {
           <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="kc-def">{t("content.definition")}</Label>
             <Textarea id="kc-def" value={form.definition} onChange={(e) => setForm({ ...form, definition: e.target.value })} /></div>
           <div className="sm:col-span-2"><Button type="submit" disabled={create.isPending || !moduleId}>{t("content.addKc")}</Button></div>
-        </form>
-      </CardContent>
-    </Card>
-  );
-}
-
-function ItemsCard({ course }: { course: Course }) {
-  const { t } = useI18n();
-  const qc = useQueryClient();
-  const kcs = useQuery({ queryKey: ["kcs", course.id], queryFn: () => api.kcs(course.id) });
-  const items = useQuery({ queryKey: ["check-items", course.id], queryFn: () => api.checkItems(course.id) });
-  const refresh = () => qc.invalidateQueries({ queryKey: ["check-items", course.id] });
-  const blank = { kc_id: 0, code: "", level: "basic" as Difficulty, stem: "", answer: "A" as (typeof CHOICES)[number], explanation: "", options: { A: "", B: "", C: "", D: "" } };
-  const [form, setForm] = useState(blank);
-  const kcId = form.kc_id || kcs.data?.[0]?.id || 0;
-  const create = useMutation({
-    mutationFn: () => api.createCheckItem(course.id, {
-      kc_id: kcId, code: form.code, level: form.level, stem: form.stem, answer: form.answer, explanation: form.explanation,
-      options: Object.fromEntries(CHOICES.map((c) => [c, { text: form.options[c] }])),
-    }),
-    onSuccess: () => { setForm({ ...blank, kc_id: kcId }); refresh(); },
-  });
-  const retire = useMutation({ mutationFn: (id: number) => api.updateCheckItem(course.id, id, { status: "retired" }), onSuccess: refresh });
-  const [saved, setSaved] = useState(false);
-  return (
-    <Card>
-      <CardHeader><CardTitle>{t("content.items")}</CardTitle><CardDescription>{t("content.itemsHint")}</CardDescription></CardHeader>
-      <CardContent className="space-y-4">
-        <ErrorNote error={items.error ?? create.error ?? retire.error} />
-        {saved && <p role="status" className="text-sm text-muted-foreground">{t("settings.saved")}</p>}
-        <ul className="divide-y text-sm">
-          {items.data?.map((it) => (
-            <li key={it.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <span><span className="font-medium">{it.code}</span> {it.stem}{" "}
-                <Badge variant={it.status === "active" ? "success" : "secondary"}>{capitalize(t(`content.status.${it.status}`))}</Badge></span>
-              {it.status !== "retired" && (
-                <span className="flex shrink-0 gap-1">
-                  <ItemEditDialog course={course} item={it} onSaved={() => setSaved(true)} />
-                  <Button type="button" size="sm" variant="outline" aria-label={t("content.retireFor", { name: itemLabel(it) })} onClick={() => { setSaved(false); retire.mutate(it.id); }}>{t("content.retire")}</Button>
-                </span>
-              )}
-            </li>
-          ))}
-          {items.data?.length === 0 && <li className="py-2 text-muted-foreground">{t("content.noItems")}</li>}
-        </ul>
-        <form className="grid gap-3 border-t pt-4 sm:grid-cols-2" onSubmit={(e: FormEvent) => { e.preventDefault(); create.mutate(); }} aria-label={t("content.addItem")}>
-          <div className="grid gap-1.5"><Label htmlFor="it-kc">{t("content.kc")}</Label>
-            <Select id="it-kc" value={kcId} onChange={(e) => setForm({ ...form, kc_id: Number(e.target.value) })}>
-              {kcs.data?.map((k) => <option key={k.id} value={k.id}>{k.code} {k.name}</option>)}
-            </Select></div>
-          <div className="grid gap-1.5"><Label htmlFor="it-code">{t("content.itemCode")}</Label>
-            <Input id="it-code" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required /></div>
-          <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="it-stem">{t("content.stem")}</Label>
-            <Textarea id="it-stem" value={form.stem} onChange={(e) => setForm({ ...form, stem: e.target.value })} required /></div>
-          {CHOICES.map((c) => (
-            <div key={c} className="grid gap-1.5"><Label htmlFor={`it-opt-${c}`}>{t("content.option", { key: c })}</Label>
-              <Input id={`it-opt-${c}`} value={form.options[c]} onChange={(e) => setForm({ ...form, options: { ...form.options, [c]: e.target.value } })} required /></div>
-          ))}
-          <div className="grid gap-1.5"><Label htmlFor="it-answer">{t("content.answer")}</Label>
-            <Select id="it-answer" value={form.answer} onChange={(e) => setForm({ ...form, answer: e.target.value as (typeof CHOICES)[number] })}>
-              {CHOICES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </Select></div>
-          <div className="grid gap-1.5"><Label htmlFor="it-level">{t("content.level")}</Label>
-            <Select id="it-level" value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value as Difficulty })}>
-              {LEVELS.map((l) => <option key={l} value={l}>{capitalize(t(`band.${l}`))}</option>)}
-            </Select></div>
-          <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="it-expl">{t("content.explanation")}</Label>
-            <Textarea id="it-expl" value={form.explanation} onChange={(e) => setForm({ ...form, explanation: e.target.value })} /></div>
-          <div className="sm:col-span-2"><Button type="submit" disabled={create.isPending || !kcId}>{t("content.addItem")}</Button></div>
         </form>
       </CardContent>
     </Card>

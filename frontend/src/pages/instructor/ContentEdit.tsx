@@ -2,16 +2,39 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-import { api, type CheckItemFull, type Course, type Kc } from "@/api/endpoints";
+import { api, type CheckItemFull, type Course, type Difficulty, type Kc, type Misconception } from "@/api/endpoints";
 import { CharCount, ErrorNote, REQUIRED_LABEL, SaveHint } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
+import { capitalize } from "@/lib/utils";
 
 const CHOICES = ["A", "B", "C", "D"] as const;
+const LEVELS: Difficulty[] = ["basic", "intermediate", "advanced"];
+
+/** The misconception a wrong option reveals: the course's misconceptions of the item's KC (and the current
+ *  tag, even when it belongs elsewhere or is retired, so saving never drops it silently). */
+export function MisconceptionSelect({ id, choice, kcId, misconceptions, value, onChange }: {
+  id: string; choice: string; kcId: number; misconceptions: Misconception[]; value: string; onChange: (code: string) => void;
+}) {
+  const { t } = useI18n();
+  const own = misconceptions.filter((m) => m.kc_id === kcId && m.status !== "retired");
+  const extra = value && !own.some((m) => m.code === value) ? [value] : [];
+  return (
+    <div className="grid gap-1">
+      <Label htmlFor={id} className="text-xs font-normal text-muted-foreground">{t("content.misconceptionFor", { key: choice })}</Label>
+      <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{t("content.noMisconception")}</option>
+        {own.map((m) => <option key={m.code} value={m.code}>{m.code}: {m.statement.length > 80 ? `${m.statement.slice(0, 80)}…` : m.statement}</option>)}
+        {extra.map((code) => <option key={code} value={code}>{code}</option>)}
+      </Select>
+    </div>
+  );
+}
 
 /** What a screen reader hears for a check item button: the code and the start of the question. */
 export const itemLabel = (item: { code: string; stem: string }) =>
@@ -65,21 +88,25 @@ export function KcEditDialog({ course, kc, onSaved }: { course: Course; kc: Kc; 
   );
 }
 
-/** Edit the wording of a check item (V18): question, option texts and explanation. The code, the knowledge
- *  component, the correct answer and the misconception tags of the options stay. */
-export function ItemEditDialog({ course, item, onSaved }: { course: Course; item: CheckItemFull; onSaved: () => void }) {
+/** Edit a check item (V18): question, option texts, explanation, level and the misconception each wrong option
+ *  reveals. The code, the knowledge component and the correct answer stay. */
+export function ItemEditDialog({ course, item, misconceptions = [], onSaved }: {
+  course: Course; item: CheckItemFull; misconceptions?: Misconception[]; onSaved: () => void;
+}) {
   const { t } = useI18n();
   const qc = useQueryClient();
   const initial = {
-    stem: item.stem, explanation: item.explanation,
+    stem: item.stem, explanation: item.explanation, level: item.level as Difficulty,
     options: Object.fromEntries(CHOICES.map((c) => [c, item.options[c]?.text ?? ""])) as Record<(typeof CHOICES)[number], string>,
+    tags: Object.fromEntries(CHOICES.map((c) => [c, item.options[c]?.misconception ?? ""])) as Record<(typeof CHOICES)[number], string>,
   };
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(initial);
   const save = useMutation({
     mutationFn: () => api.updateCheckItem(course.id, item.id, {
       stem: form.stem, explanation: form.explanation,
-      options: Object.fromEntries(CHOICES.map((c) => [c, { text: form.options[c], misconception: item.options[c]?.misconception ?? null }])),
+      ...(form.level !== item.level ? { level: form.level } : {}),
+      options: Object.fromEntries(CHOICES.map((c) => [c, { text: form.options[c], misconception: form.tags[c] || null }])),
     }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["check-items", course.id] });
@@ -98,7 +125,7 @@ export function ItemEditDialog({ course, item, onSaved }: { course: Course; item
       <DialogTrigger asChild>
         <Button type="button" size="sm" variant="outline" aria-label={t("content.editFor", { name: itemLabel(item) })}><Pencil aria-hidden />{t("models.edit")}</Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>{t("content.editItemTitle", { code: item.code })}</DialogTitle>
@@ -110,11 +137,19 @@ export function ItemEditDialog({ course, item, onSaved }: { course: Course; item
           {CHOICES.map((c) => (
             <div key={c} className="grid gap-1.5">
               <Label htmlFor={`${p}-opt-${c}`} className={REQUIRED_LABEL}>{c === item.answer ? t("content.optionCorrect", { key: c }) : t("content.option", { key: c })}</Label>
-              <Input id={`${p}-opt-${c}`} value={form.options[c]} onChange={(e) => setForm({ ...form, options: { ...form.options, [c]: e.target.value } })} required aria-required maxLength={1000} />
+              <Textarea id={`${p}-opt-${c}`} rows={2} value={form.options[c]} onChange={(e) => setForm({ ...form, options: { ...form.options, [c]: e.target.value } })} required aria-required maxLength={1000} />
+              {(c !== item.answer || form.tags[c]) && (
+                <MisconceptionSelect id={`${p}-mc-${c}`} choice={c} kcId={item.kc_id} misconceptions={misconceptions} value={form.tags[c]}
+                                     onChange={(v) => setForm({ ...form, tags: { ...form.tags, [c]: v } })} />
+              )}
             </div>
           ))}
           <div className="grid gap-1.5"><Label htmlFor={`${p}-expl`}>{t("content.explanation")}</Label>
             <Textarea id={`${p}-expl`} value={form.explanation} onChange={(e) => setForm({ ...form, explanation: e.target.value })} maxLength={4000} /></div>
+          <div className="grid gap-1.5"><Label htmlFor={`${p}-level`}>{t("content.level")}</Label>
+            <Select id={`${p}-level`} value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value as Difficulty })}>
+              {LEVELS.map((l) => <option key={l} value={l}>{capitalize(t(`band.${l}`))}</option>)}
+            </Select></div>
           <ErrorNote error={save.error} />
           <DialogFooter className="items-center">
             {blank && <SaveHint id={`${p}-hint`}>{t("content.fillItem")}</SaveHint>}
