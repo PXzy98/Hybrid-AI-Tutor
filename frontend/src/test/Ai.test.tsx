@@ -274,7 +274,7 @@ describe("cloud evaluation", () => {
         results: [{ question_id: 1, module: "Ohm's law", type: "concept", local: { score: 3 }, cloud: { score: 4 }, judge_reason: "Cloud was more complete.", spot_check: null }] }),
     }));
     await open();
-    const table = await screen.findByRole("table", { name: "Evaluation report" });
+    const table = await screen.findByRole("region", { name: "Evaluation report" });
     expect(table).toHaveTextContent("3.50");
     expect(table).toHaveTextContent("4.50");
     expect(screen.getByText(/Cloud was more complete/)).toBeInTheDocument();

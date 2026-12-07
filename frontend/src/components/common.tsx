@@ -24,9 +24,17 @@ function serverSentence(message: string, t: ReturnType<typeof useI18n>["t"]): st
     "the basic level must end below the start of the advanced level, both between 0 and 1": "error.levelOrder",
     "the level buffer must be between 0 and 0.2": "error.levelBuffer",
     "the intermediate level must be at least twice as wide as the level buffer": "error.levelBand",
+    "the invitation code is invalid or expired, or this e-mail is not on the course list": "error.joinRefused",
   };
   const key = fixed[message.toLowerCase()] as MessageKey | undefined;
   return key ? t(key) : null;
+}
+
+/** The text of option `j` of a quiz question. True/false options are stored as "True" and "False", so they are
+ *  shown in the reader's language. */
+export function quizOption(q: { kind?: string; options?: string[] | null }, j: number, t: ReturnType<typeof useI18n>["t"]): string {
+  if (q.kind === "true_false" && (j === 0 || j === 1)) return t(j === 0 ? "quiz.true" : "quiz.false");
+  return (q.options ?? [])[j] ?? String(j + 1);
 }
 
 /** A failed request, shown with the server's English sentence (the codes below get a translated one). */

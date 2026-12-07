@@ -83,7 +83,7 @@ HTML).
   Unreadable, too large or unsupported files are refused too.
 - After an upload or delete the server **rebuilds the search index** ("Rebuilding the search index. New files
   are used for answers when it is done."). If it fails ("The index could not be rebuilt"), upload again or
-  contact an administrator. The list shows the scan status and the **Index version**.
+  contact an administrator. The list shows the scan status and how often the search index was updated ("Search index updated N times").
 - Delete a file with **Delete file**; the index is rebuilt without it.
 - **Add a web page**: give its address (https only) and a module or the whole course, then **Add the page**.
   The server fetches the page once (public sites only, never addresses inside the university network or the
@@ -92,7 +92,7 @@ HTML).
   again** replaces the text with the page's current version (scanned again). Images and attached files of the
   page are not fetched. The AI assistant can also draft from a web page (section 10).
 
-![Materials: upload a file or add a web page; the list shows the scan status and the index version](manual/instructor/04_materials.png)
+![Materials: upload a file or add a web page; the list shows the scan status and how often the search index was updated](manual/instructor/04_materials.png)
 
 Course material goes only to models your settings allow: the local model for drafts (section 8), and to a cloud
 model only in answers and in the tier 4 evaluation after your explicit confirmation.
@@ -111,7 +111,7 @@ On **Course content**:
   the KC, the level and the misconception each option reveals), with **Previous** and **Next** through the
   filtered list. **Publish** makes a draft active; tick several items (or **Select all shown**) and use **Publish
   selected drafts** or **Retire selected** to change many at once.
-- **Edit** (on each active KC and check item) changes the wording: the name and definition of a KC; the question,
+- **Edit** (on each KC and check item, active or draft) changes the wording: the name and definition of a KC; the question,
   option texts, explanation, level and the misconception each wrong option reveals of a check item. The code,
   the module, the correct answer and every student's progress stay, so the quiz and class statistics keep
   counting the same item. Two active KCs of a course cannot have the same name. To change what a KC or an item
@@ -136,15 +136,16 @@ On **Course content**:
 **Members** lists everyone with **Name**, **E-mail**, **Role**, **Status** (active, or pending until the student
 joins).
 - **Import a class list**: a CSV with an `email` column and an optional `display_name` column (others are
-  ignored). Importing creates **no accounts**: it only reserves a pending place for each e-mail address. A new
-  student creates the account on the Join page with the invitation code, e-mail (which must be on your list),
-  name and password; a student who already has an account logs in and enters only the code. The username is the part of the e-mail before the `@`. The **Import report** shows how many were
+  ignored). Importing creates **no accounts**. A student who already has an account is added as an
+  active member at once (no code needed). For an e-mail address without an account the import reserves a
+  pending place: that student creates the account on the Join page with the invitation code, e-mail (which must
+  be on your list), name and password. The username is the part of the e-mail before the `@`. The **Import report** shows how many were
   added, are waiting for their invitation code, are unchanged or were rejected (with the row).
 - **Invitation code**: students join with it on the Join page. Only e-mail addresses on the class list can
   join, so **import the class list first**. Shown with its expiry (120 days by default) and how often it was
   used. **Copy the join link** copies the address of the Join page with the code filled in: send that link to
-  the students on the list. **Create a new code** voids the old one. A code is only shown right after it is
-  created; if the page says "The code cannot be shown again", create a new one.
+  the students on the list. **Create a new code** voids the old one. The current code is shown every time you
+  open **Members**.
 - **Reset password**: shows a temporary password once; the student must choose a new one at the next login.
 - **Remove** removes a member from the course.
 - **Add a co-instructor**: by e-mail; the person needs an instructor account.
@@ -157,7 +158,7 @@ joins).
 - **What instructors see of students**: in this version always class statistics only ("Instructors see class
   statistics only"); nobody sees one student's questions, answers or progress. (If the deployment switches
   individual views on, this becomes a choice: **Mode A: class totals only** or **Mode B: individual progress
-  after the student agrees**.)
+  after the student agrees**. Mode B is not finished in this version, see section 13.)
 - **Local only**: every answer is written on the course's own server; no question goes to a cloud model. This
   is the only setting that guarantees it: with other settings the **Local model** label on an answer only says
   which model answered, and a question may have been sent to the cloud before a failed call fell back to local
@@ -360,6 +361,11 @@ the account keeps the same login. There is no university login yet (section 13).
 
 - There is no university login (single sign-on): accounts are the app's own, with the steps of section 12a.
 - There is no teaching-assistant role (section 1).
+- **Mode B (individual progress after the student agrees) is not finished.** The parts described in sections 7
+  and 8 exist, but they have not been tested from start to finish in this version, so individual views stay
+  switched off in the deployment and every course is in mode A.
+- Invitation-code expiry (120 days) and export expiry (72 hours) are set in the deployment's configuration file,
+  not on the **Administration** page.
 - The full HTTP API, for scripts and integrations, is described in [design/api-v2.md](design/api-v2.md).
 
 ## 14. Administration (administrators)
@@ -402,7 +408,8 @@ someone else saved first, you are asked to look at their change before saving ag
 **Model connections** (system): the models every course may use, with the same form as a course's connections
 (section 7). A **Trusted local** connection may receive original student text, so mark only a service the
 university controls; an **External** one only receives what passed the cloud gate. Keys are stored encrypted
-and never shown again. Adding a model, changing the default model or relaxing a privacy rule should follow the
+and never shown again. A connection is saved only after a test call to the service succeeds, so the service must
+be running and reachable from the server when you add it. Adding a model, changing the default model or relaxing a privacy rule should follow the
 steps in [MODEL_CONNECTIONS.md](MODEL_CONNECTIONS.md) and [OPERATIONS.md](OPERATIONS.md).
 
 ![Administration: use of the tutor, instructor and student accounts, system settings and model connections](manual/instructor/12_admin.png)

@@ -31,7 +31,7 @@ describe("student accounts (V9)", () => {
     }));
     renderApp("/admin");
     const user = userEvent.setup();
-    const table = await screen.findByRole("table", { name: "Student accounts" });
+    const table = await screen.findByRole("region", { name: "Student accounts" });
     expect(within(table).getByText("Ana Example").closest("tr")!).toHaveTextContent("2");
     await user.type(screen.getByLabelText("Search by name or e-mail"), "ben@");
     expect(screen.queryByText("Ana Example")).not.toBeInTheDocument();

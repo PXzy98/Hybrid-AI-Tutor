@@ -3,7 +3,7 @@ import { CheckCircle2, ListChecks, XCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { api, type Course, type OwnAttempt, type StudentQuiz } from "@/api/endpoints";
-import { choiceRow, EmptyState, ErrorNote, Loading, PageHeader } from "@/components/common";
+import { choiceRow, EmptyState, ErrorNote, Loading, PageHeader, quizOption } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,17 +14,24 @@ import { useFormat } from "@/lib/format";
 export default function Quizzes({ course }: { course: Course }) {
   const { t } = useI18n();
   const quizzes = useQuery({ queryKey: ["quizzes", course.id], queryFn: () => api.studentQuizzes(course.id) });
+  // a closed quiz the student did not answer has nothing to show (STUDENT_MANUAL 7); one not open yet stays listed
+  // with its opening time
+  const shown = quizzes.data?.filter((q) => !closedUnanswered(q));
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title={t("quiz.title")} description={t("quiz.studentIntro")} />
       <ErrorNote error={quizzes.error} />
       {quizzes.isLoading && <Loading variant="list" />}
-      {quizzes.data?.length === 0 && <EmptyState icon={ListChecks} title={t("empty.quizzes.title")}>{t("quiz.studentNone")}</EmptyState>}
+      {shown?.length === 0 && <EmptyState icon={ListChecks} title={t("empty.quizzes.title")}>{t("quiz.studentNone")}</EmptyState>}
       <ul className="space-y-4">
-        {quizzes.data?.map((q) => <li key={q.id}><QuizCard course={course} quiz={q} /></li>)}
+        {shown?.map((q) => <li key={q.id}><QuizCard course={course} quiz={q} /></li>)}
       </ul>
     </div>
   );
+}
+
+function closedUnanswered(q: StudentQuiz, now = Date.now()): boolean {
+  return !q.open && !q.attempt && !!q.closes_at && new Date(q.closes_at).getTime() <= now;
 }
 
 function QuizCard({ course, quiz }: { course: Course; quiz: StudentQuiz }) {
@@ -70,7 +77,7 @@ function QuizCard({ course, quiz }: { course: Course; quiz: StudentQuiz }) {
                     </p>
                     {q && <p className="mt-1">{q.stem}</p>}
                     <p className="text-muted-foreground">
-                      {t("quiz.yourAnswerIs", { answer: q ? (q.options ?? [])[r.chosen] : r.chosen + 1 })} · {t("quiz.rightAnswerIs", { answer: q ? (q.options ?? [])[r.answer] : r.answer + 1 })}
+                      {t("quiz.yourAnswerIs", { answer: q ? quizOption(q, r.chosen, t) : r.chosen + 1 })} · {t("quiz.rightAnswerIs", { answer: q ? quizOption(q, r.answer, t) : r.answer + 1 })}
                     </p>
                     {r.explanation && <p className="mt-1">{r.explanation}</p>}
                   </li>
@@ -84,11 +91,11 @@ function QuizCard({ course, quiz }: { course: Course; quiz: StudentQuiz }) {
               <div key={i} className="border-t pt-4 first:border-0 first:pt-0">
                 <fieldset className="space-y-2">
                   <legend className="text-sm"><span className="font-medium">{i + 1}.</span> {q.stem}</legend>
-                  {(q.options ?? []).map((o, j) => (
+                  {(q.options ?? []).map((_, j) => (
                     <label key={j} className={choiceRow(answers[i] === j)}>
                       <input type="radio" name={`quiz-${quiz.id}-${i}`} className="mt-0.5 accent-primary" checked={answers[i] === j}
                              onChange={() => setAnswers(answers.map((a, k) => (k === i ? j : a)))} />
-                      <span>{o}</span>
+                      <span>{quizOption(q, j, t)}</span>
                     </label>
                   ))}
                 </fieldset>

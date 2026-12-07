@@ -22,6 +22,11 @@ export function formatDateTime(value: Input, lang: Lang = "en"): string {
   return new Date(value).toLocaleString(LOCALES[lang], { dateStyle: "short", timeStyle: "short" });
 }
 
+/** A number with a fixed count of decimals in the interface language ("12.5" in English, "12,5" in French). */
+export function formatNumber(value: number, digits = 0, lang: Lang = "en"): string {
+  return value.toLocaleString(LOCALES[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
 /** The formatters bound to the current interface language. */
 export function useFormat() {
   const { lang } = useI18n();
@@ -29,5 +34,6 @@ export function useFormat() {
     date: (value: Input) => formatDate(value, lang),
     day: (value: string) => formatDay(value, lang),
     dateTime: (value: Input) => formatDateTime(value, lang),
+    number: (value: number, digits = 0) => formatNumber(value, digits, lang),
   };
 }
