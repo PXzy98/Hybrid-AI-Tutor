@@ -5,8 +5,8 @@ they appear in the English interface. Students: [STUDENT_MANUAL.md](STUDENT_MANU
 [design/course-structure.md](design/course-structure.md), [design/api-v2.md](design/api-v2.md); deploying the
 system: [OPERATIONS.md](OPERATIONS.md).
 
-Some features exist only in the HTTP API so far and have no page in the app; they are marked **API only** and
-listed in section 13.
+Administrators: section 14 describes the **Administration** page. What the app does not have yet is in
+section 13.
 
 The screenshots show the open demo course Harvard CS50x with fictional students, seen by an instructor who is
 also an administrator (hence **Administration** in the sidebar).
@@ -15,7 +15,8 @@ also an administrator (hence **Administration** in the sidebar).
 
 Log in with your instructor account (an administrator can create instructor accounts; you choose your own
 password at the first login). **My courses** lists your courses; **New course** (sidebar) creates one. A course's
-pages are in the sidebar: under **Class**, **Class overview**; under **Teaching**, **Course content**,
+pages are in the sidebar: first **Course home**, which opens **Class overview** (so does the course name in the
+top bar or the sidebar; the arrow next to it switches to another course); under **Class**, **Class overview**; under **Teaching**, **Course content**,
 **Materials**, **Quizzes**, **AI assistant**; under **Course**, **Announcements**, **Members**, **Settings**,
 **End-of-term survey** and **End term / next term**.
 
@@ -109,8 +110,13 @@ On **Course content**:
   student's progress stay, so the quiz and class statistics keep counting the same item. Two active KCs of a
   course cannot have the same name. To change what a KC or an item means, **Retire** it and add a new one.
 - Content you create counts as reviewed. AI-generated content is a draft until you accept it.
-- **API only**: misconceptions (`/courses/{course_id}/misconceptions`) and YAML import and export
-  (`POST .../content/import`, `GET .../content/export`), used to seed a course or review it offline.
+- **Misconceptions**: the wrong ideas the tutor watches for, each tied to a knowledge component with the
+  correction the tutor gives (**Code**, **Knowledge component**, **The wrong idea**, **Correction**). **Edit**
+  changes the wording; the code is fixed once created. Tag a check item option with a misconception so that a
+  student who picks it is noted as having that idea. Use **Retire** for one that is in use.
+- **Import and export (YAML)**: **Export** gives the modules, KCs, check items and misconceptions as a ZIP of
+  YAML files; **Import content** accepts the same layout, to seed a course or bring back a version reviewed
+  offline. The report says how many modules, KCs, check items and misconceptions were created.
 
 ## 6. Members, invitation codes, co-instructors
 
@@ -145,6 +151,21 @@ joins).
   (the answer then carries the warning "The cloud model was unavailable, so the local model answered.").
 - **Routing preference**: **Let the router decide**, **Prefer the local model** or **Prefer the cloud model**.
 - **Show routing steps in the student chat**.
+- **Local model connection** and **Cloud model connection**: which model answers. Keep the defaults unless your
+  administrator named another connection.
+- **Model connections** (lower on the page): connections that only this course uses, for example the
+  department's own model server or a cloud API with the course's own key. **Add connection**: **Name**, **Type**,
+  **Address (URL)**, **Model**, **Trust level** and an optional **API key**; saving tests that the service answers.
+  - **Type**: **OpenAI-compatible API (Chat Completions: vLLM, DeepSeek, ...)**, **OpenAI Responses API
+    (hosted)** or **Ollama**. A Responses API connection is a hosted model, so it is always **External**.
+  - **Trust level**: **Trusted local** may receive original student text and learner profiles: choose it only
+    for a service you control, and tick "I control this service and may send it original student text".
+    **External** only receives questions that passed the privacy check (the cloud gate).
+  - **Reasoning** (hosted connections only): **Model default**, **Off**, **Low**, **Medium** or **High**. More
+    reasoning can answer hard questions better but is slower and costs more output tokens. Local models always
+    answer with thinking off, which is several times faster.
+  - The stored API key is never shown again; leave the field empty when editing to keep it. **Test** checks a
+    saved connection again.
 If someone else saved at the same time you see "Someone else changed the settings"; review and save again.
 While a change is being applied you may see "The settings are being applied"; try again in a moment.
 
@@ -152,6 +173,8 @@ Only where individual views are switched on: switching B to A takes effect at on
 B applies to a student only after that student agrees, and then only data after that moment is shown.
 
 ![Settings: course details, who sees what, models and routing, what students see, model connections, next term and archive](manual/instructor/06_settings.png)
+
+![Add connection with the type OpenAI Responses API: always external, with the reasoning setting](manual/instructor/14_model_connection_reasoning.png)
 
 ## 8. Class overview and individual progress
 
@@ -163,11 +186,9 @@ students contributed shows "hidden" (a count of 0 is shown as 0; the minimum is 
 Questions and quiz answers of students who left the course still count, so the active students can exceed the students enrolled now. When one row would give a hidden one by subtraction from the
 total, one more row (or the total) is hidden too, so "hidden" rows can be more than the small groups. Quiz
 attempts show "hidden" below 5 and the average score is rounded to tenths (60%, 70%). The administrator sees the same counts for every course on
-**Administration** (**Use of the tutor in every course**).
+**Administration** (**Use of the tutor in every course**, section 14).
 
 ![Class overview: use of the tutor, questions per week and per module, quiz averages; numbers from fewer than 5 students are hidden](manual/instructor/02_class_overview.png)
-
-![Administration: use of the tutor in every course](manual/instructor/12_admin.png)
 
 **Topics the class finds hard** (on **Class overview**): from quiz answers, the knowledge components that at
 least 5 students answered and fewer than 60% got right, with the share correct. **Draft extra material** opens
@@ -220,10 +241,10 @@ Quizzes are course content: they stay after the term, but published ones are clo
 
 | Tier | What | Model | In the app |
 |---|---|---|---|
-| 1 | drafts from the course material: project ideas, sample proposal or writing guide, FAQ | local model only (trusted local connection) | API only (`/ai/drafts`) |
-| 2 | drafts of KCs, prerequisites, check items, misconceptions from lecture notes; you accept them into the normal tables | local model only | API only |
-| 3 | class insights: which topics students ask about, common misconceptions | none: labels and counts only, never question text | API only (`/insights`) |
-| 4 | can the local model handle this course? generated test questions, answered by the local and the cloud model, scored, report per module | local and cloud; **course material goes to the cloud model only after you confirm** (`confirm_cloud`); not in a local-only course | API only (`/ai/evaluations`) |
+| 1 | drafts from the course material: custom request, project ideas, sample proposal or writing guide, FAQ | local model, or the cloud model for public material after you confirm | **AI assistant** > **New draft** |
+| 2 | drafts of KCs, check items, misconceptions from the course material; you accept them into the normal tables | local model, or the cloud model for public material after you confirm | **AI assistant** > **New draft** |
+| 3 | class insights: which topics students ask about, common misconceptions | none: labels and counts only, never question text | **Class overview** > **Class insights** |
+| 4 | can the local model handle this course? test questions written from your material, which you review, answered by the local and the cloud model, scored, report per module | local and cloud; **course material goes to the cloud model only after you confirm**; not in a local-only course | **AI assistant** > **Local and cloud model evaluation** |
 | quizzes | question drafts (section 9) | local model only | **Quizzes** > **Draft with AI** |
 
 Drafts are visible to students only after you accept them. No tier receives student data. Uploads are scanned
@@ -292,7 +313,8 @@ code to confirm, then **Export and delete**:
 
 ![End term / next term: check the export first, then end the term](manual/instructor/11_end_of_term.png)
 The course, modules, KCs, items, materials, settings, quizzes and instructors stay; accounts stay. A course
-that will not run again can be archived after an ended term (**API only**: `POST .../archive`).
+that will not run again can be archived after an ended term: **Settings** > **Archive this course** >
+**Archive course**. An archived course is read-only; a course that still has students cannot be archived.
 
 **Start next term's course.** On **Settings**, **Start next term's course**: enter the new code, title and term,
 then **Create the new course**. The new course gets this course's settings, guideline, modules, KCs, items,
@@ -321,7 +343,47 @@ the account keeps the same login. There is no university login yet (section 13).
 
 ## 13. Not in the app yet
 
-Misconceptions, YAML import and export, AI tiers 1 to 4 (apart from quiz drafts), class insights, course
-archiving, model connections and the invitation-code settings of the administrator are available through the
-HTTP API ([design/api-v2.md](design/api-v2.md)); the app has no page for them. Ask an administrator for help
-with those.
+- There is no university login (single sign-on): accounts are the app's own, with the steps of section 12a.
+- There is no teaching-assistant role (section 1).
+- The full HTTP API, for scripts and integrations, is described in [design/api-v2.md](design/api-v2.md).
+
+## 14. Administration (administrators)
+
+An administrator sees **Administration** in the sidebar. The page has five parts, from top to bottom.
+
+**Use of the tutor in every course**: the totals over all courses (enrolments, questions this term) and **Use
+per course** (archived courses are marked). Counts only, never questions; as on **Class overview**, numbers that
+fewer than 5 students contributed are hidden.
+
+**Instructor accounts**: **Create account** (e-mail, **Display name**, role instructor or administrator) shows a
+temporary password once; the person chooses a new one at the first login. Per account: **Reset the password**,
+**Deactivate** (no more logins; **Reactivate** undoes it) and the role. You cannot deactivate your own account
+or change your own role.
+
+**Student accounts**: search by name or e-mail; each row shows the courses and the last login. **Reset
+password**, **Deactivate**, or **Delete**: the account and all of its learning data in every course are deleted
+(the logs keep only an anonymous entry). Deleting cannot be undone. Accounts stay from term to term; section 12a
+says who does what each term.
+
+**System settings** apply to every course unless a course sets its own value:
+- **Use weak evidence (answers to questions) for the learner model**; **Where the basic level ends**, **Where
+  the advanced level starts** and **Buffer between levels** (mastery from 0 to 1; the buffer stops a level from
+  flipping back and forth).
+- **How the router chooses the model**: **Standard (logistic regression)**, the usual choice, or **Alternative
+  (support vector machine)**.
+- **Local model URL** and **Local model name**: the model server used when a course has no connection of its
+  own (empty: the deployment's value). **Default local connection** and **Default cloud connection**: a system
+  connection (below) to use instead.
+- **Enabled course types**: the types offered in **New course** (section 2). Empty: every type. Existing courses
+  keep their type.
+Each field shows its default. Saving applies the change to every process of the server; while that runs the
+page says so and **Save** is disabled, and a change that cannot be applied is rolled back with the reason. If
+someone else saved first, you are asked to look at their change before saving again.
+
+**Model connections** (system): the models every course may use, with the same form as a course's connections
+(section 7). A **Trusted local** connection may receive original student text, so mark only a service the
+university controls; an **External** one only receives what passed the cloud gate. Keys are stored encrypted
+and never shown again. Adding a model, changing the default model or relaxing a privacy rule should follow the
+steps in [MODEL_CONNECTIONS.md](MODEL_CONNECTIONS.md) and [OPERATIONS.md](OPERATIONS.md).
+
+![Administration: use of the tutor, instructor and student accounts, system settings and model connections](manual/instructor/12_admin.png)

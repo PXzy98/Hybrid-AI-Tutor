@@ -9,6 +9,9 @@ The tutor is for learning only. It can make mistakes: check important facts agai
 The screenshots show the open demo course Harvard CS50x with a fictional student account; your course looks the
 same with its own material. The app also works on a phone: the sidebar becomes a menu button.
 
+When a new version of the app is installed while your page is open, the page reloads itself once the next time
+you open another page. What you typed in the question box may be lost then; your conversations are kept.
+
 ## 1. Joining a course
 
 1. Get the **invitation code** from your instructor.
@@ -29,13 +32,16 @@ Codes expire (120 days by default); ask for a new one if yours does not work.
 
 ## 2. Choosing a course and a module
 
-**My courses** lists your courses; open one to get the student dashboard. The sidebar shows the course's
-**Modules**: pick one to ask about that module, or **Whole course** to ask about everything including
-syllabus and project requirements. **Conversations** lists your earlier chats; **New chat** starts a new one.
+**My courses** lists your courses; open one to get the student dashboard. **Course home** (the first item of the
+course's pages), or the course name in the top bar or the sidebar, always brings you back to the course's start
+page: a new, empty chat. The arrow next to the course name in the sidebar switches to another of your courses.
+The sidebar also shows the course's **Modules**: pick one to ask about that module, or **Whole course** to ask
+about everything including syllabus and project requirements (the same choice is next to the question box,
+section 3). Your earlier chats are listed by date; **New chat** starts a new one.
 
 ![My courses: the courses you joined](manual/student/03_course_picker.png)
-A conversation belongs to one course. The sidebar has the course's pages: **Chat**, **Announcements**,
-**My progress**, **Quizzes**, **Personalize**, **End-of-term survey**.
+A conversation belongs to one course. The sidebar has the course's pages: **Course home**, **Chat**,
+**Announcements**, **My progress**, **Quizzes**, **Personalize**, **End-of-term survey**.
 
 At the top of every course page a green line says what is private: "Private: only you see your questions,
 answers and progress. Your instructor sees class statistics only." **What is private?** opens the full notice
@@ -51,7 +57,12 @@ individual views, the notice says instead that your progress stays private unles
 ## 3. Asking questions (Chat)
 
 - Type in the box ("Type your question…") and press the arrow button (**Send**). Or start from **Suggested
-  questions**. The chip under the box shows the module you ask about.
+  questions**.
+- The list under the box chooses what you ask about: **Whole course** or one module (the same choice as
+  **Modules** in the sidebar). If you ask about the whole course and your question names a lecture, week,
+  module, chapter or unit with a number ("What does week 3 cover?"), a hint says "This question names a
+  lecture. Ask within one module for answers from its material." with a button for each module that may match
+  (for example **Week 3: Algorithms**); a button switches to that module. Your question stays in the box; nothing is sent until you press **Send**.
 - Ask in **English**: course content and answers are in English for now, and the privacy filter only
   recognizes English.
 - "Asking about:" shows the module or the whole course. "Explained at level" shows the level the tutor uses
@@ -64,6 +75,8 @@ individual views, the notice says instead that your progress stays private unles
 ![An answer with the Local model label, a note that parts may go beyond the course material, the source file and a suggested next topic](manual/student/05_chat_answer.png)
 
 ![Routing steps opened: how the tutor decided where to answer](manual/student/06_chat_routing_steps.png)
+
+![A question on the whole course that names week 3: the hint offers to choose the matching module](manual/student/12_module_hint.png)
 
 On a phone the same answer looks like this:
 
@@ -109,13 +122,15 @@ e-mail, so look at the course home now and then.
 
 ## 4. My progress
 
-**My progress** shows what the tutor thinks you know, per topic (knowledge component), in bands:
-**basic**, **intermediate**, **advanced**, **mastered**, **not assessed**. It also shows "Ideas we are working
+**My progress** opens with the **Course summary**: your **Overall level** over the topics assessed so far, the
+number of **Open misconceptions**, how many topics are assessed (for example "6 of 7 topics assessed"), and your
+**Strongest topics** and **Weakest topics**. Below it, each module lists what the tutor thinks you know, per
+topic (knowledge component), in bands: **basic**, **intermediate**, **advanced**, **mastered**, **not assessed**. It also shows "Ideas we are working
 on", "A common mix-up:" with "What is true:" for misconceptions the tutor noticed (marked "seen in your
 answers" or "may have come up in a question"), and your explanation preferences. You are never graded: the
 bands are only there to adapt answers.
 
-![My progress: topics per module with their band and Explain it another way, what your instructor can see, how answers should look and Delete my learning data](manual/student/08_my_progress.png)
+![My progress: the course summary, then topics per module with their band and Explain it another way; on the right what your instructor can see, how answers should look and Delete my learning data](manual/student/08_my_progress.png)
 
 A topic in the **basic** band (for example after a quiz) has **Explain it another way**: it opens the chat in
 that module with a request for a different explanation, a new example and where to read more, ready for you to
@@ -133,7 +148,9 @@ deleted with your profile when you withdraw consent.
 1. **Your learning profile**: consent that the tutor keeps a learning profile for you. Without consent your
    answers are not saved and the tutor answers without a profile.
 2. **How you like to learn**: example first or idea first, short or detailed answers.
-3. **Quick check of what you already know**: a few questions for one module (the course diagnostic).
+3. **Quick check of what you already know**: one short diagnostic for the whole course, with a few questions
+   from every module (at most two per module, twelve in all). Each answer counts for its own module. You take it
+   once per course; there is no module to choose.
 
 ![Personalize: learning profile consent, how you like to learn and the quick check](manual/student/09_personalize.png)
 
