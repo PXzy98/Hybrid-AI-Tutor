@@ -4,6 +4,8 @@ One Docker Compose stack (guide 4.2): `proxy` (Caddy), `api`, `worker` (the same
 `python -m app.worker`) and `db` (PostgreSQL). The local model (vLLM) runs elsewhere and is reached by URL
 (`VLLM_BASE_URL`, `VLLM_KEY`).
 
+Without Compose: one container (task V10) or two containers with `docker run` (task Z28), both below.
+
 ```
 browser ──80/443──► proxy (Caddy: serves the frontend, forwards /api to api, HTTPS with a domain)
                      ├─ api      FastAPI
@@ -65,6 +67,107 @@ docker run -d --name scholarmind --restart unless-stopped -p 8080:8080 \
 - **Exactly one container per database** (docs/OPERATIONS.md section 1).
 - Health: the api answers and the worker's heartbeat is fresh (`healthcheck.sh`). If any of the three
   processes stops, the container exits, so `--restart` or ECS starts it again.
+
+## Two containers with docker run (task Z28)
+
+For hosts that run plain `docker run`: a **frontend** container (Caddy with the built frontend) and a
+**backend** container (the api and the worker), next to a **PostgreSQL 16** database (a `postgres:16`
+container or a managed one such as Amazon RDS). Compose is not used; the images are built from the same
+Dockerfiles as the stack, plus two thin ones in `deploy/run/`.
+
+```
+browser ──HTTPS──► [load balancer] ──► frontend :80   Caddy: frontend, security headers, /api → backend
+                                         └──► backend :8000   api (applies the migrations) + worker
+                                                 ├──► PostgreSQL 16 :5432
+                                                 └──► vLLM (VLLM_BASE_URL), cloud model API
+```
+
+**Build** (repository root; the backend image takes 15 to 25 minutes the first time):
+
+```bash
+docker build -f backend/Dockerfile -t scholarmind-api .
+docker build -f deploy/run/backend.Dockerfile -t scholarmind-backend .
+docker build -f deploy/run/frontend.Dockerfile -t scholarmind-frontend .
+```
+
+**Run** on one host, with the database as a container (a managed database: leave out the `db` lines and point
+`DATABASE_URL` at it):
+
+```bash
+docker network create scholarmind
+docker run -d --name db --network scholarmind --restart unless-stopped \
+  -e POSTGRES_USER=tutor -e POSTGRES_DB=tutor -e POSTGRES_PASSWORD=<password> \
+  -v /srv/scholarmind/db:/var/lib/postgresql/data postgres:16-alpine
+docker run -d --name backend --network scholarmind --restart unless-stopped \
+  --env-file backend.env -v /srv/scholarmind/data:/app/var scholarmind-backend
+docker run -d --name frontend --network scholarmind --restart unless-stopped \
+  -p 8080:80 -e SITE_ADDRESS=:80 -e TRUSTED_PROXIES=private_ranges scholarmind-frontend
+```
+
+Only the frontend publishes a port. The backend and the database are reached by name on the `scholarmind`
+network and publish none.
+
+**Settings of the backend container** (`--env-file backend.env`; `.env.example` explains each):
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | `postgresql+psycopg://tutor@db:5432/tutor` (no password in the URL) |
+| `PGPASSWORD` | the database password |
+| `VLLM_BASE_URL`, `VLLM_KEY` | the local model server (trusted local: it receives the original question text) |
+| `CLOUD_BASE_URL`, `CLOUD_API_KEY`, `CLOUD_MODEL` | the cloud model (sanitized questions only); empty key: local only |
+| `WEBSEARCH__PROVIDER` and its key | `openai` (`OPENAI_API_KEY`), `api` (`TAVILY_API_KEY`) or `off` |
+| `SETTINGS_ENCRYPTION_KEY` | encrypts API keys stored in the app; keep it with the database backups |
+| `INSTRUCTOR_USERNAME`, `INSTRUCTOR_INITIAL_PASSWORD` | first account, created at the first start; changed at first login |
+| `FORWARDED_ALLOW_IPS` | optional: addresses allowed to set `X-Forwarded-For` (default every address, see rule 2 below) |
+
+Set in the image, do not override: `DATA_DIR=/app/var`, `RAG__MATERIALS_DIR=/app/var/topics`,
+`AUTH__COOKIE_SECURE=true`, `API__V1_ENABLED=false` (the production values of `docker-compose.prod.yml`).
+
+**Settings of the frontend container** (`-e`):
+
+| Variable | Value |
+|---|---|
+| `API_UPSTREAM` | where the backend is reached; default `backend:8000` (its container name on the network) |
+| `SITE_ADDRESS` | `:80` (default): plain HTTP behind a load balancer that terminates HTTPS. A domain name: Caddy obtains the certificate itself; publish `-p 80:80 -p 443:443` and add `-v /srv/scholarmind/caddy:/data` |
+| `TRUSTED_PROXIES` | `private_ranges` behind a load balancer in a private network (its `X-Forwarded-For` is read right to left, so the login limits count real clients); default `127.0.0.1/32`: the peer's address is the client's |
+
+**Ports and volumes**
+
+| Container | Port | Volume |
+|---|---|---|
+| frontend | 80 (and 443 with a domain name) | `/data` (certificates; only with a domain name) |
+| backend | 8000, never published | `/app/var` (uploaded course files, indexes, exports), owned by user 10001 |
+| db | 5432, never published | `/var/lib/postgresql/data` |
+
+**Rules for whoever deploys it**
+
+1. **The database is reachable from the backend only.** Compose ensured it with an internal network; here it is
+   the user-defined network (no `-p` on the database) or, for a managed database, its security group.
+2. **Port 8000 of the backend is reachable from the frontend only.** The api trusts `X-Forwarded-For`, which
+   the frontend sets to the one client address it resolved; a client that reaches port 8000 directly could set
+   it and get around the login limits. Where other hosts share the network, set `FORWARDED_ALLOW_IPS` to the
+   frontend's address or subnet.
+3. **Behind a load balancer** set `TRUSTED_PROXIES=private_ranges` on the frontend; without it every request
+   seems to come from the load balancer and the login limits count all users together. The load balancer's idle
+   timeout must be at least 180 s (streamed answers) and its health check `GET /api/v1/health`.
+4. **Exactly one backend container per database**: no second replica and no auto scaling (login limits, the
+   model gateway's queue and the web search cache live in the process; docs/OPERATIONS.md section 1).
+5. **`/app/var` of the backend must persist** (a host folder, an EBS volume, or EFS on ECS). Without it the
+   uploaded course material is lost at the next restart.
+6. **Secrets only in the env file** given at run time (`--env-file`), never in an image or the repository
+   (guide rule 6): `PGPASSWORD`, `VLLM_KEY`, `CLOUD_API_KEY`, the web search key, `SETTINGS_ENCRYPTION_KEY`.
+7. **HTTPS is required**: the session cookie is `Secure`, so logins work only over HTTPS (at the load balancer
+   or in the frontend with a domain name).
+8. **The backend must reach the local model** at `VLLM_BASE_URL`. The deployment may use the lab's vLLM server
+   as its trusted local connection (decision of Z, 2026-12-07; guide section 9); the network path to it is set
+   up by the lab and the deployer.
+9. **Backups**: the database (a `pg_dump`, or the managed database's snapshots) and `/app/var` together, with
+   `SETTINGS_ENCRYPTION_KEY` kept apart. `scripts/backup.sh` and `restore.sh` are for the Compose stack only.
+
+**Health and logs**: the backend is healthy when the api answers and the worker's heartbeat is fresh
+(`deploy/run/healthcheck.sh`); if either process stops, the container exits and `--restart` starts it again.
+`docker logs backend` shows both (never question text). Metrics: `http://backend:8000/metrics` inside the
+network (section below); Prometheus, Grafana and SearXNG are not part of this deployment.
 
 ## Monitoring and security scans (task Z13, part 1)
 

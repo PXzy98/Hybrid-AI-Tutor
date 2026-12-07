@@ -23,7 +23,7 @@ Volumes: `db-data` (database), `tutor-data` (uploaded materials and indexes), `c
 **One api process per database.** Login limits, the model gateway's queue and the web search cache are kept in
 the process, so do not start the api with several uvicorn workers, a second replica or auto scaling. One worker
 is enough; a second one would only share the jobs. Without Compose, `deploy/single/` runs all of it in one
-container (deploy/README.md, "One container").
+container (deploy/README.md, "One container"), and `deploy/run/` in two ("Two containers with docker run").
 
 ## 2. Before the first deployment
 
