@@ -63,6 +63,20 @@ def test_system_settings_are_admin_only_versioned_and_restorable(world):
     assert all(p["kind"] in ("api", "worker") for p in status["processes"])
 
 
+def test_system_settings_list_what_the_admin_page_may_offer(world):
+    choices = world["root"].get(f"{V2}/admin/settings").json()["choices"]
+    assert set(choices["required_checkers"]) == {"medical_safety", "pii_leak", "profile_leak"}
+    assert set(choices["required_checkers"]) <= set(choices["checkers"])
+    assert choices["knowledge_models"]
+    assert {"ece", "general", "medical_science"} <= set(choices["course_types"])
+    # the choices are not stored: a save returns them again
+    current = world["root"].get(f"{V2}/admin/settings").json()
+    model = choices["knowledge_models"][0]
+    r = world["root"].put(f"{V2}/admin/settings", json={"values": {"knowledge_model": model},
+                                                        "version": current["version"]})
+    assert r.status_code == 200 and "choices" in r.json()
+
+
 def test_system_settings_say_what_an_unset_value_means(world):
     """V17 W9: empty fields on the admin page show the config file's value instead of nothing."""
     from app.core.config import get_settings

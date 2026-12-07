@@ -51,12 +51,22 @@ class CourseValues(BaseModel):
     cloud_endpoint_id: int | None = None
 
 
+class SystemChoices(BaseModel):
+    """What the admin page may offer: the registered checkers (the required ones cannot be switched off), the
+    registered knowledge models and every course type (privacy profile) of this deployment."""
+    checkers: list[str]
+    required_checkers: list[str]
+    knowledge_models: list[str]
+    course_types: list[str]
+
+
 class SystemSettingsOut(BaseModel):
     values: SystemValues
     version: int
     apply_state: Literal["applied", "applying", "failed"]
     # what a value left unset (null) means: the deployment's config file (V17 W9); not stored, not sent back
     defaults: SystemValues | None = None
+    choices: SystemChoices | None = None  # not stored, not sent back
 
 
 class SystemSettingsIn(BaseModel):
@@ -113,7 +123,15 @@ def _history_out(e: ConfigHistory) -> HistoryEntryOut:
 def _system_out(request: Request) -> SystemSettingsOut:
     values, version, state = _service(request).system_values()
     return SystemSettingsOut(values=SystemValues(**values), version=version, apply_state=state,
-                             defaults=SystemValues(**_service(request).system_defaults()))
+                             defaults=SystemValues(**_service(request).system_defaults()), choices=_choices())
+
+
+def _choices() -> SystemChoices:
+    from app.admin.runtime_config import REQUIRED_CHECKERS, available_checkers, available_knowledge_models
+    from app.platform.settings import course_types
+
+    return SystemChoices(checkers=sorted(available_checkers()), required_checkers=list(REQUIRED_CHECKERS),
+                         knowledge_models=sorted(available_knowledge_models()), course_types=course_types())
 
 
 def _course_out(request: Request, course_id: int) -> CourseSettingsOut:

@@ -5250,6 +5250,21 @@ export interface components {
             mean_source_confidence?: number | null;
         };
         /**
+         * SystemChoices
+         * @description What the admin page may offer: the registered checkers (the required ones cannot be switched off), the
+         *     registered knowledge models and every course type (privacy profile) of this deployment.
+         */
+        SystemChoices: {
+            /** Checkers */
+            checkers: string[];
+            /** Required Checkers */
+            required_checkers: string[];
+            /** Knowledge Models */
+            knowledge_models: string[];
+            /** Course Types */
+            course_types: string[];
+        };
+        /**
          * SystemEndpointBrief
          * @description A system connection as a course's instructors see it, to choose it in the course settings: no address
          *     and nothing about the key (the admin manages it).
@@ -5289,6 +5304,7 @@ export interface components {
              */
             apply_state: "applied" | "applying" | "failed";
             defaults?: components["schemas"]["SystemValues"] | null;
+            choices?: components["schemas"]["SystemChoices"] | null;
         };
         /**
          * SystemStatisticsOut
