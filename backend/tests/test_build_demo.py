@@ -227,3 +227,20 @@ def test_an_accounts_file_of_an_older_run_at_a_real_domain_is_started_again(tmp_
     assert [s["email"] for s in students] == ["demo.student1@demo.invalid", "demo.student2@demo.invalid"]
     assert students[0]["password"] != "old-fictional"
     assert build_demo.ensure_students(path, 2) == students  # a file at the demo domain is kept
+
+
+def test_the_api_client_logs_in_over_http_when_the_cookies_are_secure(make_client):
+    """m-3 (acceptance 2026-12-07): with Secure cookies, httpx sends neither the session nor the CSRF cookie
+    over plain http; the script's client keeps them itself."""
+    from fastapi.testclient import TestClient
+
+    with make_client({"auth": {"cookie_secure": True}}) as client:
+        client.app.state.services.accounts.create_instructor("prof", PASSWORD, must_change=False)
+        plain = TestClient(client.app)  # http://testserver, no CSRF help
+        login = {"username": "prof", "password": PASSWORD}
+        assert plain.post("/api/v2/auth/login", json=login).status_code == 403
+        api = build_demo.Api(TestClient(client.app))
+        api.login("prof", PASSWORD)
+        assert api.get("/auth/me").json()["username"] == "prof"
+        r = api.post("/courses", json={"code": "DEMO 1", "title": "Demo", "course_type": "general"})
+        assert r.status_code == 201, r.text

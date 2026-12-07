@@ -102,18 +102,28 @@ class DemoError(Exception):
 
 
 class Api:
-    """One logged-in (or anonymous) session on a client: sends the CSRF header like the frontend."""
+    """One logged-in (or anonymous) session on a client: sends the CSRF header like the frontend.
+
+    It keeps the session and CSRF cookies itself: a deployment sets them Secure, and httpx does not send a
+    Secure cookie over plain http (the script often runs against http://localhost or inside the Docker
+    network), which made every write fail with 403 csrf_failed (acceptance m-3)."""
 
     def __init__(self, client: httpx.Client) -> None:
         self.client = client
         self.token = ""
+        self.cookies: dict[str, str] = {}
 
     def request(self, method: str, path: str, **kwargs) -> httpx.Response:
+        headers = dict(kwargs.pop("headers", None) or {})
         if method.upper() not in ("GET", "HEAD", "OPTIONS"):
             if not self.token:
-                self.token = self.client.get(f"{V2}/auth/csrf").json()["csrf_token"]
-            kwargs["headers"] = {**(kwargs.get("headers") or {}), "X-CSRF-Token": self.token}
-        return self.client.request(method, f"{V2}{path}", **kwargs)
+                self.token = self.request("GET", "/auth/csrf").json()["csrf_token"]
+            headers["X-CSRF-Token"] = self.token
+        if self.cookies:  # an explicit Cookie header replaces the client's own cookie jar for this request
+            headers["Cookie"] = "; ".join(f"{name}={value}" for name, value in self.cookies.items())
+        r = self.client.request(method, f"{V2}{path}", headers=headers, **kwargs)
+        self.cookies.update(r.cookies.items())
+        return r
 
     def get(self, path: str, **kw) -> httpx.Response:
         return self.request("GET", path, **kw)
