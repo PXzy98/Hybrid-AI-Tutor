@@ -63,6 +63,14 @@ def test_new_content_after_a_pointer_stays_self_contained(question):
     assert not is_follow_up(question, SEARCH)
 
 
+@pytest.mark.parametrize("question", [
+    "What is a list?", "What is code?", "What is a table?",  # presentation words are content on their own
+    "What is this theorem?", "Explain that algorithm.",  # a demonstrative before a new noun is a determiner
+])
+def test_review_of_249_these_stay_self_contained(question):
+    assert not is_follow_up(question, ["What is binary search?"])
+
+
 def test_the_first_question_is_never_a_follow_up():
     assert not is_follow_up("Explain it again more simply.", [])
     assert about_conversation("Summarize what we discussed so far.")

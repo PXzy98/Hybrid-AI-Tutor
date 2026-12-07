@@ -50,14 +50,22 @@ very want what when where which while whole why will with words would write wrot
 and the how who you can did was are its not for any get see use ask way yes too all own our out may one let
 put try now check checking understood test quiz practice exercise exercises problem problems solve next study
 learn level harder don doesn didn isn aren wasn won couldn wouldn shouldn
+elaborate elaboration clarify clarification expand rephrase restate unpack break down go further
+a an i is it of to in on at by or as be do so me my we us up if no ok oh am t s d m ll re ve
+""".split())
+# words about how to present or relate an answer: no content of their own in a question that points back
+# ("explain that with a small example", "how does this relate to superposition?"), but content in a question
+# of its own ("What is a list?", "What is code?")
+_PRESENTATION = frozenset("""
 always never true false correct wrong
 small short long longer concrete real world everyday life analogy analogies metaphor intuition intuitive
 diagram draw picture visual table bullet list code pseudocode plain english terms beginner
 relate relates related relation relationship connect connected connection compare compared comparison differ
 differs difference differences similar same versus
-elaborate elaboration clarify clarification expand rephrase restate unpack break down go further
-a an i is it of to in on at by or as be do so me my we us up if no ok oh am t s d m ll re ve
 """.split())
+# "why is that faster?": a demonstrative after these, with one word after it, is the subject of a predicate
+_COPULAS = frozenset("is was are were isn wasn aren weren does do did doesn didn".split())
+_WH = frozenset("what which who whose".split())
 
 
 def about_conversation(question: str) -> bool:
@@ -81,7 +89,7 @@ def is_follow_up(question: str, earlier: Sequence[str]) -> bool:
     if not REFERS_BACK_RE.search(question):
         return False
     known = set().union(*(_content(q) for q in earlier))
-    new = _content(question) - known
+    new = _content(question) - known - _PRESENTATION
     if not new:
         return True
     return (len(new) <= MAX_NEW_WORDS and len(question.split()) <= MAX_FOLLOW_UP_WORDS
@@ -91,7 +99,8 @@ def is_follow_up(question: str, earlier: Sequence[str]) -> bool:
 def _points_back(question: str, new: set[str]) -> bool:
     """A pronoun that stands for something earlier: "it", "its", "them", "they", or "this", "that", "these",
     "those" not used as a determiner of a new word ("this theorem"). A new word right after it that ends the
-    question is a predicate, not a noun it determines ("why is that faster?"). A pronoun after a new word of
+    question after "is"/"does" is a predicate, not a noun it determines ("why is that faster?", but not "what
+    is this theorem?"). A pronoun after a new word of
     the question itself points to that word ("what are arteries, and what do they carry?"), and "what does
     it mean" points to nothing."""
     words = [m.group().lower() for m in _WORD_RE.finditer(question)]
@@ -104,6 +113,7 @@ def _points_back(question: str, new: set[str]) -> bool:
             return True
         if w in DEMONSTRATIVES:
             following = words[i + 1] if i + 1 < len(words) else None
-            if following is None or following not in new or i + 2 == len(words):
+            if following is None or following not in new or (
+                    i + 2 == len(words) and i > 0 and words[i - 1] in _COPULAS and words[0] not in _WH):
                 return True
     return False
