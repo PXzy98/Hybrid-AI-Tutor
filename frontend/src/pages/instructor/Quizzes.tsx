@@ -272,7 +272,7 @@ function EditorForm({ course, quiz, onClose, onCreated, saved, onSaved }: { cour
                   <div className="grid gap-1.5"><Label htmlFor={`qq-kc-${i}`}>{t("content.kc")}</Label>
                     <Select id={`qq-kc-${i}`} value={q.kc ?? ""} onChange={(e) => setQuestion(i, { kc: e.target.value || null })}>
                       <option value="">{t("quiz.noKc")}</option>
-                      {kcs.data?.map((k) => <option key={k.id} value={k.code}>{k.code} {k.name}</option>)}
+                      {kcs.data?.filter((k) => k.status !== "retired" || k.code === q.kc).map((k) => <option key={k.id} value={k.code}>{k.code} {k.name}</option>)}
                     </Select></div>
                 </div>
                 <div className="grid gap-1.5"><Label htmlFor={`qq-stem-${i}`} className={REQUIRED_LABEL}>{t("content.stem")}</Label>

@@ -5,6 +5,7 @@ import { ApiError } from "@/api/client";
 import { api, type AdminStudent, type Staff, type SystemSettings, type SystemValues } from "@/api/endpoints";
 import { useMe } from "@/auth";
 import { ErrorNote, Loading, PageHeader, StatCard, StatusText } from "@/components/common";
+import { useConfirm } from "@/components/ConfirmDialog";
 import ModelEndpoints, { endpointsKey } from "@/components/ModelEndpoints";
 import ResetPasswordDialog from "@/components/ResetPasswordDialog";
 import { courseTypeLabel } from "@/components/shell/NewCourseDialog";
@@ -104,6 +105,14 @@ function StudentAccountsCard() {
   const [pendingDelete, setPendingDelete] = useState<StudentAccount | null>(null);
   const [pendingReset, setPendingReset] = useState<StudentAccount | null>(null);
   const update = useMutation({ mutationFn: (a: StudentAccount) => api.updateStudent(a.account_id, !a.active), onSuccess: refreshAll });
+  const [confirm, confirmDialog] = useConfirm();
+  // deactivating is asked first; reactivating is not
+  const toggleActive = async (a: StudentAccount) => {
+    if (a.active && !(await confirm({ title: t("confirm.deactivateTitle", { name: a.display_name }), body: t("confirm.deactivateBody"),
+                                      action: t("admin.disable"), destructive: true }))) return;
+    setTemporary(null);
+    update.mutate(a);
+  };
   const reset = useMutation({
     mutationFn: async (a: StudentAccount) => ({ id: a.account_id, name: a.display_name, password: (await api.resetStudentPassword(a.account_id)).temporary_password }),
     onSuccess: setTemporary,
@@ -123,6 +132,7 @@ function StudentAccountsCard() {
       <CardHeader><CardTitle>{t("admin.students")}</CardTitle><CardDescription>{t("admin.studentsHint")}</CardDescription></CardHeader>
       <CardContent className="space-y-4">
         <ErrorNote error={students.error ?? update.error ?? reset.error} />
+        {confirmDialog}
         <div className="grid gap-1.5 sm:max-w-sm">
           <Label htmlFor="stu-search">{t("admin.searchStudents")}</Label>
           <Input id="stu-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -142,12 +152,12 @@ function StudentAccountsCard() {
                 <TableRow>
                   <TableCell className="font-medium whitespace-nowrap">{a.display_name}</TableCell>
                   <TableCell className="break-words">{a.email ?? "—"}</TableCell>
-                  <TableCell className="tabular-nums">{a.courses}</TableCell>
+                  <TableCell>{a.course_codes?.length ? a.course_codes.join(", ") : <span className="tabular-nums">{a.courses}</span>}</TableCell>
                   <TableCell className="whitespace-nowrap">{a.last_login_at ? fmt.date(a.last_login_at) : "—"}</TableCell>
                   <TableCell><Badge variant={a.active ? "success" : "secondary"}>{t(a.active ? "admin.active" : "admin.disabled")}</Badge></TableCell>
                   <TableCell className={`space-x-1 whitespace-nowrap text-right ${STICKY}`}>
                     <Button type="button" size="sm" variant="outline" aria-label={t(a.active ? "admin.disableFor" : "admin.enableFor", { name: a.display_name })}
-                            onClick={() => { setTemporary(null); update.mutate(a); }}>{t(a.active ? "admin.disable" : "admin.enable")}</Button>
+                            onClick={() => void toggleActive(a)}>{t(a.active ? "admin.disable" : "admin.enable")}</Button>
                     <Button type="button" size="sm" variant="outline" aria-label={t("admin.resetFor", { name: a.display_name })}
                             onClick={() => { setTemporary(null); setPendingReset(a); }}>{t("members.reset")}</Button>
                     <Button type="button" size="sm" variant="outline" className="text-destructive" aria-label={t("admin.deleteStudentFor", { name: a.display_name })}
@@ -212,6 +222,17 @@ function StaffCard({ selfId }: { selfId?: number }) {
     },
   });
   const update = useMutation({ mutationFn: (v: { id: number; changes: { active?: boolean; role?: Staff["role"] } }) => api.updateStaff(v.id, v.changes), onSuccess: refresh });
+  const [confirm, confirmDialog] = useConfirm();
+  const changeRole = async (a: Staff, role: Staff["role"]) => {
+    if (await confirm({ title: t("confirm.roleTitle", { name: a.display_name, role: t(`role.${role}`) }), body: t("confirm.roleBody"), action: t("confirm.roleAction") })) {
+      update.mutate({ id: a.account_id, changes: { role } });
+    }
+  };
+  const toggleActive = async (a: Staff) => {
+    if (a.active && !(await confirm({ title: t("confirm.deactivateTitle", { name: a.display_name }), body: t("confirm.deactivateBody"),
+                                      action: t("admin.disable"), destructive: true }))) return;
+    update.mutate({ id: a.account_id, changes: { active: !a.active } });
+  };
   const reset = useMutation({
     mutationFn: async (a: Staff) => ({ id: a.account_id, name: a.display_name, password: (await api.resetStaffPassword(a.account_id)).temporary_password }),
     onSuccess: setTemporary,
@@ -221,6 +242,7 @@ function StaffCard({ selfId }: { selfId?: number }) {
       <CardHeader><CardTitle>{t("admin.staff")}</CardTitle><CardDescription>{t("admin.staffHint")}</CardDescription></CardHeader>
       <CardContent className="space-y-4">
         <ErrorNote error={staff.error ?? update.error ?? reset.error} />
+        {confirmDialog}
         {/* a new account is shown here until the list has it; a reset is shown under its row */}
         {temporary && !staff.data?.some((a) => a.account_id === temporary.id) && <TemporaryNote temporary={temporary} />}
         {!!staff.data?.length && (
@@ -238,7 +260,7 @@ function StaffCard({ selfId }: { selfId?: number }) {
                   <TableCell>{a.email ?? "—"}</TableCell>
                   <TableCell>
                     <Select aria-label={t("admin.roleOf", { name: a.display_name })} className="min-w-36" value={a.role} disabled={a.account_id === selfId}
-                            onChange={(e) => update.mutate({ id: a.account_id, changes: { role: e.target.value as Staff["role"] } })}>
+                            onChange={(e) => void changeRole(a, e.target.value as Staff["role"])}>
                       <option value="instructor">{t("role.instructor")}</option>
                       <option value="admin">{t("role.admin")}</option>
                     </Select>
@@ -247,7 +269,7 @@ function StaffCard({ selfId }: { selfId?: number }) {
                   <TableCell className={`space-x-1 whitespace-nowrap text-right ${STICKY}`}>
                     <Button type="button" size="sm" variant="outline" disabled={a.account_id === selfId}
                             aria-label={t(a.active ? "admin.disableFor" : "admin.enableFor", { name: a.display_name })}
-                            onClick={() => update.mutate({ id: a.account_id, changes: { active: !a.active } })}>{t(a.active ? "admin.disable" : "admin.enable")}</Button>
+                            onClick={() => void toggleActive(a)}>{t(a.active ? "admin.disable" : "admin.enable")}</Button>
                     <Button type="button" size="sm" variant="outline" aria-label={t("admin.resetFor", { name: a.display_name })}
                             onClick={() => { setTemporary(null); setPendingReset(a); }}>{t("members.reset")}</Button>
                   </TableCell>
@@ -278,6 +300,19 @@ function StaffCard({ selfId }: { selfId?: number }) {
         </form>
       </CardContent>
     </Card>
+  );
+}
+
+/** Puts a setting back to the deployment's config value (stored as null): a checkbox or a list of checkboxes
+ *  has no empty state of its own (ACC m-25). */
+function UseDefault({ what, onClick, className = "" }: { what: string; onClick: () => void; className?: string }) {
+  const { t } = useI18n();
+  return (
+    <p className={className}>
+      <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs" aria-label={t("admin.useDefaultFor", { what })} onClick={onClick}>
+        {t("admin.useDefault")}
+      </Button>
+    </p>
   );
 }
 
@@ -386,6 +421,7 @@ function SystemSettingsForm({ initial, onConflict, saved, onSaved }:
             <span><span className="font-medium">{t("admin.weakEvidence")}</span><br />
               <span className="text-muted-foreground">{t("admin.weakEvidenceHint")} <code className="font-mono text-xs">weak_evidence</code></span></span>
           </label>
+          {values.weak_evidence != null && <UseDefault className="-mt-3 sm:col-span-2" what="weak_evidence" onClick={() => set({ weak_evidence: null })} />}
           <div className="grid gap-1.5"><Label htmlFor="sys-basic">{t("admin.basicBelow")}</Label>
             <Input id="sys-basic" type="number" min={0} max={1} step={0.01} value={values.level_basic_below ?? ""} placeholder={shown(d?.level_basic_below)} aria-describedby="sys-basic-hint" onChange={(e) => set({ level_basic_below: num(e.target.value) })} />
             <FieldHint id="sys-basic-hint" name="level_basic_below">{t("admin.basicBelowHint")}</FieldHint></div>
@@ -396,7 +432,8 @@ function SystemSettingsForm({ initial, onConflict, saved, onSaved }:
             <Input id="sys-hyst" type="number" min={0} max={0.2} step={0.01} value={values.level_hysteresis ?? ""} placeholder={shown(d?.level_hysteresis)} aria-describedby="sys-hyst-hint" onChange={(e) => set({ level_hysteresis: num(e.target.value) })} />
             <FieldHint id="sys-hyst-hint" name="level_hysteresis">{t("admin.hysteresisHint")}</FieldHint></div>
           <div className="grid gap-1.5"><Label htmlFor="sys-method">{t("admin.routingMethod")}</Label>
-            <Select id="sys-method" aria-describedby="sys-method-hint" value={values.default_routing_method ?? d?.default_routing_method ?? "lr"} onChange={(e) => set({ default_routing_method: e.target.value as "lr" | "svm" })}>
+            <Select id="sys-method" aria-describedby="sys-method-hint" value={values.default_routing_method ?? ""} onChange={(e) => set({ default_routing_method: (e.target.value || null) as "lr" | "svm" | null })}>
+              <option value="">{t("admin.useConfigDefault", { value: t(d?.default_routing_method === "svm" ? "admin.methodSvm" : "admin.methodLr") })}</option>
               <option value="lr">{t("admin.methodLr")}</option>
               <option value="svm">{t("admin.methodSvm")}</option>
             </Select>
@@ -436,14 +473,17 @@ function SystemSettingsForm({ initial, onConflict, saved, onSaved }:
                   const required = choices.required_checkers.includes(name);
                   return (
                     <label key={name} className="flex items-center gap-2 text-sm">
-                      <input type="checkbox" className="accent-primary" disabled={required}
+                      {/* always on: aria-disabled keeps the checkbox in the accent colour (a disabled one is faint
+                          grey, ACC m-26) while it still cannot be unticked */}
+                      <input type="checkbox" className="accent-primary" aria-disabled={required || undefined}
                              checked={required || activeCheckers.includes(name)}
-                             onChange={(e) => toggleChecker(name, e.target.checked)} />
+                             onChange={(e) => { if (!required) toggleChecker(name, e.target.checked); }} />
                       <code className="font-mono text-xs">{required ? t("admin.checkerRequired", { name }) : name}</code>
                     </label>
                   );
                 })}
               </div>
+              {values.checkers != null && <UseDefault what="checkers" onClick={() => set({ checkers: null })} />}
             </fieldset>
           )}
           {choices && (

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { api, type Course, type Difficulty, type Module } from "@/api/endpoints";
 import { ErrorNote } from "@/components/common";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -151,12 +152,19 @@ function KcsCard({ course }: { course: Course }) {
   });
   const retire = useMutation({ mutationFn: (id: number) => api.updateKc(course.id, id, { status: "retired" }), onSuccess: refresh });
   const [saved, setSaved] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
+  const askRetire = async (k: { id: number; name: string }) => {
+    if (!(await confirm({ title: t("confirm.retireTitle", { name: k.name }), body: t("confirm.retireKcBody"), action: t("content.retire"), destructive: true }))) return;
+    setSaved(false);
+    retire.mutate(k.id);
+  };
   const moduleTitle = new Map((modules.data ?? []).map((m) => [m.id, m.title]));
   return (
     <Card>
       <CardHeader><CardTitle>{t("content.kcs")}</CardTitle><CardDescription>{t("content.kcsHint")}</CardDescription></CardHeader>
       <CardContent className="space-y-4">
         <ErrorNote error={kcs.error ?? create.error ?? retire.error} />
+        {confirmDialog}
         {saved && <p role="status" className="text-sm text-muted-foreground">{t("settings.saved")}</p>}
         <ul className="divide-y text-sm">
           {kcs.data?.map((k) => (
@@ -167,7 +175,7 @@ function KcsCard({ course }: { course: Course }) {
               {k.status !== "retired" && (
                 <span className="flex shrink-0 gap-1">
                   <KcEditDialog course={course} kc={k} onSaved={() => setSaved(true)} />
-                  <Button type="button" size="sm" variant="outline" aria-label={t("content.retireFor", { name: k.name })} onClick={() => { setSaved(false); retire.mutate(k.id); }}>{t("content.retire")}</Button>
+                  <Button type="button" size="sm" variant="outline" aria-label={t("content.retireFor", { name: k.name })} onClick={() => void askRetire(k)}>{t("content.retire")}</Button>
                 </span>
               )}
             </li>

@@ -4,6 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { instructorRoutes, mockApi, renderApp, reply } from "./helpers";
 
+/** Presses the action of the confirmation dialog that opened last (ACC m-12). */
+async function confirmAction(user: ReturnType<typeof userEvent.setup>, name: string) {
+  const dialogs = await screen.findAllByRole("dialog");
+  await user.click(within(dialogs[dialogs.length - 1]).getByRole("button", { name }));
+}
+
+
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 // Acceptance B-1, M-4, M-5: imported drafts are reviewed, published (one or many) and tagged on Course content.
@@ -131,6 +138,8 @@ describe("reviewing and publishing check items", () => {
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Publish" }));
     await waitFor(() => expect(screen.getByRole("dialog")).toHaveTextContent("No longer in the filtered list."));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Retire" }));
+    await confirmAction(user, "Retire");
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
     const dialog = screen.getByRole("dialog");
     expect(await within(dialog).findByText("The server is down.")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Retire" })).toBeInTheDocument();  // still active

@@ -1169,6 +1169,9 @@
           "429": {
             "description": "too many failed attempts"
           },
+          "403": {
+            "description": "the password is right but the account is deactivated"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -7335,6 +7338,14 @@
           "courses": {
             "type": "integer",
             "title": "Courses"
+          },
+          "course_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Course Codes",
+            "default": []
           }
         },
         "type": "object",

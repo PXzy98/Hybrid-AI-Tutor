@@ -305,6 +305,13 @@ def test_wording_edits_keep_the_identity_and_are_audited_without_the_text(world)
     assert prof.patch(f"{url}/kcs/{a['id']}", json={"status": "retired"}).status_code == 200
     assert prof.patch(f"{url}/kcs/{b['id']}", json={"name": "What it is"}).status_code == 200
     assert prof.patch(f"{url}/kcs/{a['id']}", json={"status": "active"}).status_code == 409  # same name now
+    # ACC m-11: creating a KC with an active KC's name is refused as well; a retired one's name is free
+    module_id = built["module"]["id"]
+    dup = prof.post(f"{url}/kcs", json={"module_id": module_id, "code": "BP.9", "name": " what it IS ",
+                                        "difficulty": "basic"})
+    assert dup.status_code == 409 and "has this name" in dup.json()["detail"]
+    assert prof.post(f"{url}/kcs", json={"module_id": module_id, "code": "BP.9", "name": "Measuring",
+                                         "difficulty": "basic"}).status_code == 201
 
     refused = [
         ("kcs", b["id"], {"name": "   "}),

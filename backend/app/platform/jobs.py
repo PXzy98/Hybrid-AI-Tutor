@@ -12,6 +12,7 @@ may run twice without harm (`replayable=True`) is run again after a worker resta
 import asyncio
 import inspect
 import logging
+import threading
 from collections.abc import Callable
 from datetime import timedelta
 
@@ -23,6 +24,19 @@ from app.storage.models import Job, ProcessStatus, utcnow
 log = logging.getLogger("app.jobs")
 
 HANDLERS: dict[str, Callable] = {}
+_LOOPS = threading.local()
+
+
+def _run_async(coro) -> None:
+    """Run an async handler on one event loop per thread, kept between jobs. A new loop per job
+    (`asyncio.run`) left the model clients of the previous job behind; when the garbage collector closed them,
+    their `aclose` ran on the next job's loop against connections of a closed one and logged "Task exception
+    was never retrieved ... Event loop is closed" (ACC m-16). The clients are cached per loop, so they now
+    stay valid from job to job."""
+    loop = getattr(_LOOPS, "loop", None)
+    if loop is None or loop.is_closed():
+        loop = _LOOPS.loop = asyncio.new_event_loop()
+    loop.run_until_complete(coro)
 # kinds whose handler may run a second time after a restart cut it, for example after it saved its result
 # but before the job was marked done: a rebuild reads the files as they are, a draft saves only while it is
 # still generating. Others (a quiz draft appends questions) fail instead and the instructor starts them again.
@@ -120,7 +134,7 @@ def run_one(services) -> bool:
             raise LookupError(f"no handler for job kind {job.kind!r}")
         result = fn(services, job)
         if inspect.isawaitable(result):
-            asyncio.run(result)
+            _run_async(result)
         _finish(services.engine, job_id, None)
     except Exception as e:  # noqa: BLE001 - a failed job is reported, the worker keeps running
         log.warning("job %s (%s) failed: %s", job_id, job.kind, type(e).__name__)
