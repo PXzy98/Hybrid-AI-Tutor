@@ -91,6 +91,8 @@ def test_course_instructors_see_the_system_connections_without_address_or_key(cl
     assert "93.184.216.34" not in r.text and "1234" not in r.text and "sk-secret" not in r.text
     assert _as(client, _user("student", 3)).get(url).status_code == 404
     assert _as(client, _user("instructor", 9)).get(url).status_code == 404  # not a member
+    client.app.dependency_overrides.pop(require_any)
+    assert client.get(url).status_code == 401  # logged out
     # the course may choose it: the course settings accept a system connection
     settings = client.app.state.services.settings_service
     settings.check_endpoints({"cloud_endpoint_id": system["id"]}, course_id=course.id)
