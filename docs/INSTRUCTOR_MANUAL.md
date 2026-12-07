@@ -76,10 +76,10 @@ data), and are part of the content export and import.
 **Materials**: lecture notes, slides and documents the tutor uses to answer (PDF, PPTX, DOCX, Markdown, text,
 HTML).
 - **Upload a file**, choose a module or **Whole course**, then **Upload**.
-- Each file is **scanned for student data** before it is stored. A file that contains personal data of students
-  (for example a class list, or grades with names) is **refused** and nothing is stored; the message names the
-  kind of finding, never the text. What to do: remove the names, e-mail addresses and IDs from the file (or
-  upload the version without them) and upload again. A file that only names the instructor is accepted.
+- Each file is **scanned for student data** before it is stored. A file with student numbers or other ID
+  numbers, dates of birth, health card numbers, secrets such as keys, or a grade or health detail next to a
+  person's identifier is **refused** and nothing is stored; the message names the kind of finding, never the
+  text. What to do: remove those details from the file (or upload the version without them) and upload again.
   Unreadable, too large or unsupported files are refused too.
 - After an upload or delete the server **rebuilds the search index** ("Rebuilding the search index. New files
   are used for answers when it is done."). If it fails ("The index could not be rebuilt"), upload again or
@@ -281,8 +281,8 @@ formatted) and **Pin to the top**. **Edit** changes one, **Pin** / **Unpin** mov
 bin button deletes it after a confirmation. The page says **Saved.** after each change.
 - Students see the three latest on the course home (a new chat), pinned ones first, with the date, and all of
   them under **Announcements**. Only the course's instructors can write them.
-- The title and text are checked like an uploaded file: text with student data (a student number, an e-mail
-  address, a grade) is refused with the types found, and nothing is stored. The audit log records who created,
+- The title and text are checked like an uploaded file: text with student data (for example a student number,
+  or a grade next to a name) is refused with the types found, and nothing is stored. The audit log records who created,
   changed or deleted which announcement, never the text.
 - An archived course takes no new or changed announcements. Announcements stay at the end of term and are not
   copied to next term's course.
