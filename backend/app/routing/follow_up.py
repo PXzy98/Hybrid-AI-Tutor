@@ -4,6 +4,11 @@ A follow-up needs the earlier turns to be understood:
 
 - it refers back ("explain it again more simply", "why is that?", "give me a question on this") and names no
   content of its own: no content word that the earlier questions did not already use;
+- or it points back with a pronoun ("it", "its", "them", "that" standing alone) and adds at most two new words
+  of its own ("with a small example", "in Python", "why is that faster?", "what is its time complexity?"):
+  acceptance M-6, 2026-12-07. Words that only relate or compare ("relate", "compare", "difference") are not
+  content, so "how does this relate to superposition?" is a follow-up. A determiner ("what is that formula for
+  Norton current sources?") is not a pointer, so a question that names new content stays self-contained;
 - or it is a few words with no content at all ("Why?", "And then?");
 - or it is about the conversation itself ("summarize what we discussed", "based on what I asked here").
 
@@ -15,7 +20,7 @@ from collections.abc import Sequence
 
 # pointers back to the conversation (wider than session_health.REFERS_BACK_RE, which is about health terms)
 REFERS_BACK_RE = re.compile(
-    r"\b(?:it|this|that|these|those|they|them|again|above|previous|earlier|"
+    r"\b(?:it|its|this|that|these|those|they|them|again|above|previous|earlier|"
     r"more\s+simply|simpler|in\s+other\s+words|what\s+you\s+(?:just\s+)?(?:said|wrote|meant|explained)|"
     r"(?:the|your)\s+(?:last|previous|earlier)\s+(?:answer|reply|explanation|example|one)|"
     r"the\s+(?:same|first|second|last)\s+(?:one|example|part|step))\b", re.I)
@@ -29,6 +34,10 @@ ABOUT_CONVERSATION_RE = re.compile(
     r"|\bmy\s+(?:earlier|previous|last|first)\s+questions?\b"
     r"|\bso\s+far\s+in\s+(?:this|our)\b", re.I)
 _WORD_RE = re.compile(r"[^\W\d_]+", re.U)  # short words too: "What is AI?", "What is C?" name content
+PRONOUNS = frozenset({"it", "its", "them", "they"})
+DEMONSTRATIVES = frozenset({"this", "that", "these", "those"})
+MAX_NEW_WORDS = 2  # new words a pronoun follow-up may add ("a small example", "time complexity")
+MAX_FOLLOW_UP_WORDS = 14
 # words that carry no course content of their own: asking, explaining, pointing back
 _GENERIC = frozenset("""
 about above again also another answer answers anything because before being better briefly cannot could
@@ -41,6 +50,11 @@ very want what when where which while whole why will with words would write wrot
 and the how who you can did was are its not for any get see use ask way yes too all own our out may one let
 put try now check checking understood test quiz practice exercise exercises problem problems solve next study
 learn level harder don doesn didn isn aren wasn won couldn wouldn shouldn
+always never true false correct wrong
+small short long longer concrete real world everyday life analogy analogies metaphor intuition intuitive
+diagram draw picture visual table bullet list code pseudocode plain english terms beginner
+relate relates related relation relationship connect connected connection compare compared comparison differ
+differs difference differences similar same versus
 elaborate elaboration clarify clarification expand rephrase restate unpack break down go further
 a an i is it of to in on at by or as be do so me my we us up if no ok oh am t s d m ll re ve
 """.split())
@@ -67,4 +81,29 @@ def is_follow_up(question: str, earlier: Sequence[str]) -> bool:
     if not REFERS_BACK_RE.search(question):
         return False
     known = set().union(*(_content(q) for q in earlier))
-    return not (_content(question) - known)
+    new = _content(question) - known
+    if not new:
+        return True
+    return (len(new) <= MAX_NEW_WORDS and len(question.split()) <= MAX_FOLLOW_UP_WORDS
+            and _points_back(question, new))
+
+
+def _points_back(question: str, new: set[str]) -> bool:
+    """A pronoun that stands for something earlier: "it", "its", "them", "they", or "this", "that", "these",
+    "those" not used as a determiner of a new word ("this theorem"). A new word right after it that ends the
+    question is a predicate, not a noun it determines ("why is that faster?"). A pronoun after a new word of
+    the question itself points to that word ("what are arteries, and what do they carry?"), and "what does
+    it mean" points to nothing."""
+    words = [m.group().lower() for m in _WORD_RE.finditer(question)]
+    for i, w in enumerate(words):
+        if any(earlier in new for earlier in words[:i]):
+            return False
+        if w in PRONOUNS:
+            if w == "it" and i + 1 < len(words) and words[i + 1] in ("mean", "means", "meant"):
+                continue
+            return True
+        if w in DEMONSTRATIVES:
+            following = words[i + 1] if i + 1 < len(words) else None
+            if following is None or following not in new or i + 2 == len(words):
+                return True
+    return False

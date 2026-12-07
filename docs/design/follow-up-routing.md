@@ -41,6 +41,14 @@ Proposed test (shared by Y19 and Y23): a question is a follow-up when it refers 
 did not already use), or when it is about the conversation ("we discussed", "this conversation", "I asked
 here"). A rule, like Y17, so it is the same for every course type and can be tested on a fixed list.
 
+Relaxed after the acceptance test of 2026-12-07 (M-6): a question that points back with a pronoun ("it", "its",
+"them", "that" standing alone, not "this theorem") may add up to two new words of its own ("explain that more
+simply, with a small example", "why is that faster?", "what is its time complexity?"), and words about how to
+present an answer (example, analogy, diagram, code, plain English, ...) or only relate and compare (relate,
+compare, difference, ...) are not content, so "how does this relate to superposition?" is a follow-up. A pronoun after a new
+word of the question itself ("what are arteries, and what do they carry?") does not point back. The 814
+questions of the routing sets are still all self-contained (`eval/follow-up/`: 0 read as follow-ups).
+
 ## 3. Y23: context only for follow-ups
 
 Independent of the options below and proposed in any case:
