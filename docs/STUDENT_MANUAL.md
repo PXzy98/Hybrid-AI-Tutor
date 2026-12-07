@@ -20,9 +20,11 @@ you open another page. What you typed in the question box may be lost then; your
    then **Join**. This step creates your account. Your e-mail address must already be on the class list your
    instructor imported: the code alone, or an address of an allowed domain (`uottawa.ca` by default), is not
    enough. The password needs at least 10 characters.
-4. Already have an account: log in, use **Join a course** in the sidebar and enter only the code.
-5. Importing the class list does not create accounts; it only reserves a place for each e-mail address until
-   the student joins. If you logged in with a temporary password (after a reset) you must choose your own first
+4. Already have an account: if your instructor imported the class list after you had an account, the course
+   is already in your list and you need no code. Otherwise log in, use **Join a course** in the sidebar and enter
+   only the code.
+5. Importing the class list does not create accounts; it only reserves a place for each e-mail address without
+   an account until the student joins. If you logged in with a temporary password (after a reset) you must choose your own first
    ("Choose your password").
 
 Your instructor can reset your password; you then get a temporary one and choose a new one at the next login.
@@ -165,7 +167,8 @@ chat banner and during **Personalize**.
 | **B** | Your individual progress and a learning plan, but only after you agree. |
 
 **In this version every course is in mode A**: your instructor only sees class statistics, never your own
-progress, questions or answers. Mode B below exists only if the university switches individual views on.
+progress, questions or answers. Mode B below exists only if the university switches individual views on; it is not finished in this version,
+so it stays off.
 
 In mode B:
 - **I understand and agree** starts the sharing. The instructor then sees your progress bands, open
