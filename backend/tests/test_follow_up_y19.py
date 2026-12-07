@@ -24,6 +24,7 @@ EARLIER = ["What is a Thevenin equivalent circuit?"]
     "Why?", "And then?", "Can you elaborate on that?", "Please clarify that.",
     "Now give me a question to check if I understood what you just explained.",
     "Explain the Thevenin equivalent again with an example.", "Can you summarize what we discussed?",
+    "How does this relate to superposition?",  # acceptance M-6: relating words are not content
     "Based on the questions I asked here, what topic should I study next?",
 ])
 def test_follow_ups(question):
@@ -32,13 +33,44 @@ def test_follow_ups(question):
 
 @pytest.mark.parametrize("question", [
     "What is a Norton equivalent?",  # no pointer back
-    "How does this relate to superposition?",  # a pointer, but new course content of its own
+    "How does this relate to superposition, Norton sources and mesh analysis?",  # too much new content
     "Is that the same as the maximum power transfer theorem?",
     "What is hashing?",
     "What is AI?", "What is AC?", "What is C?",  # short technical terms are content (review of #226)
 ])
 def test_self_contained_questions(question):
     assert not is_follow_up(question, EARLIER)
+
+
+SEARCH = ["What is the difference between binary search and linear search?"]
+
+
+@pytest.mark.parametrize("question", [
+    "Can you explain that more simply, with a small example?", "Can you give a real-world example of that?",
+    "Explain it with an analogy.", "Why is that faster?", "Can you show that in code?",
+    "What is its time complexity?", "Can you explain it in Python?", "Is that always true?",
+    "Why is it faster?", "Is it always true?",
+])
+def test_a_pronoun_follow_up_may_add_a_few_words(question):
+    """Acceptance M-6: a follow-up that points back with a pronoun may add up to two words of its own."""
+    assert is_follow_up(question, SEARCH)
+
+
+@pytest.mark.parametrize("question", [
+    "What is that formula for Norton current sources?",  # a determiner, not a pointer back
+    "Can you compare it with merge sort, quicksort and heapsort?",  # more than two new words
+])
+def test_new_content_after_a_pointer_stays_self_contained(question):
+    assert not is_follow_up(question, SEARCH)
+
+
+@pytest.mark.parametrize("question", [
+    "What is a list?", "What is code?", "What is a table?",  # presentation words are content on their own
+    "What is this theorem?", "Explain that algorithm.",  # a demonstrative before a new noun is a determiner
+    "Why is it dark at night?", "Is it true that current flows?",  # "it" that stands for nothing
+])
+def test_review_of_249_these_stay_self_contained(question):
+    assert not is_follow_up(question, ["What is binary search?"])
 
 
 def test_the_first_question_is_never_a_follow_up():
