@@ -38,6 +38,8 @@ class Rules:
     system_hosts: frozenset[str]
     trusted_local_hosts: frozenset[str]  # empty: no allow-list (development without VLLM_BASE_URL)
     blocked_networks: tuple
+    # a service the deployment's own config names (SearXNG): any private or loopback host, as before M-31
+    any_local_host: bool = False
 
 
 def rules_from(settings) -> Rules:
@@ -56,6 +58,15 @@ def _current_rules() -> Rules:
     from app.core.config import get_settings
 
     return rules_from(get_settings())
+
+
+def service_rules(url: str) -> Rules:
+    """For a service set in the deployment's config rather than by an administrator in the app (web
+    search's SearXNG): the model-connection allow-list does not apply, and its own host is not refused."""
+    rules = _current_rules()
+    host = (urlparse(url).hostname or "").lower().rstrip(".")
+    return Rules(system_hosts=rules.system_hosts - {host}, trusted_local_hosts=frozenset(),
+                 blocked_networks=rules.blocked_networks, any_local_host=True)
 
 
 def _addresses(host: str) -> list[ipaddress.IPv4Address | ipaddress.IPv6Address]:
@@ -100,10 +111,11 @@ def _system_addresses(names: frozenset[str] | None = None) -> frozenset:
     return _system_cache[2]
 
 
-def check_endpoint_url(url: str, *, trust: str, resolve=_addresses, system=None,
+def check_endpoint_url(url: str, *, trust: str, resolve=None, system=None,
                        rules: Rules | None = None) -> str:
     """The normalized URL, or UnsafeEndpoint."""
     rules = rules or _current_rules()
+    resolve = resolve or _addresses
     parsed = urlparse((url or "").strip())
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise UnsafeEndpoint("use an http(s) address, e.g. https://api.example.com/v1")
@@ -114,7 +126,7 @@ def check_endpoint_url(url: str, *, trust: str, resolve=_addresses, system=None,
         raise UnsafeEndpoint("this address belongs to the system itself")
     if host == "metadata.google.internal":
         raise UnsafeEndpoint("link-local and special addresses (e.g. cloud metadata) are not allowed")
-    allowed_local = trust == "trusted_local" and host in rules.trusted_local_hosts
+    allowed_local = trust == "trusted_local" and (rules.any_local_host or host in rules.trusted_local_hosts)
     if trust == "trusted_local" and rules.trusted_local_hosts and not allowed_local:
         raise UnsafeEndpoint("a trusted local connection must use a host the deployment allows "
                              "(llm.connections.trusted_local_hosts, by default the host of VLLM_BASE_URL)")
@@ -140,8 +152,10 @@ class PinnedTransport(httpx.AsyncBaseTransport):
     in one step per request, so a name cannot resolve to a safe address for the check and to an internal
     one for the connection (DNS rebinding). The Host header and TLS name stay the original host name."""
 
-    def __init__(self, *, trust: str, resolve=None, system=None, inner=None) -> None:
+    def __init__(self, *, trust: str, resolve=None, system=None, inner=None,
+                 rules: Rules | None = None) -> None:
         self.trust = trust
+        self._rules = rules
         self._resolve = resolve or _addresses
         self._system = system  # None: the system's own addresses, looked up again after a minute
         self._given = inner
@@ -161,7 +175,7 @@ class PinnedTransport(httpx.AsyncBaseTransport):
         # ONE lookup: the addresses checked are the ones connected to. DNS blocks: off the event loop
         addresses = await asyncio.to_thread(self._resolve, host)
         await asyncio.to_thread(check_endpoint_url, str(request.url), trust=self.trust,
-                                resolve=lambda _: addresses, system=self._system)
+                                resolve=lambda _: addresses, system=self._system, rules=self._rules)
         try:
             ipaddress.ip_address(host)
             pinned = request  # already an address literal: checked above

@@ -77,18 +77,26 @@ def _passages(raw: list[dict], allowlist: list[str], cfg) -> list[Chunk]:
     return out
 
 
+def _rules(url: str, trust: str):
+    from app.llm.ssrf import service_rules
+
+    # SearXNG is set in the deployment's config: the allow-list of model connections does not apply (M-31)
+    return service_rules(url) if trust == "trusted_local" else None
+
+
 def _check_url(url: str, trust: str) -> None:
     from app.llm.ssrf import check_endpoint_url
 
     # UnsafeEndpoint: a link-local or system address, or (for the API) a private one
-    check_endpoint_url(url, trust=trust)
+    check_endpoint_url(url, trust=trust, rules=_rules(url, trust))
 
 
 def _client(url: str, trust: str, timeout: float, transport) -> httpx.AsyncClient:
     from app.llm.ssrf import PinnedTransport
 
     _check_url(url, trust)
-    return httpx.AsyncClient(transport=transport or PinnedTransport(trust=trust), timeout=timeout)
+    pinned = PinnedTransport(trust=trust, rules=_rules(url, trust)) if transport is None else transport
+    return httpx.AsyncClient(transport=pinned, timeout=timeout)
 
 
 def _key(settings: Settings, provider: str) -> str:
