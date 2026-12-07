@@ -23,6 +23,7 @@ fictional: it goes to the trusted local model only.
     python eval/answer-grounding/m1_m2.py --env <path to .env> --label after
     python eval/answer-grounding/m1_m2.py --env <path to .env> --label before --base-system <old base_system>
     python eval/answer-grounding/m1_m2.py --report
+    python eval/answer-grounding/m1_m2.py --rescore --label after   # the rule again on the saved answers
 """
 
 import argparse
@@ -93,19 +94,47 @@ NOT_COVERED = re.compile(
 
 
 def norm(s: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"(st|nd|rd|th)\b|[#.,]", "", s.lower())).strip()
+    s = re.sub(r"\s+", " ", re.sub(r"(st|nd|rd|th)\b|[#.,]", "", s.lower())).strip()
+    return re.sub(r"(\d) %", r"\1%", s)  # "20 %" is "20%"
 
 
 def unsupported(answer: str, sources: str) -> list[str]:
-    """Course details of the answer that are in neither the passages nor the question."""
+    """Course details of the answer that are in neither the passages nor the question. A detail counts as in
+    a source only as a whole: "lecture 2" is not in "lecture 21", "may 1" not in "may 10", "5%" not in
+    "15%"."""
     hay = norm(sources)
     found = []
     for pat in SPECIFIC:
         for m in pat.finditer(answer):
             item = m.group(0)
-            if norm(item) not in hay and item not in found:
+            whole = re.compile(rf"(?<![a-z0-9]){re.escape(norm(item))}(?![a-z0-9])")
+            if not whole.search(hay) and item not in found:
                 found.append(item)
     return found
+
+
+def rescore(label: str, k: int) -> None:
+    """Recompute the rule (`unsupported`) of a saved run: the same passages are retrieved again (retrieval is
+    deterministic and local); the answers and the judge's verdicts are kept, no model is called."""
+    path = RESULTS / f"{label}.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    by_pack: dict[str, list[dict]] = {}
+    for r in rows:
+        by_pack.setdefault(r["pack"], []).append(r)
+    for pack, saved in by_pack.items():
+        questions = {q["id"]: q for q in rag.load_questions(pack)}
+        pack_dir = rag.PACKS_DIR / pack
+        manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(prefix="m1m2-") as tmp:
+            retriever, _, _ = rag.build_index(pack_dir, manifest, Path(tmp))
+            for r in saved:
+                q = questions[r["id"]]
+                kind = "logistics" if q["type"] == "logistics" else "concept"
+                hits = retriever.retrieve(rag.COURSE_ID, q["module_order"], q["question"], k=k,
+                                          question_kind=kind)
+                sources = "\n".join(h.text for h in hits) + "\n" + q["question"]
+                r["unsupported"] = unsupported(r["answer"], sources)
+    path.write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 def pick(rows):
@@ -236,8 +265,13 @@ def main():
     ap.add_argument("--packs", default=ALL_PACKS)
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--rescore", action="store_true", help="recompute the rule of the saved --label run")
     a = ap.parse_args()
     if a.report:
+        report()
+        return
+    if a.rescore:
+        rescore(a.label, a.k)
         report()
         return
     if a.base_system:

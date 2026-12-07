@@ -114,7 +114,9 @@
   "covered": true,
   "answer": "Based on the course material provided, here is how the final grade is weighted:\n\n*   **Quizzes:** 50% total (25% each). [4]\n*   **Final Exam:** 40%. [3]\n*   **Homework:** 5% total. [1]\n*   **Labs:** The material does not assign a specific percentage weight to labs in the initial calculation. However, failing to complete the labs results in an overall grade that is one letter grade lower. [2]\n\n**Important Notes on Calculation:**\n*   **Homework:** Although it counts for only 5%, it is critical. One homework problem appears in each test, and homework performance is considered for grades near letter-grade boundaries. Late homework is not accepted for grading, but the final homework grade is based on the best nine out of eleven individual assignments. [1]\n*   **Final Grade Adjustment:** After the initial calculation, the teaching staff will discuss your diligence in homework, labs, and class participation. This discussion can affect your final letter grade, especially if your initial grade is on a boundary. [2]",
   "completion_tokens": 237,
-  "unsupported": [],
+  "unsupported": [
+   "5%"
+  ],
   "invented": false,
   "unlabelled_general": false,
   "note": "All details are explicitly stated in the provided course passages."
