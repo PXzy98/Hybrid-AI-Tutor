@@ -112,7 +112,7 @@ export default function Overview({ course }: { course: Course }) {
           <Card>
             <CardHeader><CardTitle>{t("overview.bands")}</CardTitle><CardDescription>{t("overview.bandsHint")}</CardDescription></CardHeader>
             <CardContent>
-              <Table>
+              <Table label={t("overview.bands")}>
                 <TableHeader><TableRow>
                   <TableHead>{t("overview.kc")}</TableHead>
                   {BANDS.map((b) => <TableHead key={b}>{t(`band.${b}` as MessageKey)}</TableHead>)}
@@ -218,7 +218,7 @@ function UsageCard({ course }: { course: Course }) {
             <div>
               <h3 className="mb-2 text-sm font-medium">{t("usage.quizzes")}</h3>
               {data.quizzes.length === 0 ? <p className="text-sm text-muted-foreground">{t("usage.noQuizzes")}</p> : (
-                <Table>
+                <Table label={t("usage.quizzes")}>
                   <TableHeader><TableRow><TableHead>{t("usage.quiz")}</TableHead><TableHead>{t("usage.attempts")}</TableHead><TableHead>{t("usage.average")}</TableHead></TableRow></TableHeader>
                   <TableBody>{data.quizzes.map((q) => (
                     <TableRow key={q.quiz_id}><TableCell className="font-medium">{q.title}</TableCell>

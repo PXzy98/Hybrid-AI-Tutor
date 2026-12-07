@@ -34,7 +34,7 @@ export default function Students({ course }: { course: Course }) {
       {members.isLoading && <Loading variant="table" />}
       {members.data && students.length === 0 && <EmptyState icon={Users} title={t("empty.students.title")}>{t("students.none")}</EmptyState>}
       {members.data && students.length > 0 && (
-            <Table>
+            <Table label={t("students.title")}>
               <TableHeader><TableRow>
                 <TableHead>{t("members.name")}</TableHead><TableHead>{t("members.email")}</TableHead>
                 <TableHead>{t("members.status")}</TableHead><TableHead>{t("students.visibility")}</TableHead><TableHead><span className="sr-only">{t("students.actions")}</span></TableHead>

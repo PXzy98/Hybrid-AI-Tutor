@@ -34,9 +34,12 @@ export default function CourseDashboard() {
   const courses = useCourses();
   const { data: me } = useMe();
   const { t } = useI18n();
+  const course = courses.data?.find((c) => c.id === id);
+  // the course's own sections set the title once it is known; until then it is not the previous page's title
+  useDocumentTitle(courses.isLoading || !me ? t("app.loading") : courses.isError ? null
+    : course ? undefined : t("course.notFoundTitle"));
   if (courses.isLoading || !me) return <Loading variant="list" />;
   if (courses.isError) return <ErrorNote error={courses.error} />;
-  const course = courses.data?.find((c) => c.id === id);
   if (!course) {
     return (
       <EmptyState icon={BookX} title={t("course.notFoundTitle")}

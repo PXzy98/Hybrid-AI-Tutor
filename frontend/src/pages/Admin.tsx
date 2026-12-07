@@ -220,7 +220,7 @@ function StaffCard({ selfId }: { selfId?: number }) {
         {/* a new account is shown here until the list has it; a reset is shown under its row */}
         {temporary && !staff.data?.some((a) => a.account_id === temporary.id) && <TemporaryNote temporary={temporary} />}
         {!!staff.data?.length && (
-          <Table>
+          <Table label={t("admin.staff")}>
             <TableHeader><TableRow>
               <TableHead>{t("members.name")}</TableHead><TableHead>{t("members.email")}</TableHead>
               <TableHead>{t("members.role")}</TableHead><TableHead>{t("members.status")}</TableHead>
