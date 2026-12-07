@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CheckItem } from "../api/endpoints";
 import { resetCsrf } from "../api/client";
 import CheckCard from "../components/CheckCard";
-import { shuffleOptions } from "../lib/shuffle";
+import { keepsOrder, shuffleOptions } from "../lib/shuffle";
 
 const ITEM: CheckItem = {
   id: "HBP.1-q3",
@@ -81,5 +81,26 @@ describe("shuffleOptions (M-7)", () => {
   it("does not always put the same option first", () => {
     const first = new Set(Array.from({ length: 200 }, () => shuffleOptions(ITEM.options)[0].key));
     expect(first.size).toBeGreaterThan(1);
+  });
+});
+
+describe("shuffleOptions keeps order-dependent options meaningful (review of #255)", () => {
+  const draws = (options: Record<string, string>) => Array.from({ length: 100 }, () => shuffleOptions(options));
+
+  it("keeps \"All of the above\" in its place and moves the others around it", () => {
+    const options = { A: "Fever", B: "Cough", C: "Chest pain", D: "All of the above" };
+    const shown = draws(options);
+    expect(shown.every((s) => s[3].key === "D" && s[3].label === "D")).toBe(true);
+    expect(new Set(shown.map((s) => s[0].key)).size).toBeGreaterThan(1);
+  });
+
+  it("keeps the stored order when an option names others by letter or all options are numbers", () => {
+    const letters = { A: "Ohm", B: "Watt", C: "Volt", D: "A and C" };
+    const numbers = { A: "< 1 kΩ", B: "1 to 10 kΩ", C: "10 kΩ to 1 MΩ", D: "> 10 MΩ" };
+    for (const options of [letters, numbers]) {
+      expect(keepsOrder(options)).toBe(true);
+      expect(draws(options).every((s) => s.map((o) => o.key).join("") === "ABCD")).toBe(true);
+    }
+    expect(keepsOrder(ITEM.options)).toBe(false);
   });
 });
