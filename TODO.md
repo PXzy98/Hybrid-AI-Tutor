@@ -1,7 +1,7 @@
 # To do
 
-State of 2026-12-07. Every task of the v4 guide and of the v5, v6 and v7 plans is merged or decided, except the
-items below. [docs/HANDOVER.md](docs/HANDOVER.md) says where each area stands; the guide's section 7.0
+State of 2026-12-07. Every task of the v4 guide and of the v5, v6 and v7 plans is merged or decided, and so are the findings of the
+acceptance test, except the items below. [docs/HANDOVER.md](docs/HANDOVER.md) says where each area stands; the guide's section 7.0
 ([docs/v4-implementation-guide.md](docs/v4-implementation-guide.md)) says how the plans fit together. Jira
 project G1 tracks the same IDs.
 
@@ -17,7 +17,6 @@ Reflection #2 (ethics, individual) 11/18 · video 11/25 · Design Day 12/3 · fi
 | V17 | Browser test again on the production site; Q12, Q13 and Q15 again there | Z | after V10 |
 | — | Manual screen reader check (web audit leftover) | T, Z | a person with a screen reader; the automated part is merged (#239) |
 | — | The 30 revised diagnostic items: apply the AI review's suggestions or not, and the audience (undergraduate or medical school) with the client; a person approves them (`docs/review/AI_REVIEW_2026-11-22.md`) | Z | to decide with the client |
-| — | `vite` / `vitest` major update (dev-only advisories) | T, Z | open |
 | T12 | Routing, frontend and web search handover notes | T | manuals done; the notes go into the handover |
 | — | Final report (about 12/20) and the handover to Prof. Abbas | all | open |
 
@@ -33,6 +32,11 @@ Reflection #2 (ethics, individual) 11/18 · video 11/25 · Design Day 12/3 · fi
   also in `request_log.sanitized_question`). Z decided on 2026-12-07 not to fix it: students do not write to the
   tutor like this. The API v2 audit (Q11, #187) has 0 leaks.
 - Q9 (speed) went to the next group.
+- Acceptance test of 2026-12-07 (HANDOVER section 2): M-1 (an e-mail address on a reserved or internal domain
+  such as `.invalid` reaches the cloud model) and M-3 (an archived course is not read-only) are not fixed (Z,
+  2026-12-07); everything else found was fixed in #247 to #258.
+- Mode B (the instructor's individual view) is not finished and stays off.
+- KC prerequisites cannot point to a KC of another module.
 
 ## Not this term
 

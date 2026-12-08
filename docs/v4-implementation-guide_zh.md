@@ -1,5 +1,7 @@
 # v4 实施指南（中文版）
 
+> **已过时**：本文件只对应 2026-11-04 的英文版，之后的修改（v5 到 v7、2026-12-07 的验收测试等）没有同步。请以英文版 [v4-implementation-guide.md](v4-implementation-guide.md) 为准。
+
 > 这是 [v4-implementation-guide.md](v4-implementation-guide.md) 的中文对照版，方便组员阅读。**编码 agent 以英文版为准**（规则 14）。修改英文版时，请在同一个 PR 里同步修改本文件；来不及同步的话，就在本文件顶部注明"已过时"。
 >
 > 对应英文版：2026-11-04，基于 main `d774dfe`。

@@ -462,8 +462,8 @@ one of them. Task IDs keep their prefix across plans (a v5 `V10` is still `V10` 
 | [v7-plan.md](v7-plan.md) | 2026-11-30 | `Y1`... | interface redesign, newer OpenAI models, questions about the student's own learning, course questions answered from the course documents | all merged (Y19 option (c), #226; Y16: Z keeps DeepSeek for now, #233) except Y8 to Y12, cancelled |
 
 The work left is in [../TODO.md](../TODO.md): production (V10 to V12, V17),
-a manual screen reader check, the diagnostic items with the client, the `vite` / `vitest` update and the
-final report and handover. Jira project G1 tracks the same IDs. [HANDOVER.md](HANDOVER.md) says where each area
+a manual screen reader check, the diagnostic items with the client and the final report and handover. The
+acceptance test of 2026-12-07 and its fixes (#247 to #258) are in HANDOVER section 2. Jira project G1 tracks the same IDs. [HANDOVER.md](HANDOVER.md) says where each area
 stands.
 
 ### 7.1 Zhenyan Xing (Z)
