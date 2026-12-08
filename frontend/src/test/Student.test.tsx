@@ -372,26 +372,53 @@ describe("chat composer and scrolling", () => {
     }
   });
 
-  it("stops a running answer quietly with the Stop button", async () => {
-    mockApi(studentRoutes());
-    interceptFetch("/ask/stream", async (init) => {
-      const body = new ReadableStream<Uint8Array>({
-        start(controller) {
-          controller.enqueue(new TextEncoder().encode('event: token\ndata: {"text":"Partial words"}\n\n'));
-          init?.signal?.addEventListener("abort", () => controller.error(new DOMException("Aborted", "AbortError")));
-        },
-      });
-      return new Response(body, { headers: { "Content-Type": "text/event-stream" } });
+  // a stream that sends `frames` and then waits until the request is aborted
+  const stalled = (init: RequestInit | undefined, frames: [string, unknown][]) => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(frames.map(([k, d]) => `event: ${k}\ndata: ${JSON.stringify(d)}\n\n`).join("")));
+        init?.signal?.addEventListener("abort", () => controller.error(new DOMException("Aborted", "AbortError")));
+      },
     });
+    return Promise.resolve(new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+  };
+  const stopped = "You stopped this answer before it was finished. It is not saved in the conversation.";
+
+  it("stops a running answer with the Stop button, says so and offers to ask again (m-7)", async () => {
+    // what /ask/stream sends before the answer: meta and progress only; the answer comes in `result`, after the checks
+    mockApi(studentRoutes());
+    const questions: string[] = [];
+    interceptFetch("/ask/stream", (init) => {
+      questions.push(JSON.parse(String(init?.body)).question);
+      return questions.length === 1
+        ? stalled(init, [["meta", { request_id: "r", conversation_id: "c-1", show_progress: true, method: "lr" }],
+          ["progress", { stage: "generate", status: "running", elapsed_ms: 1 }]])
+        : Promise.resolve(sse(["result", answer], ["done", {}]));
+    });
+    renderApp("/courses/1/chat");
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText("Your question"), "Explain resonance");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    await user.click(await screen.findByRole("button", { name: "Stop the answer" }));
+    expect(await screen.findByText(stopped)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Ask again" }));
+    expect(await screen.findByText("Local model")).toBeInTheDocument();
+    expect(questions).toEqual(["Explain resonance", "Explain resonance"]);
+    expect(screen.queryByText(stopped)).toBeInTheDocument();
+  });
+
+  it("keeps streamed text above the stopped note when a backend sends tokens", async () => {
+    mockApi(studentRoutes());
+    interceptFetch("/ask/stream", (init) => stalled(init, [["token", { text: "Partial words" }]]));
     renderApp("/courses/1/chat");
     const user = userEvent.setup();
     await user.type(await screen.findByLabelText("Your question"), "Explain resonance");
     await user.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByText("Partial words")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Stop the answer" }));
-    expect(await screen.findByRole("button", { name: "Send" })).toBeInTheDocument();
-    expect(screen.queryByText("Partial words")).not.toBeInTheDocument();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(await screen.findByText(stopped)).toBeInTheDocument();
+    expect(screen.getByText("Partial words")).toBeInTheDocument();
   });
 
   it("copies the answer as Markdown and confirms with a toast", async () => {

@@ -205,3 +205,58 @@ def test_scoped_retrieval_prefers_the_module_over_equal_course_level_text(tmp_pa
     unweighted = whole[homework] / ASSESSMENT_WEIGHT  # course-wide, a homework file is weighted (S14)
     assert scoped[1].score == pytest.approx(unweighted * COURSE_LEVEL_WEIGHT, abs=1e-5)  # weighted down
     assert whole[homework] > 0.7 * whole["course/303/9/lecture.md"]  # course-wide: only the S14 weight
+
+
+# m-28 (acceptance 2026-12-07): one list split over two slides. Fictional slides; the PDF text is stubbed.
+SLIDES = [
+    "1\nInvented Institute\nGlimmer Amplifiers\n- A glimmer amplifier boosts a faint glow signal.\n"
+    "- To be useful, every glimmer amplifier must meet certain basic requirements.",
+    "2\nInvented Institute\nGlimmer Amplifiers\n- They must have a high quorbit rating of at least 12 zems.\n"
+    "- A low rating distorts the glow.",
+    "3\nInvented Institute\nDrift Meters\n- A drift meter counts slow pulses of the invented kind.",
+    "4\nInvented Institute\nWobble Lamps\n- A wobble lamp flickers at a fictional rate.",
+]
+
+
+def test_a_slide_that_continues_the_previous_one_carries_its_last_sentence():
+    from app.rag.course_retriever import with_continued_context
+
+    out = with_continued_context(SLIDES)
+    assert out[0] == SLIDES[0] and out[2] == SLIDES[2] and out[3] == SLIDES[3]  # new titles: unchanged
+    # the page number and the line on every page give way; the title and the content stay
+    assert out[1].splitlines() == [
+        "Glimmer Amplifiers",
+        "(continued) To be useful, every glimmer amplifier must meet certain basic requirements.",
+        "- They must have a high quorbit rating of at least 12 zems.", "- A low rating distorts the glow."]
+
+
+def test_the_continuation_of_a_found_slide_is_returned_with_it(tmp_path, monkeypatch):
+    import app.rag.course_retriever as core
+
+    path = tmp_path / "courses" / "101" / "materials" / "7" / "slides.pdf"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"%PDF stub")
+    monkeypatch.setattr(core, "extract_text", lambda *_a, **_k: "\f".join(SLIDES))
+    rag = IndexedCourseRetriever(tmp_path, scan=lambda _: True)
+    rag.rebuild(101)
+    continued = [c for c in rag.in_order(101) if c.metadata.get("page") == 2]
+    assert continued and all(c.metadata.get("continues") for c in continued)
+    assert not any(c.metadata.get("continues") for c in rag.in_order(101) if c.metadata.get("page") != 2)
+    hits = rag.retrieve(101, 7, "What are the basic requirements of a glimmer amplifier?", 2)
+    assert [c.metadata["page"] for c in hits] == [1, 2]
+    assert "12 zems" in hits[1].text
+
+
+def test_a_continuation_takes_only_the_last_place_and_only_when_it_scores_close():
+    from app.core.schemas import Chunk
+    from app.rag.course_retriever import _top_with_continuation
+
+    def page(n, continues=False):
+        meta = {"page": n, **({"continues": True} if continues else {})}
+        return Chunk(text=f"p{n}", source="course/1/7/s.pdf", topic="t", score=0, metadata=meta)
+
+    passages = [page(1), page(2, True), page(5), page(6), page(9)]
+    scored = [(0, 1.0), (2, 0.9), (3, 0.85), (1, 0.82), (4, 0.1)]
+    assert [i for i, _ in _top_with_continuation(passages, scored, 3)] == [0, 2, 1]  # page 2 replaces page 6
+    far = [(0, 1.0), (2, 0.9), (3, 0.85), (1, 0.5)]
+    assert [i for i, _ in _top_with_continuation(passages, far, 3)] == [0, 2, 3]  # not close enough

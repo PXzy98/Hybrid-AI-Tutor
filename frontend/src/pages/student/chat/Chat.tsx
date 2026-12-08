@@ -92,6 +92,7 @@ function ChatPane({ course, initialConversation: initial, moduleId, onScopeChang
   const [messages, setMessages] = useState<Message[]>([]);
   const [conversation, setConversation] = useState<string | null>(initialConversation);
   const [partial, setPartial] = useState("");
+  const streamed = useRef("");  // the text streamed so far, read when the student presses Stop
   const [queued, setQueued] = useState(false);  // the question waits for a free model slot
   const [question, setQuestion] = useState("");
   useEffect(() => {
@@ -137,6 +138,7 @@ function ChatPane({ course, initialConversation: initial, moduleId, onScopeChang
     mutationFn: (input: SendInput) => {
       controller.current = new AbortController();
       setPartial("");
+      streamed.current = "";
       setQueued(false);
       return api.askStream(course.id, {
         question: input.question, module_id: moduleId, language: lang,  // fixed notes come back in it
@@ -145,7 +147,7 @@ function ChatPane({ course, initialConversation: initial, moduleId, onScopeChang
         if (event.type === "meta") updateTrace(input.traceId, { visible: event.data.show_progress, method: event.data.method });
         if (event.type === "progress") updateTrace(input.traceId, {}, event.data);
         if (event.type === "queued") setQueued(true);
-        if (event.type === "token") { setQueued(false); setPartial((p) => p + (event.data.text ?? "")); }
+        if (event.type === "token") { setQueued(false); streamed.current += event.data.text ?? ""; setPartial(streamed.current); }
         if (event.type === "result") updateTrace(input.traceId, { details: event.data.routing_details, events: event.data.routing_progress ?? [] });
       }, controller.current.signal);
     },
@@ -162,9 +164,16 @@ function ChatPane({ course, initialConversation: initial, moduleId, onScopeChang
     onError: (error, input) => {
       setPartial("");
       setQueued(false);
-      // the student pressed Stop: end quietly, without an error message
+      // the student pressed Stop (m-7): no error, but a note that the answer was stopped and not saved, with
+      // "Ask again". The /ask/stream endpoint sends the answer only in `result`, after the checks, so there is
+      // usually no text yet; streamed `token` text, when a backend sends it, stays above the note. Nothing is
+      // stored: the checks on an answer (personal data, profile, grounding) only run on a finished one
       if (isAbort(error)) {
         updateTrace(input.traceId, { running: false, finishedAt: Date.now() });
+        const text = streamed.current;
+        setMessages((prev) => [...prev,
+          ...(text.trim() ? [{ role: "history" as const, text: readablePlaceholders(text, t) }] : []),
+          { role: "stopped" as const, question: input.question }]);
         return;
       }
       updateTrace(input.traceId, { running: false, finishedAt: Date.now(), error: (error as Error).message });

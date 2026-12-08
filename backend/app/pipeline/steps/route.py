@@ -1,4 +1,5 @@
 import asyncio
+import re
 from time import perf_counter
 
 from app.core.registry import steps
@@ -43,6 +44,30 @@ def sources_note(passages, evidence_ran: bool, checked: bool) -> str | None:
     if any(c.metadata.get("evidence_check") == "unverified" for c in passages):
         return UNCONFIRMED_SOURCES_NOTE
     return None
+
+
+CITATION = re.compile(r"\[(\d{1,3})\]")
+
+
+def settle_unconfirmed_sources(ctx: RequestContext, keep_for: str | None = None) -> None:
+    """After the answer is written (m-4, m-5): when every passage is the retriever's unconfirmed fallback, the
+    answer's own citations decide what the student sees. An answer that cites none of them (typically "the
+    material does not cover this") gets neither the sources nor UNCONFIRMED_SOURCES_NOTE: they would be listed
+    under an answer that does not use them. An answer that cites them keeps every source (its [n] numbers stay
+    valid) without the note, since the answer itself is built on them. Passages that are relevant, web
+    passages or a mix are left alone, so no citation number moves. `keep_for`: a warning under which the
+    sources stay as they are (the safe replacement answer points to them)."""
+    if UNCONFIRMED_SOURCES_NOTE not in ctx.warnings or not ctx.answer:
+        return
+    if keep_for and keep_for in ctx.warnings:
+        return
+    if not ctx.passages or any(c.metadata.get("evidence_check") != "unverified" or c.metadata.get("web")
+                               for c in ctx.passages):
+        return
+    cited = {int(n) for n in CITATION.findall(ctx.answer)}
+    if not cited & set(range(1, len(ctx.passages) + 1)):
+        ctx.passages = []
+    ctx.warnings = [w for w in ctx.warnings if w != UNCONFIRMED_SOURCES_NOTE]
 
 
 @steps.register("route")

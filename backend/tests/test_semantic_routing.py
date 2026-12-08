@@ -484,3 +484,36 @@ def test_the_sources_note_says_whether_the_passages_were_checked():
     assert sources_note([chunk()], evidence_ran=True, checked=True) is None  # judged relevant
     assert sources_note([], evidence_ran=True, checked=True) is None
     assert sources_note(fallback, evidence_ran=False, checked=False) is None  # no evidence step configured
+
+
+def test_the_answer_citations_decide_the_unconfirmed_sources():
+    # m-4, m-5 (acceptance 2026-12-07): fallback passages the answer does not cite are not listed under it;
+    # an answer that cites them keeps them all, without the "could not confirm" note
+    from app.core.schemas import AskRequest, RequestContext
+    from app.pipeline.steps.route import UNCONFIRMED_SOURCES_NOTE, settle_unconfirmed_sources
+    from app.pipeline.steps.verify import REPLACED_WARNING
+
+    def unverified(source):
+        return chunk().model_copy(update={"source": source, "metadata": {"evidence_check": "unverified"}})
+
+    def ctx(answer, passages, warnings=()):
+        c = RequestContext(request_id="r", request=AskRequest(student_id="s1", topic="t", question="q"),
+                           answer=answer, passages=passages, warnings=[UNCONFIRMED_SOURCES_NOTE, *warnings])
+        settle_unconfirmed_sources(c, keep_for=REPLACED_WARNING)
+        return c
+
+    nothing = ctx("The course material does not cover the World Cup.",
+                  [unverified("a.md"), unverified("b.md")])
+    assert nothing.passages == [] and nothing.warnings == []
+    used = ctx("Week 3 covers sorting [2].", [unverified("a.md"), unverified("b.md")])
+    assert [c.source for c in used.passages] == ["a.md", "b.md"] and used.warnings == []
+    # a citation number beyond the list is not a citation of it
+    assert ctx("See [7].", [unverified("a.md")]).passages == []
+    # mixed with a relevant or a web passage: nothing moves, so no [n] changes meaning
+    mixed = ctx("No.", [unverified("a.md"), chunk()])
+    assert len(mixed.passages) == 2 and mixed.warnings == [UNCONFIRMED_SOURCES_NOTE]
+    web = chunk().model_copy(update={"source": "https://example.org", "metadata": {"web": True}})
+    assert len(ctx("No.", [unverified("a.md"), web]).passages) == 2
+    # the safe replacement answer points to the sources listed below it
+    safe = ctx("I can't give a safe general answer.", [unverified("a.md")], [REPLACED_WARNING])
+    assert len(safe.passages) == 1
