@@ -1,6 +1,6 @@
 # Handover (task Z14)
 
-State of the v4 work on 2026-11-17, of v5 on 2026-11-20 and of v6 and v7 on 2026-12-07, for whoever continues it. The rules, owners and task list are in
+State of the v4 work on 2026-11-17, of v5 on 2026-11-20 and of v6, v7 and the acceptance test on 2026-12-07, for whoever continues it. The rules, owners and task list are in
 [v4-implementation-guide.md](v4-implementation-guide.md) (the source of truth); this page says where things
 stand and where to look. Running the system: [OPERATIONS.md](OPERATIONS.md).
 
@@ -127,6 +127,42 @@ Design Day (2026-12-03). v7 section 0 is the open list; the guide's section 7.0 
 | G1-58, G1-59, G1-98, G1-99 | merged (#196, #235, #238, #234): medical check, misconception tagging 14/14, citation markers not claims, final routing agreement 0.87 (Z keeps the conditions) | `eval/` |
 | Z25b SIN false positive | merged (#236): a journal volume and article number is not a SIN; E6 unchanged | `app/privacy/recognizers/` |
 | Web audit and admin page gaps | merged (#239, #241, #242, #243): table names, loading titles, KaTeX woff2; checkers, learner model and course types as lists; system connections for instructors; deleting an unused misconception | `frontend/`, `app/api/v2/` |
+| `vite` 8 and `vitest` 5 | merged (#245): `npm audit` clean | `frontend/package.json` |
+| Z28 two containers with `docker run` | merged (#246, #252, #258): `frontend` (Caddy) and `backend` (API and worker) next to a PostgreSQL 16 container; no SearXNG (that needs the full Compose deployment) | `deploy/README.md`, `deploy/run/` |
+
+### Acceptance test (2026-12-07)
+
+A browser acceptance test of the whole product on the Z28 deployment, with the real course BMG5109 imported: one
+blocker (B-1), eight major findings (M-1 to M-8), 31 minor ones (m-1 to m-31) and seven manual errors (w-1 to w-7).
+The report stays outside the repository; the fixes are:
+
+| PR | Finding | What changed |
+|---|---|---|
+| #247 | B-1, M-4, M-5 | Course content can publish, filter and review check items, so imported drafts can go live; the item editor tags an option with a misconception |
+| #248 | M-2 | the instructor manual says what the material scan refuses (ID numbers, dates of birth, secrets, a grade or health detail next to a person); a list of only names and e-mail addresses is accepted |
+| #249 | M-6 | a pronoun follow-up may add a few content words and still keeps the conversation |
+| #250 | m-31 | model connections never reach the deployment's own containers, loopback or the AWS IPv6 metadata address; "Trusted local" only for the hosts in `llm.connections.trusted_local_hosts` (default: the host of `VLLM_BASE_URL`) |
+| #251 | w-1 to w-7 | the manuals match the app; mode B marked as not finished |
+| #252 | M-8, m-2 | `backend.env` without quotes, the key command with `--entrypoint python`, checks after the first start |
+| #253 | minor (pages) | titles, named tables, French texts, quizzes, focus after navigation, a deep link |
+| #254 | m-8, m-11, m-12, m-16, m-23 to m-26 | admin and course administration pages |
+| #255 | M-7, m-9, m-10, m-14 | check item options shuffled per student; learner pages |
+| #256 | m-4 to m-7, m-28 | sources follow the answer's citations, web links, Stop keeps the text |
+| #257 | m-3 | `build_demo` works with Secure cookies over http |
+| #258 | — | the Z28 notes say SearXNG needs the full Compose deployment |
+
+Not fixed, by Z's decision (2026-12-07):
+
+- **M-1**: an e-mail address on a reserved or internal domain (`.invalid`, `.internal`) is not recognised and
+  reaches the cloud model. Presidio checks the top-level domain; real student addresses (`uottawa.ca`) are caught.
+- **M-3**: an archived course is not read-only; only announcements and the invitation code are refused.
+
+The `docker run` scripts are for Linux hosts; in Git Bash on Windows `run.sh` fails (m-1), so its commands were run
+by hand for the test.
+
+BMG5109 (kept outside the repository): 50 check items, 20 of them published (5 per module, at least one for each of
+the 18 KCs), 30 stay drafts. Prerequisites between KCs of different modules cannot be stored: the content import and
+the KC editor refuse them as "unknown prerequisite", so the BMG5109 import keeps prerequisites within a module.
 
 ## 3. Decisions taken during the work (not obvious from the code)
 
@@ -158,6 +194,12 @@ Design Day (2026-12-03). v7 section 0 is the open list; the guide's section 7.0 
 - **Tests and demos use the eight open course packs** in `data/demo_courses/`.
 - **Credentials are redacted in every course** (`secret_token` in the base profile); lab addresses and
   repository URLs only in ECE.
+- **Trusted local needs a known host** (#250): a connection can be "Trusted local" only on a host in
+  `llm.connections.trusted_local_hosts`, by default the host of `VLLM_BASE_URL`. Leave both empty only in
+  development: then any host is accepted. Without `VLLM_BASE_URL` there is no local model until an admin sets a
+  default local connection, so every deployment sets it.
+- **Mode B is not finished**: the instructor's individual view stays off (`learner.instructor_individual_view`
+  false); the manuals say so (#251).
 - **Known scan findings** are listed with their reason in `backend/.pip-audit-ignore` (the bandit baseline
   is empty since #55 and #56); anything new fails CI.
 
@@ -169,7 +211,7 @@ What Z did in other owners' areas (for their review): guide section 7.5.
 |---|---|---|
 | Z | production on Prof. Abbas's AWS (V10), the domain (V11), the production local model and the alert receiver (V12); then the Q12, Q13 and Q15 checklists and the browser test (V17) on the production site | waits for the AWS details |
 | T | routing, frontend and web search handover notes (T12, G1-177); review the T-component PRs done by Z (guide 7.5) | handover |
-| Z | the 30 revised diagnostic items, with the client; a manual screen reader check; the `vite` / `vitest` update | quality |
+| Z | the 30 revised diagnostic items, with the client; a manual screen reader check | quality |
 | all | final report (about 12/20) and the handover to Prof. Abbas | course deliverable |
 
 ## 5. Working on the code
