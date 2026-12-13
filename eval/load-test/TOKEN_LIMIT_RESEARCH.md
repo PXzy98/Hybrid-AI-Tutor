@@ -1,7 +1,7 @@
 # The 2048-token limit: output lengths, cut-offs and GPU time (research, 2026-11-22)
 
 Answers to questions 1, 2 (for the call kinds M8 did not cover), 3 (as data), 4 and 5 of "Research: what the
-2048-token limit changes" in `docs/v5-plan.md` section 10. Measurement only: no model setting, prompt or
+2048-token limit changes" in `docs/history/v5-plan.md` section 10. Measurement only: no model setting, prompt or
 backend code was changed. Options at the end are for Z to decide.
 
 **Short answer**

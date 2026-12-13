@@ -1,6 +1,6 @@
 """Render a .drawio file to PNG without the draw.io desktop app (Windows, Edge headless).
 
-    python docs\\diagrams\\render_drawio.py docs\\diagrams\\architecture-v3.drawio [--width 1400 --height 1150]
+    python docs\\diagrams\\render_drawio.py docs\\diagrams\\readme-1-system.drawio [--width 1520 --height 960]
 
 Writes <name>.png next to the .drawio. The page loads draw.io's official viewer script from
 viewer.diagrams.net and renders locally in the browser; the diagram itself is not uploaded anywhere.

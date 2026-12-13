@@ -1,7 +1,7 @@
 # v7 plan (draft of 2026-11-30)
 
 Work for after Design Day (2026-12-03). Code is frozen from 2026-12-01 until Design Day, so nothing here starts
-before 12/4. The guide's rules ([v4-implementation-guide.md](v4-implementation-guide.md) section 2) apply
+before 12/4. The guide's rules ([v4-implementation-guide.md](../v4-implementation-guide.md) section 2) apply
 unchanged. New task IDs are `Y1`...; earlier IDs are kept.
 
 ## 0. Status on 2026-12-07
@@ -17,7 +17,7 @@ unchanged. New task IDs are `Y1`...; earlier IDs are kept.
 | V23, carried over from v6 | dropped by Z on 2026-12-07 |
 | Product name | ScholarMind AI again after Design Day (#191, X9s) |
 
-Every v7 task is closed. The work left after it is in [../TODO.md](../TODO.md).
+Every v7 task is closed. The work left after it is in [../TODO.md](../../TODO.md).
 
 ## 1. Interface redesign (decided by Z on 2026-11-30; phone pages added the same day)
 

@@ -1,6 +1,6 @@
 # X8: drafts may write new examples, facts stay from the material
 
-The V16 method ([eval/v16-drafts/](../v16-drafts/)) before and after X8
+The V16 method ([eval/v16-drafts/](../v16-drafts)) before and after X8
 ([docs/design/draft-examples.md](../../docs/design/draft-examples.md)). Results and conclusion:
 [results/report.md](results/report.md).
 

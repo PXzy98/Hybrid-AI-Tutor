@@ -1,7 +1,7 @@
-"""Builds docs/diagrams/privacy-filter.drawio (editable) and privacy-filter.svg from one layout spec.
+"""Builds docs/history/diagrams/privacy-filter.drawio (editable) and privacy-filter.svg from one layout spec.
 
-    .venv\\Scripts\\python docs\\diagrams\\make_privacy_filter.py
-    python docs\\diagrams\\render_drawio.py docs\\diagrams\\privacy-filter.drawio --width 1520 --height 1260
+    .venv\\Scripts\\python docs\\history\\diagrams\\make_privacy_filter.py
+    python docs\\diagrams\\render_drawio.py docs\\history\\diagrams\\privacy-filter.drawio --width 1520 --height 1260
 """
 from html import escape
 from pathlib import Path

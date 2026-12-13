@@ -1,6 +1,6 @@
 # Z22b: low-risk privacy rule changes (2026-11-20)
 
-Rules that only redact more, decided in docs/v5-plan.md section 10 after the Z22 report
+Rules that only redact more, decided in docs/history/v5-plan.md section 10 after the Z22 report
 ([../z22/report.md](../z22/report.md)). Rules only (`a5_rules`), no model calls; all test data is fictional.
 Before = main at b64de05, after = this branch; both runs on the same machine with the same commands:
 

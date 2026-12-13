@@ -1,7 +1,7 @@
 # Drafts may write new examples; facts stay from the material (X8)
 
 Agreed by Z on 2026-12-06 (v6 plan section 2, v7 plan). Implemented with this note; the comparison is in
-[eval/x8-drafts/](../../eval/x8-drafts/).
+[eval/x8-drafts/](../../eval/x8-drafts).
 
 ## 1. The problem
 
