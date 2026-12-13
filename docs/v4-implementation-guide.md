@@ -458,7 +458,7 @@ one of them. Task IDs keep their prefix across plans (a v5 `V10` is still `V10` 
 | [v6-plan.md](history/v6-plan.md) | 2026-11-24 (browser test) | `X1`..., `Q1`..., `M1`... | rename to ScholarMind AI, biomedical engineering course type, model behaviour fixes, the quality phase Q1 to Q16 before and after Design Day | all merged (X11 on by default, #230; S13 #231; T13 #228; M1 to M7 settled, #237) except Q9, which went to the next group |
 | [v7-plan.md](history/v7-plan.md) | 2026-11-30 | `Y1`... | interface redesign, newer OpenAI models, questions about the student's own learning, course questions answered from the course documents | all merged (Y19 option (c), #226; Y16: Z keeps DeepSeek for now, #233) except Y8 to Y12, cancelled |
 
-The work left is in [../TODO.md](../TODO.md): production (V10 to V12, V17),
+The work left: production (V10 to V12, V17),
 a manual screen reader check, the diagnostic items with the client and the final report and handover. The
 acceptance test of 2026-12-07 and its fixes (#247 to #258) are in HANDOVER section 2. Jira project G1 tracks the same IDs. [HANDOVER.md](HANDOVER.md) says where each area
 stands.
