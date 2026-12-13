@@ -83,7 +83,7 @@ Design Day on 2026-12-03 and the fixes from the last review round (ACC) are merg
   ([docs/GPU_COST.md](docs/GPU_COST.md)).
 
 Open: production on the client's AWS account with a domain, monitoring and backups (V10 to V12), the browser
-test again on the production site, the final report and the handover. Details: [TODO.md](TODO.md) and
+test again on the production site, the final report and the handover. Details:
 [docs/HANDOVER.md](docs/HANDOVER.md).
 
 ## Start here
@@ -91,7 +91,7 @@ test again on the production site, the final report and the handover. Details: [
 | For | Read |
 |---|---|
 | Everyone working on the code, and coding agents | [AGENTS.md](AGENTS.md), then [docs/v4-implementation-guide.md](docs/v4-implementation-guide.md) (rules, architecture, owners, tasks) |
-| State of the work, decisions, open tasks | [docs/HANDOVER.md](docs/HANDOVER.md), [TODO.md](TODO.md); the later plans [v5](docs/history/v5-plan.md), [v6](docs/history/v6-plan.md), [v7](docs/history/v7-plan.md) |
+| State of the work, decisions, open tasks | [docs/HANDOVER.md](docs/HANDOVER.md); the later plans [v5](docs/history/v5-plan.md), [v6](docs/history/v6-plan.md), [v7](docs/history/v7-plan.md) |
 | Deploying and running | [docs/OPERATIONS.md](docs/OPERATIONS.md), [deploy/README.md](deploy/README.md); GPU sizing and cost [docs/GPU_COST.md](docs/GPU_COST.md) |
 | Courses, accounts, settings, data model; the HTTP API | [docs/design/course-structure.md](docs/design/course-structure.md), [docs/design/api-v2.md](docs/design/api-v2.md) |
 | Web search (off, hosted API or SearXNG) | [docs/WEB_SEARCH.md](docs/WEB_SEARCH.md) |

@@ -26,10 +26,11 @@ browser ──80/443──► proxy (Caddy: serves the frontend, forwards /api t
 - **Local**: `docker compose up --build` → <http://localhost:8080> (plain HTTP). `docker-compose.override.yml` is
   loaded automatically and exposes the database on `127.0.0.1:5432` for a backend or tests on the host.
 - **Production**: set `SITE_ADDRESS=<domain>`, `HTTP_PORT=80`, `HTTPS_PORT=443` and `POSTGRES_PASSWORD` in
-  `.env`, then run only the main file, so the database is not exposed:
+  `.env`, then run the main file with `docker-compose.prod.yml` and without the development override, so the
+  database is not exposed, the session cookie is `Secure` and API v1 is off (`/api/v1/health` still answers):
 
   ```bash
-  docker compose -f docker-compose.yml up -d --build
+  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
   ```
 
   Caddy obtains and renews the certificate itself (ports 80 and 443 must reach the host); certificates are kept
@@ -233,7 +234,7 @@ start only when asked:
 
 ```bash
 # in .env: GRAFANA_ADMIN_PASSWORD=<a long password>   (Grafana refuses to start without it)
-docker compose -f docker-compose.yml --profile monitoring up -d
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile monitoring up -d
 ssh -L 3000:127.0.0.1:3000 <host>    # then open http://localhost:3000 (user admin)
 ```
 
@@ -250,7 +251,7 @@ Only Grafana publishes a port, on `127.0.0.1` of the host. Prometheus keeps 30 d
 
 ## Web search (task T13)
 
-`docker compose -f docker-compose.yml --profile searxng up -d` adds a self-hosted SearXNG (`searxng`, settings in
-`deploy/searxng/settings.yml`, pinned image). It publishes no port and only the api calls it. Set
-`SEARXNG_SECRET` and `WEBSEARCH__PROVIDER=searxng` in `.env`; the other modes (`off`, `api`) and the allowed
-sites are in [docs/WEB_SEARCH.md](../docs/WEB_SEARCH.md).
+`docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile searxng up -d` adds a self-hosted
+SearXNG (`searxng`, settings in `deploy/searxng/settings.yml`, pinned image). It publishes no port and only
+the api calls it. Set `SEARXNG_SECRET` and `WEBSEARCH__PROVIDER=searxng` in `.env`; the other modes (`off`,
+`api`) and the allowed sites are in [docs/WEB_SEARCH.md](../docs/WEB_SEARCH.md).
