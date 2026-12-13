@@ -4,7 +4,7 @@ You are running a benchmark for the ELG 5902 project "Privacy-Aware Hybrid AI Tu
 Everything you need is in this folder. Read `TEST_PLAN.md` and `README.md` first.
 
 ## Environment
-- Ollama server: `http://192.168.2.25:11434` (RTX 2080 Ti 22GB).
+- Ollama server: `$OLLAMA_URL` (default `http://localhost:11434`) (RTX 2080 Ti 22GB).
   If you are running ON that server, use `--host http://localhost:11434`.
 - Python deps: `pip install -r requirements.txt`
 - Test set: `data/boundary_set.jsonl` (110 questions). Do NOT edit it.
@@ -20,7 +20,7 @@ Everything you need is in this folder. Read `TEST_PLAN.md` and `README.md` first
 - Monitor with the log file (e.g. every 10-15 minutes). If the process dies, restart the same command; it resumes.
 
 ## Step 1: checks (stop and report if anything fails)
-1. `curl http://192.168.2.25:11434/api/tags` and confirm these models exist:
+1. `curl $OLLAMA_URL/api/tags` and confirm these models exist:
    qwen3.5:0.8b qwen3.5:2b qwen3.5:4b qwen3.5:9b qwen3.5:27b qwen3.8:27b
    gemma4:e2b gemma4:e4b gemma4:12b gemma4:26b gemma4:31b
 2. Smoke test: `python bench.py --models qwen3.5:4b --limit 5 --out results/smoke2.jsonl`

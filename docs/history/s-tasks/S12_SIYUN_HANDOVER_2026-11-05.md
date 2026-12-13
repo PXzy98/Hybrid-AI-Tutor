@@ -135,7 +135,6 @@ status and final 749/749 backend regression results. No PR was opened.
 ## Updated teammate handoff and final regression (2026-11-05)
 
 - English Z/T contract: `docs/s-tasks/SIYUN_TEAM_HANDOFF_Z_T_2026-11-05.md`.
-- Chinese summary: `docs/s-tasks/SIYUN_TEAM_HANDOFF_Z_T_2026-11-05_zh.md`.
 - New Z11 scanner adapter: `backend/app/rag/privacy_adapter.py`.
 - Added Z1 gateway contract tests and S4–S11 fictional cross-component smoke test.
 - S11 precision/recall and active-index provenance checks expanded.

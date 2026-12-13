@@ -18,7 +18,7 @@ stand and where to look. Running the system: [OPERATIONS.md](OPERATIONS.md).
 | Deploying and running | [OPERATIONS.md](OPERATIONS.md) |
 | Using the app (students) | [STUDENT_MANUAL.md](STUDENT_MANUAL.md) |
 | Using the app (instructors, administration) | [INSTRUCTOR_MANUAL.md](INSTRUCTOR_MANUAL.md) |
-| How the code came about | pull requests; the v3 build log [history/IMPLEMENTATION_LOG.md](history/IMPLEMENTATION_LOG.md) |
+| How the code came about | pull requests; older documents in [history/](history/) |
 
 ## 2. State per area
 

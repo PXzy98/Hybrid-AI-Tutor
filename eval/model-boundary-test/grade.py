@@ -2,7 +2,7 @@
 
   python grade.py                                   # auto-grade mcq / numeric / short / rule
   python grade.py --judge-model gpt-4o              # + LLM judge for the 6 open questions
-  python grade.py --judge-model qwen3.5:27b --base-url http://192.168.2.25:11434/v1 --api-key ollama
+  python grade.py --judge-model qwen3.5:27b --base-url http://<gpu-server>:11434/v1 --api-key ollama
 
 Without a judge, open questions are written to results/manual_review.csv.
 Fill the 'correct' column with 1 or 0, save, and run grade.py again.

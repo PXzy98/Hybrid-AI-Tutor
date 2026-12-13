@@ -1,6 +1,6 @@
 # E1: understand-step tagging (design §11)
 
-Model `gemma4:e4b` on `http://192.168.2.25:11434` · 40 cases × 2 · thinking off, temperature 0, JSON schema with the topic's IDs. Cases are a DRAFT set (to be extended to 120–150 by the team).
+Model `gemma4:e4b` on the lab's Ollama server · 40 cases × 2 · thinking off, temperature 0, JSON schema with the topic's IDs. Cases are a DRAFT set (to be extended to 120–150 by the team).
 
 | Metric | Value | Target (ideal / marginal) | Verdict |
 |---|---|---|---|

@@ -3,7 +3,7 @@
 **Project**: Privacy-Aware Hybrid AI Tutor (ELG 5902, Group 1)
 **Scope of this round**: no RAG and no PII handling. Only one question: **which types and difficulty levels of
 questions can local models of different sizes still answer correctly?**
-**Hardware**: Ollama server `192.168.2.25`, RTX 2080 Ti 22GB
+**Hardware**: the lab's Ollama server, RTX 2080 Ti 22GB
 
 ---
 

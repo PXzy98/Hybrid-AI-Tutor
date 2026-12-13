@@ -1,10 +1,10 @@
 # Evaluation
 
-Design: `docs/System_Design_v3.md` §11 (pre-registered targets and decision rules). Run everything from the
+Each folder's README states its question, targets and decision rules. Run everything from the
 repository root with the project venv. Every harness has a **smoke mode** (fake models, tiny N) that CI runs on
 each push, and a **full mode** against the real servers, run on request.
 
-| Folder | Question (design §11) | Full run | Smoke (CI) | Report |
+| Folder | Question | Full run | Smoke (CI) | Report |
 |---|---|---|---|---|
 | `model-boundary-test/` | Local model capability boundary (chose `qwen3.5:9b`, thinking off) | — | — | done, Oct 6 2026 |
 | `understand-tagging/` | **E1** Can the local model tag questions? | `run.py [--model M] [--repeat N]` | — | `results/report.md` |

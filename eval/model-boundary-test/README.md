@@ -6,7 +6,7 @@ different sizes can still answer correctly. The full plan is in **TEST_PLAN.md**
 ## Quick start
 
 ```bash
-# On the server 192.168.2.25 (needs OLLAMA_HOST=0.0.0.0:11434)
+# On the GPU server (needs OLLAMA_HOST=0.0.0.0:11434)
 bash pull_models.sh            # Windows server: .\pull_models.ps1
 
 # On your own computer
@@ -21,7 +21,7 @@ python report.py             # writes results/report.md and results/boundary_hea
 - Change the server address with `--host` or the environment variable `OLLAMA_URL`.
 - After an interruption just run again; finished questions are skipped.
 - Open questions can also be graded by a judge model: `python grade.py --judge-model gpt-4o` (needs
-  `OPENAI_API_KEY`), or a local model: `--judge-model qwen3.5:27b --base-url http://192.168.2.25:11434/v1`.
+  `OPENAI_API_KEY`), or a local model: `--judge-model qwen3.5:27b --base-url http://<gpu-server>:11434/v1`.
 
 ## Files
 

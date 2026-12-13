@@ -6,9 +6,6 @@ This file is the **single entry point** for the v4 work: background, rules that 
 architecture, which files each task touches, when a task is done, and how to test. With a task ID (for
 example `Z4`) you can start.
 
-A Chinese companion for the team: [v4-implementation-guide_zh.md](v4-implementation-guide_zh.md) (the English
-file is the one agents follow, rule 14).
-
 Design documents that are part of this guide:
 - [design/course-structure.md](design/course-structure.md): what a course is, accounts and roles,
   enrollment, learner data scope, settings per course, database, migration (task Z1, decided).
