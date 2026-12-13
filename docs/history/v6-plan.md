@@ -2,7 +2,7 @@
 
 Source: the state of v5 on `main` (df779bc, PRs up to #162), the browser test of 2026-11-24 on the dev server
 (local report `var/browser-test-2026-11-24/report.md`), the open items of [v5-plan.md](v5-plan.md) and
-[TODO.md](../TODO.md). The guide's rules ([v4-implementation-guide.md](v4-implementation-guide.md) section 2)
+[TODO.md](../../TODO.md). The guide's rules ([v4-implementation-guide.md](../v4-implementation-guide.md) section 2)
 apply unchanged. New task IDs are `X1`...; v4 and v5 IDs (`E4`, `T13`, `V10`, ...) are kept.
 
 ## 0. Where v5 stands

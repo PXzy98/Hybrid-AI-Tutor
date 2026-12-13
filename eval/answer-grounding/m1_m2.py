@@ -1,4 +1,4 @@
-"""M1 and M2 of the browser test of 2026-11-21 (docs/v5-plan.md section 10), on the open course packs.
+"""M1 and M2 of the browser test of 2026-11-21 (docs/history/v5-plan.md section 10), on the open course packs.
 
 M1: the local model adds course details that are in no source to its examples ("Lecture 21 is on November
 10th").

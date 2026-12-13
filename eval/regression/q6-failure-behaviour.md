@@ -1,6 +1,6 @@
 # Q6 failure behaviour (2026-12-05, Jira G1-193)
 
-Task Q6 of [docs/v6-plan.md](../../docs/v6-plan.md) section 2a: what students and instructors see when the local
+Task Q6 of [docs/history/v6-plan.md](../../docs/history/v6-plan.md) section 2a: what students and instructors see when the local
 model is down or slow, the cloud is off, the worker restarts during an index rebuild, or the database restarts.
 Every case must show a clear message (never a blank page, a class name or a stack trace), and the app must recover
 without a manual restart.

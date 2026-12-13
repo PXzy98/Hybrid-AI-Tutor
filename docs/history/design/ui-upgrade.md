@@ -4,8 +4,8 @@ Status: done, phases U1 to U5 merged (#81 to #85, 2026-11-15). Written 2026-11-1
 `58cf667`; kept as the record of the design decisions.
 Audience: a coding agent (or a teammate) who implements this without the author present.
 
-Read [AGENTS.md](../../AGENTS.md) and sections 2, 7.4 and 8 of
-[v4-implementation-guide.md](../v4-implementation-guide.md) first. Where this file and the guide disagree, the
+Read [AGENTS.md](../../../AGENTS.md) and sections 2, 7.4 and 8 of
+[v4-implementation-guide.md](../../v4-implementation-guide.md) first. Where this file and the guide disagree, the
 guide wins; say so in the PR instead of following this file.
 
 ---

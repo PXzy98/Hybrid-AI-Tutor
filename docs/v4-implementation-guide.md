@@ -308,7 +308,7 @@ Highlights:
 ### 4.8 Visibility modes (chosen per course by the instructor)
 
 The plan to make mode B usable by the student's choice (opt-in, refusing safe, no differencing) is
-[design/individual-view.md](design/individual-view.md) (task V23, dropped by Z on 2026-12-07; kept for a later team).
+[design/individual-view.md](history/design/individual-view.md) (task V23, dropped by Z on 2026-12-07; kept for a later team).
 
 **v5 (V1, decision of 2026-11-17): instructors see class statistics only.** `learner.instructor_individual_view`
 is `false` (the default): every course runs in mode A, mode B cannot be chosen (HTTP 422), a course stored in
@@ -444,7 +444,7 @@ data); users build against the fakes without waiting for the real implementation
 
 "Independent" = does not depend on Z1 code and can start now.
 
-The v5 tasks (`V1`... and the v4 tasks still open) are in [v5-plan.md](v5-plan.md); they follow the rules of
+The v5 tasks (`V1`... and the v4 tasks still open) are in [v5-plan.md](history/v5-plan.md); they follow the rules of
 this guide.
 
 ### 7.0 After v4: the v5, v6 and v7 plans (state of 2026-12-07)
@@ -454,9 +454,9 @@ one of them. Task IDs keep their prefix across plans (a v5 `V10` is still `V10` 
 
 | Plan | Written | IDs | What it covers | State on 2026-12-07 |
 |---|---|---|---|---|
-| [v5-plan.md](v5-plan.md) | 2026-11-17 (meeting with Prof. Abbas and Prof. Ismaeel) | `V1`... | statistics-only instructor view, privacy notice, drafts from a free request, web pages as material, closed loop, accounts from term to term, announcements, routing per course type | all merged except V10 to V12 (production); V19's per-type report merged (#221); V23 dropped (Z, 2026-12-07) |
-| [v6-plan.md](v6-plan.md) | 2026-11-24 (browser test) | `X1`..., `Q1`..., `M1`... | rename to ScholarMind AI, biomedical engineering course type, model behaviour fixes, the quality phase Q1 to Q16 before and after Design Day | all merged (X11 on by default, #230; S13 #231; T13 #228; M1 to M7 settled, #237) except Q9, which went to the next group |
-| [v7-plan.md](v7-plan.md) | 2026-11-30 | `Y1`... | interface redesign, newer OpenAI models, questions about the student's own learning, course questions answered from the course documents | all merged (Y19 option (c), #226; Y16: Z keeps DeepSeek for now, #233) except Y8 to Y12, cancelled |
+| [v5-plan.md](history/v5-plan.md) | 2026-11-17 (meeting with Prof. Abbas and Prof. Ismaeel) | `V1`... | statistics-only instructor view, privacy notice, drafts from a free request, web pages as material, closed loop, accounts from term to term, announcements, routing per course type | all merged except V10 to V12 (production); V19's per-type report merged (#221); V23 dropped (Z, 2026-12-07) |
+| [v6-plan.md](history/v6-plan.md) | 2026-11-24 (browser test) | `X1`..., `Q1`..., `M1`... | rename to ScholarMind AI, biomedical engineering course type, model behaviour fixes, the quality phase Q1 to Q16 before and after Design Day | all merged (X11 on by default, #230; S13 #231; T13 #228; M1 to M7 settled, #237) except Q9, which went to the next group |
+| [v7-plan.md](history/v7-plan.md) | 2026-11-30 | `Y1`... | interface redesign, newer OpenAI models, questions about the student's own learning, course questions answered from the course documents | all merged (Y19 option (c), #226; Y16: Z keeps DeepSeek for now, #233) except Y8 to Y12, cancelled |
 
 The work left is in [../TODO.md](../TODO.md): production (V10 to V12, V17),
 a manual screen reader check, the diagnostic items with the client and the final report and handover. The
@@ -548,7 +548,7 @@ stands.
 
 | ID | Task | Sprint | Depends on | Main files | Done when |
 |---|---|---|---|---|---|
-| F1 | Frontend on API v2, **done** (#71, #78; UI upgrade U1 to U5 #81 to #85, plan in [design/ui-upgrade.md](design/ui-upgrade.md); carries T6 and T7, and the strings of T8): a **student dashboard** (chat, my progress, quizzes, survey) and an **instructor dashboard** (class overview, each student's progress under the visibility rules, quizzes, materials, settings). No rating after an answer, no answer-style buttons; `/api/v1/survey` is not used. Tested with the eight open course packs in `data/demo_courses/` | S7 | Z9, Q1, S6–S10, Z12 OpenAPI | `frontend/` | `npm run build && npm test`; both dashboards work on the demo packs |
+| F1 | Frontend on API v2, **done** (#71, #78; UI upgrade U1 to U5 #81 to #85, plan in [design/ui-upgrade.md](history/design/ui-upgrade.md); carries T6 and T7, and the strings of T8): a **student dashboard** (chat, my progress, quizzes, survey) and an **instructor dashboard** (class overview, each student's progress under the visibility rules, quizzes, materials, settings). No rating after an answer, no answer-style buttons; `/api/v1/survey` is not used. Tested with the eight open course packs in `data/demo_courses/` | S7 | Z9, Q1, S6–S10, Z12 OpenAPI | `frontend/` | `npm run build && npm test`; both dashboards work on the demo packs |
 
 ### 7.4 Frontend stack (T)
 

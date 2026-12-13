@@ -248,7 +248,7 @@ with the answer to the original question (`results/utility.md`).
 *Figure 2. Privacy filter flow, subfunctions and links (`docs/diagrams/privacy-filter.png`, editable source
 `privacy-filter.drawio`).*
 
-![Figure 2](../diagrams/privacy-filter.png)
+![Figure 2](diagrams/privacy-filter.png)
 
 *Table 8. Subfunctions of the privacy filter and how they link.*
 

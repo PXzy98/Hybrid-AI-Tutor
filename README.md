@@ -75,10 +75,10 @@ Every task of the v4 guide and of the v5, v6 and v7 plans is merged or decided; 
 Design Day on 2026-12-03 and the fixes from the last review round (ACC) are merged. Some measured results:
 
 - Privacy: the end-to-end audit on API v2 ran 288 questions with 0 leaks to the cloud
-  ([eval/privacy-audit/](eval/privacy-audit/)); the privacy filter evaluation (E6) is re-run on every rule
+  ([eval/privacy-audit/](eval/privacy-audit)); the privacy filter evaluation (E6) is re-run on every rule
   change.
 - Routing: agreement 0.87 with the reference labels on the open course packs, with the evidence check
-  ([eval/routing-final/](eval/routing-final/)).
+  ([eval/routing-final/](eval/routing-final)).
 - Capacity: one Qwen3.5-9B on vLLM answers 25 to 30 questions a minute for 32 students at once, none refused
   ([docs/GPU_COST.md](docs/GPU_COST.md)).
 
@@ -91,16 +91,16 @@ test again on the production site, the final report and the handover. Details: [
 | For | Read |
 |---|---|
 | Everyone working on the code, and coding agents | [AGENTS.md](AGENTS.md), then [docs/v4-implementation-guide.md](docs/v4-implementation-guide.md) (rules, architecture, owners, tasks) |
-| State of the work, decisions, open tasks | [docs/HANDOVER.md](docs/HANDOVER.md), [TODO.md](TODO.md); the later plans [v5](docs/v5-plan.md), [v6](docs/v6-plan.md), [v7](docs/v7-plan.md) |
+| State of the work, decisions, open tasks | [docs/HANDOVER.md](docs/HANDOVER.md), [TODO.md](TODO.md); the later plans [v5](docs/history/v5-plan.md), [v6](docs/history/v6-plan.md), [v7](docs/history/v7-plan.md) |
 | Deploying and running | [docs/OPERATIONS.md](docs/OPERATIONS.md), [deploy/README.md](deploy/README.md); GPU sizing and cost [docs/GPU_COST.md](docs/GPU_COST.md) |
 | Courses, accounts, settings, data model; the HTTP API | [docs/design/course-structure.md](docs/design/course-structure.md), [docs/design/api-v2.md](docs/design/api-v2.md) |
 | Web search (off, hosted API or SearXNG) | [docs/WEB_SEARCH.md](docs/WEB_SEARCH.md) |
-| Privacy rules and their evaluation; security review | [docs/PRIVACY_PROFILES.md](docs/PRIVACY_PROFILES.md), [eval/privacy-filter/](eval/privacy-filter/), [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) |
+| Privacy rules and their evaluation; security review | [docs/PRIVACY_PROFILES.md](docs/PRIVACY_PROFILES.md), [eval/privacy-filter/](eval/privacy-filter), [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) |
 | Model connections | [docs/MODEL_CONNECTIONS.md](docs/MODEL_CONNECTIONS.md) |
 | Database and migrations | [docs/DATABASE.md](docs/DATABASE.md) |
 | Using the tutor | [docs/STUDENT_MANUAL.md](docs/STUDENT_MANUAL.md), [docs/INSTRUCTOR_MANUAL.md](docs/INSTRUCTOR_MANUAL.md) |
 | Demo and test courses | [data/demo_courses/README.md](data/demo_courses/README.md) |
-| How the code came about | pull requests; older documents in [docs/history/](docs/history/) |
+| How the code came about | pull requests; older documents in [docs/history/](docs/history) |
 
 ## Quick start (Docker)
 

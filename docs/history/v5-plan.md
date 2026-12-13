@@ -1,10 +1,10 @@
 # v5 plan (draft of 2026-11-17)
 
 Source: the weekly meeting of 2026-11-17 with Prof. Abbas (client) and Prof. Ismaeel (advisor), plus the open
-items of v4 ([TODO.md](../TODO.md), open PRs, the UI checks). Where the two professors disagree, Prof. Abbas's
+items of v4 ([TODO.md](../../TODO.md), open PRs, the UI checks). Where the two professors disagree, Prof. Abbas's
 view is taken; Prof. Ismaeel's ideas are added where they do not conflict.
 
-Until this plan is merged into [v4-implementation-guide.md](v4-implementation-guide.md), the guide's rules
+Until this plan is merged into [v4-implementation-guide.md](../v4-implementation-guide.md), the guide's rules
 (section 2) still apply unchanged. Task IDs: `V1`... are new in v5; v4 IDs (`S14`, `Z26`, ...) are kept.
 
 ## 0. Status on 2026-11-20 (evening)

@@ -18,7 +18,7 @@ stand and where to look. Running the system: [OPERATIONS.md](OPERATIONS.md).
 | Deploying and running | [OPERATIONS.md](OPERATIONS.md) |
 | Using the app (students) | [STUDENT_MANUAL.md](STUDENT_MANUAL.md) |
 | Using the app (instructors, administration) | [INSTRUCTOR_MANUAL.md](INSTRUCTOR_MANUAL.md) |
-| How the code came about | pull requests; older documents in [history/](history/) |
+| How the code came about | pull requests; older documents in [history/](history) |
 
 ## 2. State per area
 
@@ -61,7 +61,7 @@ stand and where to look. Running the system: [OPERATIONS.md](OPERATIONS.md).
 
 ### v5 (2026-11-20)
 
-The v5 tasks come from the meeting of 2026-11-17; [v5-plan.md](v5-plan.md) section 0 has the state of each
+The v5 tasks come from the meeting of 2026-11-17; [v5-plan.md](history/v5-plan.md) section 0 has the state of each
 one, section 9 the findings of the V17 browser test and section 10 the decisions of 2026-11-20 with the next
 tasks for whoever takes over (V18, Z22b, V19, Z22c).
 
@@ -89,7 +89,7 @@ tasks for whoever takes over (V18, Z22b, V19, Z22c).
 
 ### v6 and v7 (2026-12-07)
 
-[v6-plan.md](v6-plan.md) came from the browser test of 2026-11-24, [v7-plan.md](v7-plan.md) from the week before
+[v6-plan.md](history/v6-plan.md) came from the browser test of 2026-11-24, [v7-plan.md](history/v7-plan.md) from the week before
 Design Day (2026-12-03). v7 section 0 is the open list; the guide's section 7.0 has the overview.
 
 | Task | State | Where |
