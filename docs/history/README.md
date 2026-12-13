@@ -23,4 +23,5 @@ Documents kept for the record. They describe earlier stages of the project (step
 | `RAG_COURSE_BETA.md` | Course RAG of the Beta (v3) | `../v4-implementation-guide.md` section 4.6 |
 | `SURVEY_MVP_USAGE.md` | v3 MVP survey | the end-of-term survey (task Q1) |
 | `WEBSEARCH_OPTIONS.md` | Web search options before task T13 | `../WEB_SEARCH.md` |
+| `diagrams/architecture-v4*` | v4 architecture as of 12 Nov (system, ask pipeline, courses and data; draw.io source and three images), with the status of each part on that day | `../diagrams/readme-*` (README, 7 Dec) |
 | `s-tasks/` | Siyun's task notes and handover of 5 to 7 Nov | `../HANDOVER.md`, `../../TODO.md` |
