@@ -1,4 +1,4 @@
-"""Create three demo students with different starting levels, through the public API (docs/DEMO.md).
+"""Create three demo students with different starting levels, through the public API.
 
     .venv\\Scripts\\python scripts\\demo_seed.py --base-url http://localhost:8080 --instructor prof
 

@@ -153,7 +153,7 @@ section 10.
   `knowledge_model`; course types are a text field; instructors cannot pick system model connections.
 - **Dependencies**: done (Z27): `transformers` 5, `react-router` 7, `katex` 0.19; `vite`/`vitest` advisories are dev-only.
 - **Handover (T12, S12)**: routing, frontend and web search notes; `docs/HANDOVER.md` and the progress pages.
-- The 30 revised check items: AI review with web search instead of a second expert review (Z, 2026-11-22; `docs/review/AI_REVIEW_2026-11-22.md`); a person still approves them.
+- The 30 revised check items: AI review with web search instead of a second expert review (Z, 2026-11-22); a person still approves them.
 - From the client: real course material and an instructor to try the drafts; a maintainer after December.
 
 ## 7. Not this term (recorded for the next team)

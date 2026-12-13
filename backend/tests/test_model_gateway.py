@@ -50,7 +50,7 @@ def _ok(url, trust="external", rules=OPEN, **kw):
     return check_endpoint_url(url, trust=trust, system=system, rules=rules, **kw)
 
 
-@pytest.mark.parametrize("url", ["http://10.0.0.5:11434", "http://192.168.2.25:11434"])
+@pytest.mark.parametrize("url", ["http://10.0.0.5:11434", "http://192.168.1.20:11434"])
 def test_private_addresses_only_for_trusted_local_connections(url):
     assert _ok(url, trust="trusted_local") == url
     with pytest.raises(UnsafeEndpoint):

@@ -4,7 +4,7 @@
 
 For **Tongkai** (routing score) and **Siyun** (RAG retrieval). This document covers what your code receives, what it must return, and how it plugs in. You do not need to touch the pipeline or any other code.
 
-Source of truth: [`backend/app/core/schemas.py`](../../backend/app/core/schemas.py). Design background: [System_Design_v3.md](../System_Design_v3.md) §7.1 and §9.
+Source of truth: [`backend/app/core/schemas.py`](../../backend/app/core/schemas.py). Design background: the v3 design (`System_Design_v3.md` §7.1 and §9, removed on 2026-12-13; in the git history).
 
 ## How plugging in works
 
@@ -123,4 +123,4 @@ Every registered implementation is tested; your class shows up as `[<your_name>]
 
 ## If you need an interface change
 
-Changes to `schemas.py` affect everyone. Tell Zhenyan which field you need and why. Changes are recorded under "Interface changes" in [IMPLEMENTATION_LOG.md](../IMPLEMENTATION_LOG.md).
+Changes to `schemas.py` affect everyone. Tell Zhenyan which field you need and why. Changes are stated in the pull request that makes them.

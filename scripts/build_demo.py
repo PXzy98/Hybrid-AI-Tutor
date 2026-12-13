@@ -1,4 +1,5 @@
-"""Build the demo through API v2 only (docs/DEMO.md; task T9); the database is never written directly.
+"""Build the demo through API v2 only (task T9; data/demo_courses/README.md); the database is never
+written directly.
 
     python scripts/build_demo.py --base-url http://localhost:8000 [--packs harvard_cs50x ...]
                                  [--students N] [--sample-activity] [--learner-content [--learner-modules N]]

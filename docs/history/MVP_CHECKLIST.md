@@ -1,6 +1,6 @@
 # MVP checklist (due Oct 21, 2026)
 
-One row per MVP deliverable in [System_Design_v3.md §12](../System_Design_v3.md), with where it is implemented and tested. Details per step: [IMPLEMENTATION_LOG.md](../IMPLEMENTATION_LOG.md). Updated 19 Oct 2026 for the integrated main (semantic routing, medical RAG, cloud gate, survey; PRs #2 and #3); differences from the design: [System_Design_v3.md §16](../System_Design_v3.md).
+One row per MVP deliverable of the v3 design (`System_Design_v3.md` §12, removed on 2026-12-13; in the git history), with where it is implemented and tested. Updated 19 Oct 2026 for the integrated main (semantic routing, medical RAG, cloud gate, survey; PRs #2 and #3); differences from the design were in its §16.
 
 Status: ✅ done and tested · 🟡 done, but something outside the code is still open · ⬜ not started
 

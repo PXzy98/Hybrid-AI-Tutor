@@ -1,6 +1,6 @@
 # Round 1 analysis: local-model capability boundary (thinking OFF)
 
-ELG 5902 Group 1, Privacy-Aware Hybrid AI Tutor. Run on 2026-10-06, Ollama server 192.168.2.25 (RTX 2080 Ti 22 GB).
+ELG 5902 Group 1, Privacy-Aware Hybrid AI Tutor. Run on 2026-10-06, the lab's Ollama server (RTX 2080 Ti 22 GB).
 Settings: temperature 0, `num_ctx` 4096, max 2048 output tokens, thinking off.
 Data: 11 models × 110 questions = 1210 answers. No request errors. Every model ran **100% on the GPU**, so there were no `% on GPU` warnings. gemma4:31b used 20.5 GB.
 Grading: 1144 answers were auto-graded. The other 66 open answers were graded by hand in `manual_review.csv`, with a reason for each in the `why` column. Overall, 1114/1210 answers are correct.

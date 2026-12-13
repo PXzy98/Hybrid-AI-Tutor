@@ -81,7 +81,7 @@ def ollama_ps(host):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default=os.environ.get("OLLAMA_URL", "http://192.168.2.25:11434"))
+    ap.add_argument("--host", default=os.environ.get("OLLAMA_URL", "http://localhost:11434"))
     ap.add_argument("--models", nargs="+", required=True)
     ap.add_argument("--testset", default="data/boundary_set.jsonl")
     ap.add_argument("--out", default="results/answers.jsonl")

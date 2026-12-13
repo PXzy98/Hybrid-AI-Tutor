@@ -10,8 +10,8 @@ This repository is ScholarMind AI, a privacy-aware course tutor (ELG 5902, Group
 2. [docs/design/course-structure.md](docs/design/course-structure.md) and
    [docs/design/api-v2.md](docs/design/api-v2.md) when your task touches courses, accounts, learner data,
    settings, the database or the HTTP API.
-3. [docs/HANDOVER.md](docs/HANDOVER.md) for where the work stands; how the v3 code came about is in
-   [docs/history/IMPLEMENTATION_LOG.md](docs/history/IMPLEMENTATION_LOG.md).
+3. [docs/HANDOVER.md](docs/HANDOVER.md) for where the work stands; how the code came about is in the pull
+   requests.
 
 **Test and demo courses**: evaluations, test question sets, integration tests that need real course
 material, and demos use the eight open courses of [data/demo_courses/README.md](data/demo_courses/README.md);

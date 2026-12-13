@@ -5,20 +5,16 @@ acceptance test, except the items below. [docs/HANDOVER.md](docs/HANDOVER.md) sa
 ([docs/v4-implementation-guide.md](docs/v4-implementation-guide.md)) says how the plans fit together. Jira
 project G1 tracks the same IDs.
 
-## Deadlines (syllabus)
-
-Reflection #2 (ethics, individual) 11/18 · video 11/25 · Design Day 12/3 · final report and handover to the client about 12/20 (the date on Brightspace counts).
-
 ## Open
 
 | ID | Task | Owner | Status |
 |---|---|---|---|
-| V10 to V12 | Production on Prof. Abbas's AWS account with the domain, monitoring and backups; the production local model and the alert receiver | Z | waits for the AWS details; the single container (#185), the deployment check (Q12), attack checks (Q13) and backup scripts (Q15) are ready to run there |
+| V10 to V12 | Production on the client's AWS account with the domain, monitoring and backups; the production local model and the alert receiver | Z | waits for the AWS details; the single container (#185), the deployment check (Q12), attack checks (Q13) and backup scripts (Q15) are ready to run there |
 | V17 | Browser test again on the production site; Q12, Q13 and Q15 again there | Z | after V10 |
 | — | Manual screen reader check (web audit leftover) | T, Z | a person with a screen reader; the automated part is merged (#239) |
-| — | The 30 revised diagnostic items: apply the AI review's suggestions or not, and the audience (undergraduate or medical school) with the client; a person approves them (`docs/review/AI_REVIEW_2026-11-22.md`) | Z | to decide with the client |
+| — | The 30 revised diagnostic items of the medical demo topics (`content/topics/`): the audience (undergraduate or medical school) with the client; a person approves them | Z | to decide with the client |
 | T12 | Routing, frontend and web search handover notes | T | manuals done; the notes go into the handover |
-| — | Final report (about 12/20) and the handover to Prof. Abbas | all | open |
+| — | Final report and the handover to the client | all | open |
 
 ## Known limits (accepted)
 
@@ -46,5 +42,5 @@ the eight open course packs in `data/demo_courses/`.
 
 ## Waiting for others
 
-- Prof. Abbas: the AWS account and region (V10), the domain (V11), the alert receiver (V12), which handover items he wants.
+- The client: the AWS account and region (V10), the domain (V11), the alert receiver (V12), which handover items are wanted.
 - Z: the production local model (V12).

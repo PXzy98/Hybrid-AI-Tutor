@@ -568,7 +568,7 @@ git grep -nE "(slate|gray|zinc|teal|emerald|amber|sky|rose|red|violet)-[0-9]" sr
   (oklch → OKLab → linear sRGB → relative luminance → WCAG ratio, about 30 lines, no dependency) that prints the
   table and exits non-zero when a text pair is under 4.5 or a boundary pair under 3.0; wire it as
   `npm run check:contrast`.
-- Manual pass in a real browser with the demo data (`docs/DEMO.md`): light and dark, 1440 px, 768 px, 375 px,
+- Manual pass in a real browser with the demo data (`data/demo_courses/README.md`): light and dark, 1440 px, 768 px, 375 px,
   keyboard only, as a student and as an instructor. Put before/after screenshots of the changed pages in the PR.
 - Existing tests are the behaviour contract. A test may change only when the plan changes the markup it reads
   (tabs → links, loading text → hidden text inside `role="status"`); never weaken an assertion to make it pass.
